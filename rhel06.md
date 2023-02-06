@@ -395,7 +395,7 @@ Cuando se crean archivos y directorios inicialmente el sistema les asigna unos p
 El valor del parámetro umask uno lo puede configurar en:
 
 1. El home de un usuario especifico dentro del archivo .bashrc y/o .bash_profile
-2. Globalmente en los archivos /etc/profile /etc/bashrc
+2. Globalmente en el archivo /etc/profile.d/local-umask.sh
 
 Ejemplos:
 <br>
@@ -444,19 +444,13 @@ drwxr-xr-x. 2 pedro pedro 6 Feb  7 14:25 dir01
 ```
 **2. Modificar el valor de umask de forma global para todos los usuarios ecepto root.**
 ```
-[root@nova ~]# vi /etc/profile
-59 if [ $UID -gt 199 ] && [ "`/usr/bin/id -gn`" = "`/usr/bin/id -un`" ]; then
-60     umask 002   # << Modificar esta linea para usuarios 
-61 else
-62     umask 022   # << Modificar esta linea para root
-63 fi
-
-[root@nova ~]# vi /etc/bashrc
-74 if [ $UID -gt 199 ] && [ "`/usr/bin/id -gn`" = "`/usr/bin/id -un`" ]; then
-75     umask 002   # << Modificar esta linea para usuarios
-76 else
-77     umask 022   # << Modificar esta linea para root 
-78 fi
+[root@nova ~]# cat /etc/profile.d/local-umask.sh 
+# Overrides default umask configuration asda sda
+if [ $UID -gt 199 ] && [ "`id -gn`" = "`id -un`" ]; then
+   umask 007
+else
+   umask 022
+fi
 
 [root@nova ~]# su - nova
 Last login: Sun Feb  7 14:27:29 -05 2021 on pts/0
