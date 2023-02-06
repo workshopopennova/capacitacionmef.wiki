@@ -21,9 +21,9 @@ Manual de procedimientos del workshop de la plataforma Red Hat Enterprise Linux 
 <br><a href="rhel04">- Compresión de archivos y búsquedas
 <br><a href="rhel05">- Manejo básico de usuarios y grupos
 <h3> Sesión 02
-<br><a href="sat01">- Introducción a Red Hat Satellite
-<br><a href="sat02">- Entendimiento y visualización del proceso de instalación</a>
-<br><a href="sat03">- Navegación por la UI de Red Hat Satellite y conocimiento de sus componentes</a>
+<br><a href="rhel06">- Introducción a Red Hat Satellite
+<br><a href="rhel07">- Entendimiento y visualización del proceso de instalación</a>
+<br><a href="rhel08">- Navegación por la UI de Red Hat Satellite y conocimiento de sus componentes</a>
 <h3> Sesión 03
 <br><a href="sat04">- Navegación por la UI de accees.redhat.com y su integración con RH Satellite</a>
 <br><a href="sat05">- Gestión de organizaciones y ubicaciones</a>
