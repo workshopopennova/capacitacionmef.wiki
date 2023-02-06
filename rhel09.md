@@ -66,24 +66,39 @@ Procedimiento:
 
 2. Para configurar los parámetros de kernel, ingresar la siguiente linea:
 ```
-# sysctl <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
+# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
 ```
 
 Este comando cambia los valores del parámetro mientras el sistema esta en ejecución. Los cambios son tomados inmediatamente sin necesidad de reinicio. Si el sistema se reinicia los cambios se perderán y volver a sus parámetros por defecto.
 
-Ejemplos:
+***
+### Ejemplos
 
-1. Para listar todos los parámetros de kernel y sus valores, utilizar el siguiente comando:
+* Listar los parámetros de kernel de las clases kernel y fs
 ```
-# sysctl -a
+# sysctl -a |  grep -E "^kernel.*|^fs.*"
 ```
-**Nota:**  Estos parámetros pueden ser ajustados tanto para el tiempo de ejecución en memoria como para el tiempo de reinicio de forma persistente.
 
-2. Para configurar parametros de kernel de forma persistente, ingresar la siguiente linea:
+* Listar los valores del parámetro de kernel kernel.panic
+```
+# sysctl kernel.panic
+kernel.panic = 0
+```
 
+* Modificar temporalmente el valor del parámetro kerkernel.panic para que reinicie en 40 segundos.
 ```
-# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE> >> /etc/sysctl.conf
+# sysctl -w kernel.panic=40
+kernel.panic = 40
 ```
+
+* Reiniciar y validar que los paremtros vuelven a sus valores por defecto
+```
+# reboot
+Session was closed
+# sysctl kernel.panic
+kernel.panic = 0
+```
+***
 
 ## Configurar los parámetros del kernel de forma permanente con sysctl
 El comando **sysctl** también se puede utilizar para establecer parámetros de kernel de forma persistente.
