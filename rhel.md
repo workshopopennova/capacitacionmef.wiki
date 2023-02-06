@@ -23,7 +23,7 @@ Manual de procedimientos del workshop de la plataforma Red Hat Enterprise Linux 
 <h3> Sesión 02
 <br><a href="rhel06">- Control de acceso básico de archivos
 <br><a href="rhel07">- Control de acceso avanzado de archivos</a>
-<br><a href="rhel08">- Navegación por la UI de Red Hat Satellite y conocimiento de sus componentes</a>
+<br><a href="rhel08">- Programación de tareas futuras</a>
 <h3> Sesión 03
 <br><a href="sat04">- Navegación por la UI de accees.redhat.com y su integración con RH Satellite</a>
 <br><a href="sat05">- Gestión de organizaciones y ubicaciones</a>
