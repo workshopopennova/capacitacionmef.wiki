@@ -19,13 +19,13 @@ Manual de procedimientos del workshop de la plataforma Red Hat Enterprise Linux 
 <br><a href="rhel02">- Creación y edición de archivos
 <br><a href="rhel03">- Instalación de paquetes de software
 <br><a href="rhel04">- Compresión de archivos y búsquedas
-<br><a href="rhel05">- Manejo básico de usuarios y grupos
+
 <h3> Sesión 02
+<br><a href="rhel05">- Manejo básico de usuarios y grupos
 <br><a href="rhel06">- Control de acceso básico de archivos
 <br><a href="rhel07">- Control de acceso avanzado de archivos</a>
-<br><a href="rhel08">- Programación de tareas futuras</a>
 <h3> Sesión 03
-<br><a href="sat04">- Navegación por la UI de accees.redhat.com y su integración con RH Satellite</a>
+<br><a href="rhel08">- Programación de tareas futuras</a>
 <br><a href="sat05">- Gestión de organizaciones y ubicaciones</a>
 <br><a href="sat06">- Gestión de usuarios, grupos y roles</a>
 <br><a href="sat0601">- Gestión de manifiestos y repositorios</a>
