@@ -73,6 +73,18 @@ Este comando cambia los valores del parámetro mientras el sistema esta en ejecu
 
 Ejemplos:
 
+1. Para listar todos los parámetros de kernel y sus valores, utilizar el siguiente comando:
+```
+# sysctl -a
+```
+**Nota:**  Estos parámetros pueden ser ajustados tanto para el tiempo de ejecución en memoria como para el tiempo de reinicio de forma persistente.
+
+2. Para configurar parametros de kernel de forma persistente, ingresar la siguiente linea:
+
+```
+# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE> >> /etc/sysctl.conf
+```
+
 ## Configurar los parámetros del kernel de forma permanente con sysctl
 El comando **sysctl** también se puede utilizar para establecer parámetros de kernel de forma persistente.
 
