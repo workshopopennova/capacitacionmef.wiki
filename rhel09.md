@@ -85,7 +85,7 @@ Este comando cambia los valores del parámetro mientras el sistema esta en ejecu
 kernel.panic = 0
 ```
 
-* Modificar temporalmente el valor del parámetro kerkernel.panic para que reinicie en 40 segundos.
+* Modificar temporalmente el valor del parámetro kernel.panic para que reinicie en 40 segundos.
 ```
 # sysctl -w kernel.panic=40
 kernel.panic = 40
