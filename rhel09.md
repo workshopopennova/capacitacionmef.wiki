@@ -58,12 +58,98 @@ El comando **sysctl** se puede utilizar para establecer parámetros de kernel de
 
 Procedimiento:
 
-1. Para listar todos los parámetros y sus valores, utilizar el siguiente comando:
+1. Para listar todos los parámetros de kernel y sus valores, utilizar el siguiente comando:
 ```
 # sysctl -a
 ```
+**Nota:** Estos parámetros pueden ser ajustados tanto para el tiempo de ejecución en memoria como para el tiempo de reinicio de forma persistente.
 
+2. Para configurar los parámetros de kernel, ingresar la siguiente linea:
+```
+# sysctl <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
+```
 
+Este comando cambia los valores del parámetro mientras el sistema esta en ejecución. Los cambios son tomados inmediatamente sin necesidad de reinicio. Si el sistema se reinicia los cambios se perderán y volver a sus parámetros por defecto.
+
+Ejemplos:
+
+## Configurar los parámetros del kernel de forma permanente con sysctl
+El comando **sysctl** también se puede utilizar para establecer parámetros de kernel de forma persistente.
+
+Procedimiento:
+
+1. Para listar todos los parámetros de kernel y sus valores, utilizar el siguiente comando:
+```
+# sysctl -a
+```
+**Nota:**  Estos parámetros pueden ser ajustados tanto para el tiempo de ejecución en memoria como para el tiempo de reinicio de forma persistente.
+
+2. Para configurar parametros de kernel de forma persistente, ingresar la siguiente linea:
+
+```
+# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE> >> /etc/sysctl.conf
+```
+**Nota:** También puede editar directamente el archivo **/etc/sysctl.conf**, para que los cambios tengan efecto puede reinicar el sistema o ejecutar:
+```
+# sysctl -p /etc/sysctl.conf
+```
+
+Este cambio anula los valores por defecto de los parámetros del kernel. Los cambios de los nuevos valores en los parámetros tienen un efecto inmediato y son persistentes al reinicio.
+
+Ejemplos:
+
+## Uso de los archivos de configuración en **/etc/sysctl.d/** para ajustar los parámetros del kernel
+El siguiente procedimiento describe como utilizar el directorio /etc/sysctl.d/ para establecer parámetros de kernel persistentes.
+
+Procedimiento
+
+1. Cree un nuevo archivo de configuración en /etc/sysctl.d/:
+```
+# vim /etc/sysctl.d/<some_file.conf>
+```
+**Nota:** De preferencia trate de utilizar nombres referenciales a con respecto a la configuración que desea realizar.
+
+2. Ingrese los parametros de kernel, uno por linea hasta completar su configuración:
+```
+<TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
+<TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
+...
+```
+
+3. Guarde los cambios dentro del archivo de configuración.
+
+4. Reinicie la maquina para que los cambios tengan efecto.
+
+* Alternativamente, puede aplicar los cambios sin necesidad de reiniciar utilizando:
+```
+sysctl -p /etc/sysctl.d/<some_file.conf>
+```
+
+Ejemplos:
+
+## Configurar los parámetros del kernel temporalmente a través de /proc/sys/
+Este procedimiento describe como configurar los parámetros de kernel de forma temporal a través del sistema de archivos virtual **/proc/sys**
+
+Procedimiento:
+
+1. Identifique un parametro de kernel que desee configurar:
+```
+# ls -l /proc/sys/<TUNABLE_CLASS>/
+```
+Los archivos con permisos de escritura devueltos por el comando pueden utilizarse para configurar el kernel. Los archivos con permisos de sólo lectura proporcionan información sobre la configuración actual.
+
+2. Asignar un valor al parámetro de kernel que desee configurar:
+```
+# echo <TARGET_VALUE> > /proc/sys/<TUNABLE_CLASS>/<PARAMETER>
+```
+**Nota:** Estos cambios son temporales una vez que el sistema se reinicie se perderán.
+
+3. Para verificar el parámetro de kernel configurado ejecute el siguiente comando:
+```
+# cat /proc/sys/<TUNABLE_CLASS>/<PARAMETER>
+```
+
+Ejemplos:
 
 <h3><br><strong>## Definición de sysctl y tuned</strong></h3>
 <br>El comando /sbin/sysctl es usado para visualizar, configurar y automatizar configuraciones del kernel en el directorio /proc/sys/
