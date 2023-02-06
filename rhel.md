@@ -26,7 +26,7 @@ Manual de procedimientos del workshop de la plataforma Red Hat Enterprise Linux 
 <br><a href="rhel07">- Control de acceso avanzado de archivos</a>
 <h3> Sesión 03
 <br><a href="rhel08">- Programación de tareas futuras</a>
-<br><a href="sat05">- Gestión de organizaciones y ubicaciones</a>
+<br><a href="rhel09">- Ajuste del rendimiento del sistema</a>
 <br><a href="sat06">- Gestión de usuarios, grupos y roles</a>
 <br><a href="sat0601">- Gestión de manifiestos y repositorios</a>
 <h3> Sesión 04
