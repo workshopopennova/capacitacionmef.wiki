@@ -245,11 +245,40 @@ Los archivos con permisos de escritura devueltos por el comando pueden utilizars
 ```
 # cat /proc/sys/<TUNABLE_CLASS>/<PARAMETER>
 ```
-
+***
 Ejemplos:
+* Listar el directorio **/proc/sys**
+```
+ls -l /proc/sys
+total 0
+dr-xr-xr-x. 1 root root 0 Feb  6 18:28 abi
+dr-xr-xr-x. 1 root root 0 Feb  6 17:15 crypto
+dr-xr-xr-x. 1 root root 0 Feb  6 18:28 debug
+dr-xr-xr-x. 1 root root 0 Feb  6 18:28 dev
+dr-xr-xr-x. 1 root root 0 Feb  6 17:15 fs
+dr-xr-xr-x. 1 root root 0 Feb  6 17:15 kernel
+dr-xr-xr-x. 1 root root 0 Feb  6 17:15 net
+dr-xr-xr-x. 1 root root 0 Feb  6 18:28 user
+dr-xr-xr-x. 1 root root 0 Feb  6 17:15 vm
+```
 
+*  Listar el contenido del archivo **/proc/sys/net/ipv4/ip_local_port_range**
+```
+cat /proc/sys/net/ipv4/ip_local_port_range 
+32768   60999
+```
+* Configurar el rango de puertos de 32768 a 62000
+```
+echo "32768 62000" > /proc/sys/net/ipv4/ip_local_port_range
+```
 
-Para información complementaria consultar la documentación de [kernel.org](https://www.kernel.org/doc/html/latest/admin-guide/sysctl/index.html)
+* Listar nuevamente el contenido de los puertos locales
+```
+cat /proc/sys/net/ipv4/ip_local_port_range 
+32768   62000
+```
+***
+**Nota:** Para información complementaria consultar la documentación de [kernel.org](https://www.kernel.org/doc/html/latest/admin-guide/sysctl/index.html)
 
 <h3><br><strong>## Definición de sysctl y tuned</strong></h3>
 <br>El comando /sbin/sysctl es usado para visualizar, configurar y automatizar configuraciones del kernel en el directorio /proc/sys/
