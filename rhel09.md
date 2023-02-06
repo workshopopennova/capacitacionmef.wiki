@@ -123,8 +123,65 @@ Procedimiento:
 
 Este cambio anula los valores por defecto de los parámetros del kernel. Los cambios de los nuevos valores en los parámetros tienen un efecto inmediato y son persistentes al reinicio.
 
+***
 Ejemplos:
 
+* Listar los parámetros de kernel que tengan como patrón (ipv4 icmp ignore)
+```
+sysctl -a --pattern 'ipv4.*icmp.*ignore'
+```
+
+* Modificar de manera persistente el parámetro net.ipv4.icmp_echo_ignore_all=1. Esto restringirá las peticiones de tipo ICMP al servidor.
+```
+# sysctl -w net.ipv4.icmp_echo_ignore_all=1 >> /etc/sysctl.conf 
+```
+
+* Para aplicar los cambios sin reiniciar ejecutar el siguiente comando:
+```
+# sysctl -p /etc/sysctl.conf 
+net.ipv4.icmp_echo_ignore_all = 1
+```
+
+* Para validar la configuración abra un terminal externo en su estación de conexión y trate de hacer un ping a la ip del servidor, este debe mostrar un mensaje de "Host de destino inaccesible."
+```
+ping 192.168.100.91
+
+Haciendo ping a 192.168.100.91 con 32 bytes de datos:
+Respuesta desde 172.16.1.10: Host de destino inaccesible.
+Respuesta desde 172.16.1.10: Host de destino inaccesible.
+Respuesta desde 172.16.1.10: Host de destino inaccesible.
+Respuesta desde 172.16.1.10: Host de destino inaccesible.
+```
+
+* Configure manualmente el archivo de configuración /etc/sysctl.conf y cambie el valor de net.ipv4.icmp_echo_ignore_all = 0, agregue un comentario y grabe el archivo. Su configuración debe ser similar a esta salida.
+
+```
+# cat /etc/sysctl.conf 
+...
+# Drop icmp packages
+net.ipv4.icmp_echo_ignore_all = 0
+```
+
+* Para aplicar los cambios sin reiniciar ejecutar el siguiente comando:
+
+```
+sysctl -p /etc/sysctl.conf 
+net.ipv4.icmp_echo_ignore_all = 0
+```
+
+* Para validar la configuración abra un terminal externo en su estación de conexión y trate de hacer un ping a la ip del servidor, en esta oportunidad este debe volver a responder con normalidad.
+
+```
+ping 192.168.0.91
+
+Haciendo ping a 192.168.0.91 con 32 bytes de datos:
+Respuesta desde 192.168.0.91: bytes=32 tiempo<1m TTL=64
+Respuesta desde 192.168.0.91: bytes=32 tiempo<1m TTL=64
+Respuesta desde 192.168.0.91: bytes=32 tiempo<1m TTL=64
+Respuesta desde 192.168.0.91: bytes=32 tiempo<1m TTL=64
+```
+
+***
 ## Uso de los archivos de configuración en **/etc/sysctl.d/** para ajustar los parámetros del kernel
 El siguiente procedimiento describe como utilizar el directorio /etc/sysctl.d/ para establecer parámetros de kernel persistentes.
 
@@ -153,6 +210,8 @@ sysctl -p /etc/sysctl.d/<some_file.conf>
 ```
 
 Ejemplos:
+
+
 
 ## Configurar los parámetros del kernel temporalmente a través de /proc/sys/
 Este procedimiento describe como configurar los parámetros de kernel de forma temporal a través del sistema de archivos virtual **/proc/sys**
