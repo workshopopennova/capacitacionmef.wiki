@@ -152,7 +152,7 @@ Los archivos con permisos de escritura devueltos por el comando pueden utilizars
 Ejemplos:
 
 
-Para información complementaria consultar la documentación de [kernel.org](https://www.kernel.org/doc/Documentation/sysctl/)
+Para información complementaria consultar la documentación de [kernel.org](https://www.kernel.org/doc/html/latest/admin-guide/sysctl/index.html)
 
 <h3><br><strong>## Definición de sysctl y tuned</strong></h3>
 <br>El comando /sbin/sysctl es usado para visualizar, configurar y automatizar configuraciones del kernel en el directorio /proc/sys/
