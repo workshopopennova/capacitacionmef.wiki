@@ -1,24 +1,69 @@
 <h1>Ajuste de rendimiento del sistema</h1>
 
-<p>
-<strong>Meta:</strong>
-<br>Modificar los parametros de afinamiento del sistema
-</p>
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel017.png)
+
+**Meta:**
+  * Entender los conceptos necesarios para la modificación de parámetros de afinamiento del sistema.
+
+**Objetivos:** 
+  * Entender el procedimiento de configuración de parámetros de afinamiento del sistema.
+
+**Secciones:**
+  * Administración de parámetros de afinamiento con Sysctl. (Teoría - Demostración)
+  * Administración de parámetros de afinamiento con Tuned. (Teoría - Demostración)
+
+**Laboratorio:**
+  * Ajustar parámetros de afinamiento con sysctl y tuned.
 
 
-<p>
-<strong>Secciones:</strong>
-<br>- Tunning
-</p>
-<p>
-<strong>Laboratorios:</strong>
-<br><strong>- Ajustar sysctl</strong>
-<br><strong>- Perfiles de tuned</strong>
+# Administración de parámetros de afinamiento con Sysctl. (Teoría - Demostración)
 
-</p>
+**Objetivos**:
+  Después de completar esta sección el estudiante estará preparado para:
+* Modificar los parámetros de afinamiento del sistema operativo vía sysctl.
 
-<strong>Requisitos:</strong>
-<br><strong>- Sistema RHEL 8</strong>
+## Definición de parámetros de kernel y sysctl (Teoría - Demostración)
+Los parámetros del kernel son valores que se pueden ajustar mientras el sistema está en funcionamiento. No es necesario reiniciar o recompilar el kernel para que los cambios surtan efecto.
+
+Es posible dirigirse a los parámetros del núcleo a través de:
+
+* El comando **sysctl** o **/sbin/sysctl** que es usado para visualizar, configurar y automatizar configuraciones del kernel en el directorio **/proc/sys/**.
+
+* El sistema de archivos virtual montado en el directorio **/proc/sys/**
+
+* Los archivos de configuración en el directorio **/etc/sysctl.d/**
+
+Los parámetros se dividen en clases que se pueden afinar según el subsistema del Kernel. Red Hat Enteprise Linux tiene las siguientes clases:
+
+**Tabla de clases sysctl:**
+| Tunable class| Subsistema |
+| --- | --- |
+| abi| Dominios de ejecución y personalidades|
+| crypto| Interfaces criptográficas|
+| debug| Interfaces de depuración del núcleo |
+| dev| Información específica del dispositivo|
+| fs| Ajustes globales y específicos del sistema de archivos|
+| kernel| Ajustes globales del kernel|
+| net | Redes sintonizables|
+|sunrpc| Sun Remote Procedure Call (NFS) |
+|user| Límites del espacio de nombres del usuario|
+|vm| Ajuste y gestión de la memoria, los búferes y la caché|
+
+Nota:
+* Para más información sobre **sysctl**, consulte las páginas del manual **sysctl(8)**.
+* Para más información sobre **/etc/sysctl.d/**, consulte las páginas del manual **sysctl.d(5)**.
+
+## Configurar temporalmente los parámetros del kernel con sysctl
+El comando **sysctl** se puede utilizar para establecer parámetros de kernel de forma temporal dentro del tiempo de ejecución (runtime). También es útil para poder listar y filtrar las clases tunables.
+
+Procedimiento:
+
+1. Para listar todos los parámetros y sus valores, utilizar el siguiente comando:
+```
+# sysctl -a
+```
+
+
 
 <h3><br><strong>## Definición de sysctl y tuned</strong></h3>
 <br>El comando /sbin/sysctl es usado para visualizar, configurar y automatizar configuraciones del kernel en el directorio /proc/sys/
