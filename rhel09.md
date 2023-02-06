@@ -278,7 +278,13 @@ cat /proc/sys/net/ipv4/ip_local_port_range
 32768   62000
 ```
 ***
-**Nota:** Para información complementaria consultar la documentación de [kernel.org](https://www.kernel.org/doc/html/latest/admin-guide/sysctl/index.html)
+**Nota:** 
+* Para información complementaria consultar la documentación de [kernel.org](https://www.kernel.org/doc/html/latest/admin-guide/sysctl/index.html)
+* Tambien puede instalar el paquete kernel-doc y consultar la documentacion en /usr/share/doc/kernel-doc-<kernel-version>/Documentation/ip-sysctl.rst
+```
+# dnf install kernel-doc -y
+# vim /usr/share/doc/kernel-doc-5.14.0-162.12.1.el9_1/Documentation/networking/ip-sysctl.rst
+```
 
 <h3><br><strong>## Definición de sysctl y tuned</strong></h3>
 <br>El comando /sbin/sysctl es usado para visualizar, configurar y automatizar configuraciones del kernel en el directorio /proc/sys/
