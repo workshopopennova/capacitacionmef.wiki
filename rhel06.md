@@ -691,23 +691,15 @@ total 0
 drwxr-x-wx. 2 pedro pedro 6 Feb  7 17:09 dir0024
 -rw-r---w-. 1 pedro pedro 0 Feb  7 17:09 file0024
 ```
-11. Configurar de manera global el valor de umask para usuario a 027. Hint: Al hacer un su - pablo y ejecutar el comando umask el deberá mostrar el valor de 0027, para root el valor de umask será 0022 y para pedro su - pedro el valor será 0022, crear en cada usuario un archivo y un directorio.
+11. Configurar de manera global el valor de umask para usuario a 027. Hint: Al hacer un su - pablo y ejecutar el comando umask el deberá mostrar el valor de 0027, para root el valor de umask será 0022 y para pedro su - pedro el valor será 0024, crear en cada usuario un archivo y un directorio.
 ```
-[root@server08 ~]# vi /etc/profile
-...
-59 if [ $UID -gt 199 ] && [ "`/usr/bin/id -gn`" = "`/usr/bin/id -un`" ]; then
-60     umask 027
-61 else
-62     umask 022
-63 fi
-...
-[root@server08 ~]# vim /etc/bashrc
-...
-74 if [ $UID -gt 199 ] && [ "`/usr/bin/id -gn`" = "`/usr/bin/id -un`" ]; then
-75     umask 027
-76 else
-77     umask 022
-78 fi
+[root@server08 ~]# vim /etc/profile.d/local-umask.sh 
+# Overrides default umask configuration asda sda
+if [ $UID -gt 199 ] && [ "`id -gn`" = "`id -un`" ]; then
+   umask 027
+else
+   umask 022
+fi
 ...
 [root@server08 ~]# su - pablo
 Last login: Sun Feb  7 17:06:22 -05 2021 on pts/0
