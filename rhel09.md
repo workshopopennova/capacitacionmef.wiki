@@ -208,10 +208,21 @@ Procedimiento
 ```
 sysctl -p /etc/sysctl.d/<some_file.conf>
 ```
-
+***
 Ejemplos:
+* Cree un archivo /etc/sysctl.d/60-netipv4_sysctl.conf y deposite una regla para el parametro net.ipv4.ip_forward = 0, tambien agregar el comentario  Ensure IP forwarding is disabled para poder saber a que se refiere la configuracion. Tomar la siguiente salida como referencia. 
+```
+# cat /etc/sysctl.d/60-netipv4_sysctl.conf 
+# Ensure IP forwarding is disabled
+net.ipv4.ip_forward = 0
+```
 
-
+* Para aplicar los cambios sin reiniciar ejecutar el siguiente comando:
+```
+sysctl -p /etc/sysctl.d/60-netipv4_sysctl.conf 
+net.ipv4.ip_forward = 0
+```
+***
 
 ## Configurar los parámetros del kernel temporalmente a través de /proc/sys/
 Este procedimiento describe como configurar los parámetros de kernel de forma temporal a través del sistema de archivos virtual **/proc/sys**
