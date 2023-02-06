@@ -151,6 +151,9 @@ Los archivos con permisos de escritura devueltos por el comando pueden utilizars
 
 Ejemplos:
 
+
+Para información complementaria consultar la documentación de [kernel.org](https://www.kernel.org/doc/Documentation/sysctl/)
+
 <h3><br><strong>## Definición de sysctl y tuned</strong></h3>
 <br>El comando /sbin/sysctl es usado para visualizar, configurar y automatizar configuraciones del kernel en el directorio /proc/sys/
 <br>Cada vez que el sistema arranque, el programa init ejecuta el script /etc/rc.d/rc.sysinit. Este script contiene un comando para ejecutar sysctl mediante el uso de /etc/sysctl.conf para determinar los valores pasados al kernel.Cualquier valor añadido a /etc/sysctl.conf surtirá efecto cada vez que el sistema arranque.
