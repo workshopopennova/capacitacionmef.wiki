@@ -27,11 +27,12 @@ Manual de procedimientos del workshop de la plataforma Red Hat Enterprise Linux 
 <h3> Sesión 03
 <br><a href="rhel08">- Programación de tareas futuras</a>
 <br><a href="rhel09">- Ajuste del rendimiento del sistema</a>
-<br><a href="sat06">- Gestión de usuarios, grupos y roles</a>
-<br><a href="sat0601">- Gestión de manifiestos y repositorios</a>
+<br><a href="rhel10">- Gestión de Servicios y Demonios
+</a>
 <h3> Sesión 04
-<br><a href="sat08">- Gestión de Contenido</a>
-<br><a href="sat09">- Gestión de Ciclo de vida</a>
+<br><a href="rhel11">- Gestión de Redes</a>
+<br><a href="rhel12">- Gestión de SELinux</a>
+<br><a href="rhel13">- Gestion de Seguridad de Redes</a>
 <h3> Sesión 05
-<br><a href="sat701">- Registrando Hosts de contenido</a>
-<br><a href="sat702">- Gestión de paqueteria de software</a>
+<br><a href="rhel14">- Gestión del almacenamiento básico</a>
+<br><a href="rhel15">- Gestión de almacenamiento avanzado</a>
