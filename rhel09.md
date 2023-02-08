@@ -33,6 +33,8 @@ Es posible dirigirse a los parámetros del núcleo a través de:
 
 * Los archivos de configuración en el directorio **/etc/sysctl.d/**
 
+* Archivo de configuracion principal **/etc/sysctl.conf**
+
 Los parámetros se dividen en clases que se pueden afinar según el subsistema del Kernel. Red Hat Enteprise Linux tiene las siguientes clases:
 
 **Tabla de clases sysctl:**
@@ -286,84 +288,254 @@ cat /proc/sys/net/ipv4/ip_local_port_range
 # vim /usr/share/doc/kernel-doc-5.14.0-162.12.1.el9_1/Documentation/networking/ip-sysctl.rst
 ```
 
-<h3><br><strong>## Definición de sysctl y tuned</strong></h3>
-<br>El comando /sbin/sysctl es usado para visualizar, configurar y automatizar configuraciones del kernel en el directorio /proc/sys/
-<br>Cada vez que el sistema arranque, el programa init ejecuta el script /etc/rc.d/rc.sysinit. Este script contiene un comando para ejecutar sysctl mediante el uso de /etc/sysctl.conf para determinar los valores pasados al kernel.Cualquier valor añadido a /etc/sysctl.conf surtirá efecto cada vez que el sistema arranque.
+# Administración de parámetros de afinamiento con TuneD. (Teoría - Demostración)
 
-Para visualizar los parametros actuales del sysctl usamos el comando
-<br>`# sysctl -a`
+**Objetivos**:
+  Después de completar esta sección el estudiante estará preparado para:
+* Modificar configurar y crear perfiles de afinamiento del sistema operativo vía TuneD.
 
-Para configurar los parámetros de sysctl modificamos el archivo de configuración
-<br>`# vi /etc/sysctl.conf`
-Forzamos la sincronización con el comando
-<br>`# sysctl -p`
+## Definición de TuneD (Teoría - Demostración)
+TuneD es un servicio que monitorea el sistema y optimiza el rendimiento bajo ciertas cargas de trabajo. El núcleo de TuneD son los perfiles, que ajustan su sistema para diferentes casos de uso.
 
-Algunos parámetros de ejemplo que se pueden customizar
+TuneD se distribuye con una serie de perfiles predefinidos para casos de uso como:
 
-Para que reinicie a los 10 segundos de entrar en un temido «kernel panic«.
-<br>`kernel.panic=10`
- 
-Para aleatorizar las direcciones «mmap» y la VDSO.
-<br>`kernel.randomize_va_space=2`
+* High throughput
+* Low latency
+* Saving power
 
-Ignorar errores malignos ICMP.
-<br>`net.ipv4.icmp_ignore_bogus_error_responses=1`
- 
-Protegerte contra la creación o seguimiento de los enlaces.
-<br>`fs.protected_hardlinks=1`
-<br>`fs.protected_symlinks=1`
+También puede configurar Tuned para reaccionar a los cambios en el uso del dispositivo y ajustar la configuración para mejorar el rendimiento de los dispositivos activos y reducir el consumo de energía de los dispositivos inactivos.
 
-<h3>Tuned</h3>
-<br>Tuned es un servicio que monitorea su sistema y optimiza el rendimiento bajo ciertas cargas de trabajo. El núcleo de Tuned son los perfiles , que ajustan su sistema para diferentes casos de uso.
-<br>También puede configurar Tuned para reaccionar a los cambios en el uso del dispositivo y ajustar la configuración para mejorar el rendimiento de los dispositivos activos y reducir el consumo de energía de los dispositivos inactivos.
-<br>Un análisis detallado de un sistema puede llevar mucho tiempo. Tuned proporciona una serie de perfiles predefinidos para casos de uso típicos. También puede crear, modificar y eliminar perfiles.
+Un análisis detallado de un sistema puede llevar mucho tiempo. Tuned proporciona una serie de perfiles predefinidos para casos de uso típicos. También puede crear, modificar y eliminar perfiles personalizados. 
 
-Para listar los perfiles disponibles en tuned
-<br>`# tuned-adm list`
+**Perfiles de ajuste distribuido para Red Hat Enterprise Linux 9**
+| Perfil| Proposito |
+| --- | --- |
+| balanced| Ideal para los sistemas que requieren un equilibrio entre ahorro de energía y rendimiento.|
+| powersave| Ajusta el sistema para maximizar el ahorro de energía.|
+| throughput-performance| Ajusta el sistema para maximizar el rendimiento.|
+| accelerator-performance| Ajusta lo mismo que throughput-performance y tambiénreduce la latencia a menos de 100 μs. |
+| latency-performance| Ideal para los sistemas de servidores que requieren bajalatencia a expensas del consumo de energía.|
+| network-throughput| Este perfil se deriva del perfil throughput-performance.Se aplican parámetros de ajuste de red adicionales para maximizar el rendimiento de la red. |
+| network-latency| Este perfil se deriva del perfil latency-performance. Habilita parámetros de ajuste de red adicionales para proporcionar una baja latencia de red.|
+| desktop| Este perfil se deriva del perfil balanced. Proporciona una respuesta más rápida de las aplicaciones interactivas.|
+| hpc-compute| Este perfil se deriva del perfil latency-performance. Ideal para computación de alto rendimiento.|
+| virtual-guest| Ajusta el sistema para maximizar el rendimiento si se ejecuta en una máquina virtual.|
+| virtual-host| Ajusta el sistema para maximizar el rendimiento si actúa como host de máquinas virtuales.|
+| intel-sst| Optimizado para sistemas con configuraciones de tecnología Intel Speed Select. Úselo como superposición en otros perfiles.|
+| optimize-serial-console| Aumenta la capacidad de respuesta de la consola serial. Úselo como superposición en otros perfiles.|
 
-Cada perfil tiene un descripcion que detalla la funcion, para revisar el perfil actua lusamos
-<br>`# tuned-adm active`
+### Archivos de configuracion TuneD y ubicacion de perfiles TuneD
 
-Para modificar el perfil actual al perfil network-throughput usamos
-<br>`# tuned-adm profile network-throughput`
+Para instalar tuned debemos seguir los siguientes pasos
 
-Volvemos a verificar el perfil activo con
-<br>`# tuned-adm active`
+```
+# dnf install tuned -y
+```
 
-Podemos crear un perfil de tuned a medida en caso los perfiles disponibles no cumplan con los requerimientos de las aplicaciones, para crear un perfil nuevo llamado custom01 empezamos creando la carpeta 
-<br>`# mkdir /usr/lib/tuned/custom01`
+Luego habiltamos el servicio tuned de forma persistente
+```
+# systemctl enable --now tuned
+```
 
-Luego creamos el archivo de configuración y editamos su contenido para que tenga los parametros de deseamos
-<br>`# vi /usr/lib/tuned/custom01/tuned.conf` 
-<br>[main]
-<br>include=balanced
-<br>
-<br>[cpu]
-<br>force_latency=1
-<br>
-<br>[vm]
-<br>transparent_hugepages=never
-<br>
-<br>[sysctl]
-<br>kernel.sysrq=1
-<br>vm.nr_hugepages=4100
-<br>kernel.numa_balancing=0
-<br>
+Luego consultamos el estado del servicio
+```
+# systemctl status tuned
+```
 
+Una vez instalado el podremos explorar el archivo de configuracion principal en:
+```
+# vim /etc/tuned/tuned-main.conf
+```
+
+Los perfiles TuneD se encuentran en los siguientes directorios:
+
+* En el directorio **/usr/lib/tuned/** encontraremos la configuracion por defecto de los perfiles que maneja tuned. Cada perfil se encuentra en una carpeta con el nombre referente al mismo, la cual contiene un archivo llamado tuned.conf que contiene la configuracion del perfil.
+
+```
+# cd /usr/lib/tuned/
+```
+
+```
+# ls -l
+total 16
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 accelerator-performance
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 balanced
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 desktop
+-rw-r--r--. 1 root root 15373 Aug 19 13:28 functions
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 hpc-compute
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 intel-sst
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 latency-performance
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 network-latency
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 network-throughput
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 optimize-serial-console
+drwxr-xr-x. 2 root root    41 Feb  8 17:34 powersave
+drwxr-xr-x. 2 root root    27 Feb  8 17:34 recommend.d
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 throughput-performance
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 virtual-guest
+drwxr-xr-x. 2 root root    24 Feb  8 17:34 virtual-host
+```
+```
+# tree throughput-performance/
+throughput-performance/
+└── tuned.conf
+```
+
+
+*En el directorio **/etc/tuned/** podremos configurar y personalizar los perfiles que querramos que tengan una configuracion particular, este directorio tiene mayor presedencia sobre el directorio **/usr/lib/tuned/**. Por lo que si 2 perfiles existen en ambas rutas la de **/etc/tuned/** tendra mayor precedencia.
+
+```
+# cd /etc/tuned/
+```
+
+```
+# ls -l
+total 16
+-rw-r--r--. 1 root root   14 Feb  8 17:35 active_profile
+-rw-r--r--. 1 root root 1111 Aug 19 13:28 bootcmdline
+-rw-r--r--. 1 root root    0 Feb  8 17:35 post_loaded_profile
+-rw-r--r--. 1 root root    5 Feb  8 17:35 profile_mode
+drwxr-xr-x. 2 root root    6 Aug 19 15:45 recommend.d
+-rw-r--r--. 1 root root 1730 Aug 19 15:45 tuned-main.conf
+```
+
+### Comandos TuneD
+
+Para identificar el perfil activo ejecutar:
+```
+# tuned-adm active
+Current active profile: virtual-guest
+```
+
+Para listar los perfiles disponibles en tuned ejecutar:
+```
+# tuned-adm list
+Available profiles:
+- accelerator-performance     - Throughput performance based tuning with disabled higher latency STOP states
+- balanced                    - General non-specialized tuned profile
+- desktop                     - Optimize for the desktop use-case
+- hpc-compute                 - Optimize for HPC compute workloads
+- intel-sst                   - Configure for Intel Speed Select Base Frequency
+- latency-performance         - Optimize for deterministic performance at the cost of increased power consumption
+- network-latency             - Optimize for deterministic performance at the cost of increased power consumption, focused on low latency network performance
+- network-throughput          - Optimize for streaming network throughput, generally only necessary on older CPUs or 40G+ networks
+- optimize-serial-console     - Optimize for serial console use.
+- powersave                   - Optimize for low power consumption
+- throughput-performance      - Broadly applicable tuning that provides excellent performance across a variety of common server workloads
+- virtual-guest               - Optimize for running inside a virtual guest
+- virtual-host                - Optimize for running KVM guests
+Current active profile: virtual-guest
+```
+
+Para modificar el perfil actual al perfil network-throughput ejecutamos:
+```
+# tuned-adm profile network-throughput
+```
+
+Para verificar que el perfil ha tomado el cambio ejecutamos:
+```
+# tuned-adm active
+Current active profile: network-throughput
+```
+
+Para consultar por un perfil recomendado ejecutar:
+```
+# tuned-adm recommend 
+virtual-guest
+```
+
+Para desactivar el perfil tuned ejecutar:
+```
+# tuned-adm off
+```
+```
+# tuned-adm active
+No current active profile.
+```
+
+
+
+
+Podemos crear un perfil de tuned a medida en caso que los perfiles disponibles no cumplan con los requerimientos que necesitamos. Para crear un perfil nuevo llamado my_custom_profile procedemos a ejecutar los siguientes comandos:
+
+* Crear un directorio dentro de /etc/tuned/my_custom_profile/
+```
+# mkdir -pv /etc/tuned/my_custom_profile/
+```
+
+* Crear el archivo de configuracion tuned.conf dentro de /etc/tuned/my_custom_profile/, debera contener la informacion que se muestra en la siguiente salida.
+```
+# cat /etc/tuned/my_custom_profile/tuned.conf
+[main]
+summary=Custom profile for testing purpose
+description=Testing Profile
+include=balanced
+
+[cpu]
+force_latency=1
+
+[vm]
+transparent_hugepages=never
+
+[sysctl]
+kernel.sysrq=1
+vm.nr_hugepages=4100
+kernel.numa_balancing=0 
+```
+
+* Verificar que se ha adicionado un nuevo perfil a la lista
+```
+# tuned-adm list
+Available profiles:
+...
+- my_custom_profile           - Custom profile for testing purpose
+```
 Con el perfil creado listamos los perfiles disponibles
 <br>`# tuned-adm list`
 
-Antes de aplicar el nuevo perfil verificamos el parámetro de sysctl kernel.sysrq
-<br>`# sysctl -a | grep sysrq`
+Antes de aplicar el nuevo perfil verificamos el valor del parámetro de sysctl kernel.sysrq
+```
+# sysctl -a | grep sysrq`
+```
 
-Aplicamos el perfil
-<br>`# tuned-adm profile custom01`
+Aplicamos el perfil creado
+```
+# tuned-adm profile my_custom_profile
+```
 
-Verificamos el perfil activo
-<br>`# tuned-adm active`
+Verificamos el perfil este como activo
+```
+# tuned-adm active
+Current active profile: my_custom_profile
+```
 
 Verificamos el parámetro de sysctl
-<br>`# sysctl -a | grep sysrq`
+```
+# sysctl -a | grep sysrq
+```
+
+# Laboratorio: Configurando parametros de afinamiento con sysctl y tuned.
+En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
+1. Hacer una copia del archivo /etc/sshd_config y colocarlo en /root como sshd_config_template luego editar el archivo sshd_config_template entre al archive y coloque el modo de numeración de linea.
+2. Modificar la directiva de #LoginGraceTime 2m yes a LoginGraceTime 5m  utilizando la función de buscar (/), luego edite y grabe sin salir del archivo.
+3. Modificar la directiva #ListenAddress 0.0.0.0 a ListenAddress <ipv4_asignada> utilizando el modo de ejecución :%s/\<old\>/\<new\>/g
+4. Copiar las primeras 10 lineas del archivo sshd_config_template y pegarlas al final del archivo.
+5. Modificar la directiva #Banner none a Banner /etc/issue que se encuentra en la linea 123, utilizando el modo de ejecucion :\<number_line\> 
+6. Grabar los cambios en un nuevo archivo que se llame sshd_config_template_final.
+
+Solución:
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <h3><br><strong>## Laboratorio 01: Configurando parámetros de sysctl</strong></h3>
 
