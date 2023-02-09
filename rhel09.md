@@ -680,7 +680,7 @@ Habilitar e iniciar tuned
 
 Validar que el perfil esta activo
 ```
-tuned-adm active
+# tuned-adm active
 ```
 
 7. Cree un perfil personalizado de nombre my_custom_profile_<su_nombre> el cual tenga la siguiente informacion:
@@ -709,7 +709,7 @@ Crear directorio para perfil tuned personalizado
 
 Crear archivo tuned.conf con el contenido indicado, tomar como referencia esta salida.
 ```
-vim /etc/tuned/my_custom_profile_jaime/tuned.conf
+# vim /etc/tuned/my_custom_profile_jaime/tuned.conf
 ```
 ```
 # cat /etc/tuned/my_custom_profile_jaime/tuned.conf 
