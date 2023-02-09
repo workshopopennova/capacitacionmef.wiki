@@ -515,12 +515,39 @@ Verificamos el parámetro de sysctl
 
 # Laboratorio: Configurando parametros de afinamiento con sysctl y tuned.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. Hacer una copia del archivo /etc/sshd_config y colocarlo en /root como sshd_config_template luego editar el archivo sshd_config_template entre al archive y coloque el modo de numeración de linea.
-2. Modificar la directiva de #LoginGraceTime 2m yes a LoginGraceTime 5m  utilizando la función de buscar (/), luego edite y grabe sin salir del archivo.
-3. Modificar la directiva #ListenAddress 0.0.0.0 a ListenAddress <ipv4_asignada> utilizando el modo de ejecución :%s/\<old\>/\<new\>/g
-4. Copiar las primeras 10 lineas del archivo sshd_config_template y pegarlas al final del archivo.
-5. Modificar la directiva #Banner none a Banner /etc/issue que se encuentra en la linea 123, utilizando el modo de ejecucion :\<number_line\> 
-6. Grabar los cambios en un nuevo archivo que se llame sshd_config_template_final.
+1. Modificar el sistema operativo de tal forma que se habilite temporalmente la creacion de hardlinks para usuarios regulares. Modificar en memoria el parametro fs.protected_hardlinks=0. Verificar con un usuario regular que es posible crear hardlinks. Utilce el comando **ln /etc/passwd /home/<user>/passwd** para verificar la creacion del enlace. Al final de este ejercicio borrar el hardlink con **rm -rf /home/<user>/passwd**. Nota: cambiar <user> por cualquier usuario regular creado en el entrenamiento.
+2. Modificar el parametro fs.protected_hardlinks=1 y verificar que el usuario regular en esta oportunidad no puede crear el hardlink con el comando /etc/passwd /home/<user>/passwd.
+3. Verificar con un usuario regular que al ejecutar el comando dmesg nos devuelve informacion de mensajes del sistema. Luego configurar el parametro kernel.dmesg_restrict=1 al final del archivo **/etc/sysctl.conf**, grabar, aplicar los cambios y validar que en esta oportunidad el usuario no puede utilizar el comando dmesg.
+4. Crear el archivo de configuracion 60-netipv4_sysctl.conf en el directorio **/etc/sysctl.d** el cual debera contener los siguientes parametros:
+* net.ipv4.ip_forward = 0
+* net.ipv4.tcp_syncookies = 1
+* net.ipv4.conf.all.log_martians = 1
+* net.ipv4.conf.default.log_martians = 1
+
+Una vez configurado grabar y aplicarlos cambios.
+5. Instale y habilite el servicio de tuned en su sistema.
+6. Configure su sistema para utilizar el perfil de tuned **throughput-performance**
+7. Cree un perfil personalizado de nombre my_custom_profile_<su_nombre> el cual tenga la siguiente informacion:
+```
+[main]
+summary=Custom profile <su_nombre> for testing purpose
+description=Testing Profile
+include=balanced
+
+[cpu]
+force_latency=1
+
+[vm]
+transparent_hugepages=never
+
+[sysctl]
+kernel.panic=30
+vm.nr_hugepages=4100
+kernel.numa_balancing=0 
+```
+
+Una vez creado valide que pueda listarlo en los perfiles de tuned.
+8. Configure su sistema para utilizar su perfil personalizado. Antes de comenzar ejecutar **sysctl -a | grep kernel.panic** el valor por defecto es 0. Luego de aplicar su perfil tuned personlizado el valor debe ser 30. 
 
 Solución:
 
@@ -537,65 +564,7 @@ Solución:
 
 
 
-<h3><br><strong>## Laboratorio 01: Configurando parámetros de sysctl</strong></h3>
-
-En este ejercicio se va a restringir la opción de ping al servidor, primero validamos la opcion de ping
-Ingresamos a nuestro equipo client e intentamos hacer ping al server, en caso de tener respuesta regresamos al server y ejecutamos el comando
-<br>`# sysctl -w net.ipv4.icmp_echo_ignore_all=1`
-
-Ingresamos a nuestro equipo client e intentamos hacer ping al server otra vez, para que este parametro sea permanente modificamos el archivo de configuración
-<br>`# vi /etc/sysctl.conf`
-<br>`net.ipv4.icmp_echo_ignore_all = 1`
-
-Hacemos el cambio persistente con
-<br>`# sysctl -p`
-
-Si queremos recuperar el ping temporalmente usamos
-<br>`# sysctl -w net.ipv4.icmp_echo_ignore_all=0`
-
-<h3><br><strong>## Laboratorio 02: Perfiles de tuned</strong></h3>
-Verificamos el perfil de tuned actual con
-<br>`# tuned-adm active`
-
-Para modificar el perfil actual al perfil network-throughput usamos
-<br>`# tuned-adm profile network-throughput`
-
-Volvemos a verificar el perfil activo con
-<br>`# tuned-adm active`
-
-Podemos verificar cual es el perfil que el sistema recomienda
-<br>`# tuned-adm recommend`
-
-Podemos aplicar el perfil recomendado con
-<br>`# tuned-adm auto_profile`
-
-Volvemos a verificar el perfil activo con
-<br>`# tuned-adm active`
-
-<h3><br><strong>## Laboratorio 03: Perfiles customizado de tuned</strong></h3>
-Creamos el perfil de tuned migraciones
-<br>`# mkdir /usr/lib/tuned/migraciones`
-
-Luego creamos el archivo de configuración y editamos su contenido para que tenga los parametros de deseamos
-<br>`# vi /usr/lib/tuned/migraciones/tuned.conf` 
-<br>[main]
-<br>include=balanced
-<br>
-<br>[cpu]
-<br>force_latency=1
-<br>
-<br>[vm]
-<br>transparent_hugepages=never
-<br>
-<br>[sysctl]
-<br>kernel.sysrq=1
-<br>vm.nr_hugepages=4100
-<br>kernel.numa_balancing=0
-<br>
-
-Con el perfil creado listamos los perfiles disponibles
-<br>`# tuned-adm list`
-
+=
 Antes de aplicar el nuevo perfil verificamos el parámetro de sysctl kernel.sysrq
 <br>`# sysctl -a | grep sysrq`
 
