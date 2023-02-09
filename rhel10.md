@@ -1,6 +1,6 @@
-<h1>Ajuste de rendimiento del sistema</h1>
+<h1>Gestión de Servicios y Demonios</h1>
 
-![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel017.png)
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel018.png)
 
 **Meta:**
   * Entender los conceptos necesarios para la modificación de parámetros de afinamiento del sistema.
