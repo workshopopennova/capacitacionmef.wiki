@@ -518,13 +518,13 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Modificar el sistema operativo de tal forma que se habilite temporalmente la creacion de hardlinks para usuarios regulares. Modificar en memoria el parametro fs.protected_hardlinks=0. Verificar con un usuario regular que es posible crear hardlinks. Utilce el comando **ln /etc/passwd /home/<user>/passwd** para verificar la creacion del enlace. Al final de este ejercicio borrar el hardlink con **rm -rf /home/<user>/passwd**. Nota: cambiar <user> por cualquier usuario regular creado en el entrenamiento.
 2. Modificar el parametro fs.protected_hardlinks=1 y verificar que el usuario regular en esta oportunidad no puede crear el hardlink con el comando /etc/passwd /home/<user>/passwd.
 3. Verificar con un usuario regular que al ejecutar el comando dmesg nos devuelve informacion de mensajes del sistema. Luego configurar el parametro kernel.dmesg_restrict=1 al final del archivo **/etc/sysctl.conf**, grabar, aplicar los cambios y validar que en esta oportunidad el usuario no puede utilizar el comando dmesg.
-4. Crear el archivo de configuracion 60-netipv4_sysctl.conf en el directorio **/etc/sysctl.d** el cual debera contener los siguientes parametros:
-* net.ipv4.ip_forward = 0
-* net.ipv4.tcp_syncookies = 1
-* net.ipv4.conf.all.log_martians = 1
-* net.ipv4.conf.default.log_martians = 1
-
-Una vez configurado grabar y aplicarlos cambios.
+4. Crear el archivo de configuracion 60-netipv4_sysctl.conf en el directorio **/etc/sysctl.d** el cual debera contener los siguientes parametros aplicados:
+```
+net.ipv4.ip_forward = 0
+net.ipv4.tcp_syncookies = 1
+net.ipv4.conf.all.log_martians = 1
+net.ipv4.conf.default.log_martians = 1
+```
 5. Instale y habilite el servicio de tuned en su sistema.
 6. Configure su sistema para utilizar el perfil de tuned **throughput-performance**
 7. Cree un perfil personalizado de nombre my_custom_profile_<su_nombre> el cual tenga la siguiente informacion:
@@ -549,33 +549,213 @@ kernel.numa_balancing=0
 Una vez creado valide que pueda listarlo en los perfiles de tuned.
 8. Configure su sistema para utilizar su perfil personalizado. Antes de comenzar ejecutar **sysctl -a | grep kernel.panic** el valor por defecto es 0. Luego de aplicar su perfil tuned personlizado el valor debe ser 30. 
 
-Solución:
+<br>
+**Solución:**
 
+1. Modificar el sistema operativo de tal forma que se habilite temporalmente la creacion de hardlinks para usuarios regulares. Modificar en memoria el parametro fs.protected_hardlinks=0. Verificar con un usuario regular que es posible crear hardlinks. Utilce el comando **ln /etc/passwd /home/<user>/passwd** para verificar la creacion del enlace. Al final de este ejercicio borrar el hardlink con **rm -rf /home/<user>/passwd**. Nota: cambiar <user> por cualquier usuario regular creado en el entrenamiento.
 
+Como root configurar el parametro de kernel solicitado
+```
+# sysctl -w fs.protected_hardlinks=0
+```
 
+Como usuario regular validar que el usuario puede crear hardlinks
+```
+$ cd ~
+$ ln /etc/passwd ~/passwd
+$ ls -ls ~/passwd 
+4 -rw-r--r--. 2 root root 1037 Feb  8 17:34 /home/jaime/passwd
+```
 
+Remover el hardlink creado
+```
+$ rm -rf ~/passwd
+```
 
+2. Modificar el parametro fs.protected_hardlinks=1 y verificar que el usuario regular en esta oportunidad no puede crear el hardlink con el comando /etc/passwd /home/<user>/passwd.
 
+Como root
+```
+# sysctl -w fs.protected_hardlinks=1
+```
 
+Como usuario regular, validar que la operacion no es permitida en esta oportunidad.
+```
+$ ln /etc/passwd ~/passwd
+ln: failed to create hard link '/home/jaime/passwd' => '/etc/passwd': Operation not permitted
+```
 
+3. Verificar con un usuario regular que al ejecutar el comando dmesg nos devuelve informacion de mensajes del sistema. Luego consultar el valor por defecto de kernel.dmesg_restrict, despues configurar el parametro kernel.dmesg_restrict=1 al final del archivo **/etc/sysctl.conf**, grabar, aplicar los cambios y validar que en esta oportunidad el usuario no puede utilizar el comando dmesg.
 
+Con un usuario regular ejecutar:
+```
+$ dmesg | head
+[    0.000000] Linux version 5.14.0-162.12.1.el9_1.x86_64 (mockbuild@x86-vm-07.build.eng.bos.redhat.com) (gcc (GCC) 11.3.1 20220421 (Red Hat 11.3.1-2), GNU ld version 2.35.2-24.el9) #1 SMP PREEMPT_DYNAMIC Tue Dec 20 06:06:30 EST 2022
+[    0.000000] The list of certified hardware and cloud instances for Red Hat Enterprise Linux 9 can be viewed at the Red Hat Ecosystem Catalog, https://catalog.redhat.com.
+[    0.000000] Command line: BOOT_IMAGE=(hd0,msdos1)/vmlinuz-5.14.0-162.12.1.el9_1.x86_64 root=/dev/mapper/rhel-root ro crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M resume=/dev/mapper/rhel-swap rd.lvm.lv=rhel/root rd.lvm.lv=rhel/swap
+[    0.000000] Disabled fast string operations
+[    0.000000] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.000000] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.000000] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.000000] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.000000] x86/fpu: Enabled xstate features 0x7, context size is 832 bytes, using 'standard' format.
+[    0.000000] signal: max sigframe size: 1776
+```
 
+Como root verificar el valor por defecto del parametro kernel.dmesg_restrict:
+```
+# sysctl kernel.dmesg_restrict
+kernel.dmesg_restrict = 0
+```
 
+```
+# echo "kernel.dmesg_restrict=1" >> /etc/sysctl.conf
+```
 
+```
+# cat /etc/sysctl.conf 
+...
+kernel.dmesg_restrict=1
+```
 
+Aplicar cambios en /etc/sysctl.conf
+```
+# sysctl -p /etc/sysctl.conf 
+kernel.dmesg_restrict = 1
+```
 
-=
-Antes de aplicar el nuevo perfil verificamos el parámetro de sysctl kernel.sysrq
-<br>`# sysctl -a | grep sysrq`
+Con un usuario regular validar que ahora no se pueda ejecutar el comando dmesg
+```
+$ dmesg 
+dmesg: read kernel buffer failed: Operation not permitted
+```
 
-Aplicamos el perfil
-<br>`# tuned-adm profile migraciones`
+4. Crear el archivo de configuracion 60-netipv4_sysctl.conf en el directorio **/etc/sysctl.d** el cual debera contener los siguientes parametros aplicados:
+```
+net.ipv4.ip_forward = 0
+net.ipv4.tcp_syncookies = 1
+net.ipv4.conf.all.log_martians = 1
+net.ipv4.conf.default.log_martians = 1
+```
 
-Verificamos el perfil activo
-<br>`# tuned-adm active`
+Como root crear el archivo 60-netipv4_sysctl.conf y agregar los parametros como muestra la salida:
 
-Verificamos el parámetro de sysctl
-<br>`# sysctl -a | grep sysrq`
+```
+# vim /etc/sysctl.d/60-netipv4_sysctl.conf
+```
+```
+# cat /etc/sysctl.d/60-netipv4_sysctl.conf 
+net.ipv4.ip_forward = 0
+net.ipv4.tcp_syncookies = 1
+net.ipv4.conf.all.log_martians = 1
+net.ipv4.conf.default.log_martians = 1
+```
 
+Aplicar los cambios en **/etc/sysctl.d/60-netipv4_sysctl.conf**
+```
+# sysctl -p /etc/sysctl.d/60-netipv4_sysctl.conf 
+net.ipv4.ip_forward = 0
+net.ipv4.tcp_syncookies = 1
+net.ipv4.conf.all.log_martians = 1
+net.ipv4.conf.default.log_martians = 1
+```
+
+5. Instale y habilite el servicio de tuned en su sistema.
+
+Instalar tuned
+```
+# dnf install tuned -y
+```
+
+Habilitar e iniciar tuned
+```
+# systemctl enable --now tuned
+```
+
+6. Configure su sistema para utilizar el perfil de tuned **throughput-performance**
+
+```
+# tuned-adm profile throughput-performance
+```
+
+Validar que el perfil esta activo
+```
+tuned-adm active
+```
+
+7. Cree un perfil personalizado de nombre my_custom_profile_<su_nombre> el cual tenga la siguiente informacion:
+```
+[main]
+summary=Custom profile <su_nombre> for testing purpose
+description=Testing Profile
+include=balanced
+
+[cpu]
+force_latency=1
+
+[vm]
+transparent_hugepages=never
+
+[sysctl]
+kernel.panic=30
+vm.nr_hugepages=4100
+kernel.numa_balancing=0 
+```
+
+Crear directorio para perfil tuned personalizado
+```
+# mkdir -pv /etc/tuned/my_custom_profile_jaime/
+```
+
+Crear archivo tuned.conf con el contenido indicado, tomar como referencia esta salida.
+```
+vim /etc/tuned/my_custom_profile_jaime/tuned.conf
+```
+```
+# cat /etc/tuned/my_custom_profile_jaime/tuned.conf 
+[main]
+summary=Custom profile Jaime for testing purpose
+description=Testing Profile
+include=balanced
+
+[cpu]
+force_latency=1
+
+[vm]
+transparent_hugepages=never
+
+[sysctl]
+kernel.panic=30
+vm.nr_hugepages=4100
+kernel.numa_balancing=0 
+```
+
+Validar que el perfil esta habilitado para uso
+```
+# tuned-adm list
+Available profiles:
+...
+- my_custom_profile_jaime     - Custom profile Jaime for testing purpose
+...
+```
+
+8. Configure su sistema para utilizar su perfil personalizado. Antes de comenzar ejecutar **sysctl -a | grep kernel.panic** el valor por defecto es 0. Luego de aplicar su perfil tuned personlizado el valor debe ser 30. 
+
+Verificar el valor del parametro kernel.panic
+```
+# sysctl kernel.panic
+kernel.panic = 0
+```
+
+Aplicar el perfil tuned personalizado
+```
+# tuned-adm profile my_custom_profile_jaime
+```
+
+Validar que el parametro de kernel.panic ahora tiene le valor de 30
+```
+# sysctl kernel.panic
+kernel.panic = 30
+```
 
 <p><br><a href="rhel">volver</a></p>
