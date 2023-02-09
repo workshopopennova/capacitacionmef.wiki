@@ -3,27 +3,96 @@
 ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel018.png)
 
 **Meta:**
-  * Entender los conceptos necesarios para la modificación de parámetros de afinamiento del sistema.
+  * Entender los conceptos necesarios para la administración de servicios con Systemd.
 
 **Objetivos:** 
-  * Entender el procedimiento de configuración de parámetros de afinamiento del sistema.
+  * Entender el procedimiento para administrar recursos con Systemd.
 
 **Secciones:**
-  * Administración de parámetros de afinamiento con Sysctl. (Teoría - Demostración)
-  * Administración de parámetros de afinamiento con Tuned. (Teoría - Demostración)
+  * Identificación de procesos de sistema en Systemd . (Teoría - Demostración)
+  * Administración de demonios y servicios. (Teoría - Demostración)
 
 **Laboratorio:**
-  * Ajustar parámetros de afinamiento con sysctl y tuned.
+  * Controlando servicios del sistema.
 
 
-# Administración de parámetros de afinamiento con Sysctl. (Teoría - Demostración)
+# Identificación de procesos de sistema en Systemd . (Teoría - Demostración)
 
 **Objetivos**:
   Después de completar esta sección el estudiante estará preparado para:
-* Modificar los parámetros de afinamiento del sistema operativo vía sysctl.
+* Identificar servicios de sistema con el comando systemctl.
 
-## Definición de parámetros de kernel y sysctl (Teoría - Demostración)
-Los parámetros del kernel son valores que se pueden ajustar mientras el sistema está en funcionamiento. No es necesario reiniciar o recompilar el kernel para que los cambios surtan efecto.
+## Introducción al demonio del sistema Systemd (Teoría - Demostración)
+Systemd es un administrador de sistemas y servicios para sistemas operativos Linux. Está diseñado para ser compatible con versiones anteriores de los scripts de inicio de SysV y proporciona una serie de funciones como:
+
+* Inicio paralelo de los servicios del sistema en el momento del arranque.
+* Activación de demonios bajo demanda.
+* Lógica de control de servicios basada en dependencias. 
+
+Desde Red Hat Enterprise Linux 7, systemd reemplaza a Upstart como el sistema de inicio predeterminado.
+
+Como representación de los recursos y servicios del sistema, systemd introduce el concepto de unidades systemd. Una unidad systemd es un objeto que maneja y/o controla una tarea en particular.
+
+**Tipos de unidades systemd disponibles**
+| Tipo de Unidad | Extension| Descripción |
+| --- | --- | --- |
+| Service unit| .service| Un servicio del sistema.|
+| Target unit| .target| Un grupo de unidades systemd.|
+| Automount unit| .automount| Un punto de montaje automático del sistema de archivos.|
+| Device unit| .device| Un archivo de dispositivo reconocido por el kernel.|
+| Mount unit| .mount| Un punto de montaje del sistema de archivos.|
+| Path unit| .path| Un archivo o directorio en un sistema de archivos.|
+| Scope unit| .scope| An externally created process.|
+| Slice unit| .slice| Un grupo de unidades organizadas jerárquicamente que gestionan los procesos del sistema.|
+| Snapshot unit| .snapshot| Un estado guardado del administrador systemd.|
+| Socket unit| .socket| Un socket de comunicación entre procesos.|
+| Swap unit| .swap| Un dispositivo de intercambio o un archivo de intercambio.|
+| Timer unit| .timer| A systemd timer.|
+
+Para visualizar las unidades de sistema disponibles, ejecutar:
+```
+# systemctl -t help
+```
+
+Para listar las unidades de servicios, ejecutar:
+```
+# systemctl list-units
+```
+
+Para filtrar por tipo de unidad podemos utilizar la opción **--type=**
+```
+# systemctl list-units --type=service
+```
+
+La información que se muestra esta ordenada de la siguiente manera:
+
+| Datos | Descripción |
+| --- | --- |
+| UNIT| El nombre de la unidad de servicio.|
+|LOAD| Indica si el demonio systemd cargo y analizo la configuración de la unidad en la memoria.|
+|ACTIVE| Indica si se inició de manera satisfactoria.|
+|SUB| Indica información mas detallada sobre la unidad.|
+|DESCRIPTION| Descripción breve de la unidad.|
+
+El comando systemctl sin ningun argumentonos lista las unidades que estan cargadas y activas en la sesion.
+
+```
+# systemctl
+```
+
+Para visualizar el estado de los archivos de unidad instalados, ejecutar:
+```
+# systemctl list-unit-files
+```
+
+Tambien puede filtrar por tipo, por ejemplo para saber el estado de la unidad de tipo servicio:
+```
+# systemctl list-unit-files --type=service
+```
+
+Estos estados pueden ser: enabled, disabled, static y masked.
+
+
 
 Es posible dirigirse a los parámetros del núcleo a través de:
 
