@@ -327,6 +327,76 @@ HTTPD SERVER TEST INDEX.HTML
 
 **Nota:** La dirección de red puede ser diferente en su estación, ya que alguna información se utilizo con el propósito de documentación.
 
+### Crear un servicio personalizado basado en un custom script
+
+Como parte demostrativa vamos a crear un programa personalizado y cargarlo dentro de las unidades de systemd de tipo servicio.
+
+Crear un script en bash shell scripting que tenga lo siguiente:
+
+```
+#!/bin/bash
+touch /tmp/myprogram{0..9}
+```
+
+El script tendra el nombre de **myprogram.sh** y debera depositarse en **/usr/sbin/** como se muestra en la siguiente salida
+```
+# cat /usr/sbin/myprogram.sh 
+#!/bin/bash
+touch /tmp/myprogram{0..9}
+```
+
+Luego proceder a crear una unidad de systemd de tipo servicio en **/etc/systemd/system/myprogram.service** con el siguiente contenido
+```
+[Unit]
+Description=Example systemd service unit file.
+
+[Service]
+ExecStart=/bin/bash /usr/sbin/myprogram.sh
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Para editar debera utilizar algun editor de texto como vi o vim, para fines demostrativos se muestra la salida del programa.
+```
+# cat /etc/systemd/system/myprogram.service
+[Unit]
+Description=Example systemd service unit file.
+
+[Service]
+ExecStart=/bin/bash /usr/sbin/myprogram.sh
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Luego procedemos a recargar systemd para que tome el cambio como persistente.
+```
+# systemctl daemon-reload
+```
+
+Luego procedemos a iniciar y habilitar el servicio que ahora lo podremos ubicar como **myprogram.service**
+```
+# systemctl enable --now myprogram.service
+```
+
+Para validar el funcionamiento vereficiar que en el directorio /tmp se han creado los archivo myprogram del 1 al 9.
+```
+# ls -l /tmp/
+total 0
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram0
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram1
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram2
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram3
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram4
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram5
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram6
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram7
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram8
+-rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram9
+```
+
+
 
 # Laboratorio: Configurando parametros de afinamiento con sysctl y tuned.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
