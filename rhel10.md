@@ -90,497 +90,243 @@ Tambien puede filtrar por tipo, por ejemplo para saber el estado de la unidad de
 # systemctl list-unit-files --type=service
 ```
 
-Estos estados pueden ser: enabled, disabled, static y masked.
+Estos estados pueden ser: **enabled**, **disabled**, **static** y **masked**.
 
+Una unidad systemd consta de un nombre, un tipo y un archivo de configuración, que define la tarea de la unidad. Los archivos de configuración de la unidad se encuentran en uno de los directorios enumerados en la siguiente tabla:
 
+**Ubicaciones de los archivos de la unidad systemd**
 
-Es posible dirigirse a los parámetros del núcleo a través de:
-
-* El comando **sysctl** o **/sbin/sysctl** que es usado para visualizar, configurar y automatizar configuraciones del kernel en el directorio **/proc/sys/**.
-
-* El sistema de archivos virtual montado en el directorio **/proc/sys/**
-
-* Los archivos de configuración en el directorio **/etc/sysctl.d/**
-
-* Archivo de configuracion principal **/etc/sysctl.conf**
-
-Los parámetros se dividen en clases que se pueden afinar según el subsistema del Kernel. Red Hat Enteprise Linux tiene las siguientes clases:
-
-**Tabla de clases sysctl:**
-| Tunable class| Subsistema |
+| Directorio | Descripción |
 | --- | --- |
-| abi| Dominios de ejecución y personalidades|
-| crypto| Interfaces criptográficas|
-| debug| Interfaces de depuración del núcleo |
-| dev| Información específica del dispositivo|
-| fs| Ajustes globales y específicos del sistema de archivos|
-| kernel| Ajustes globales del kernel|
-| net | Redes sintonizables|
-|sunrpc| Sun Remote Procedure Call (NFS) |
-|user| Límites del espacio de nombres del usuario|
-|vm| Ajuste y gestión de la memoria, los búferes y la caché|
+| /usr/lib/systemd/system/| Archivos unitarios systemd distribuidos con paquetes RPM instalados.|
+| /run/systemd/system/| Archivos de unidad systemd creados en tiempo de ejecución.|
+| /etc/systemd/system/| Archivos de unidad systemd creados por systemctl enable, así como archivos de unidad agregados para extender un servicio.|
 
-Nota:
-* Para más información sobre **sysctl**, consulte las páginas del manual **sysctl(8)**.
-* Para más información sobre **/etc/sysctl.d/**, consulte las páginas del manual **sysctl.d(5)**.
-
-## Configurar temporalmente los parámetros del kernel con sysctl
-El comando **sysctl** se puede utilizar para establecer parámetros de kernel de forma temporal dentro del tiempo de ejecución (runtime). También es útil para poder listar y filtrar las clases tunables.
-
-Procedimiento:
-
-1. Para listar todos los parámetros de kernel y sus valores, utilizar el siguiente comando:
+El archivo de configuracion principal de systemd esta ubicando en:
 ```
-# sysctl -a
-```
-**Nota:** Estos parámetros pueden ser ajustados tanto para el tiempo de ejecución en memoria como para el tiempo de reinicio de forma persistente.
-
-2. Para configurar los parámetros de kernel, ingresar la siguiente linea:
-```
-# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
+/etc/systemd/system.conf
 ```
 
-Este comando cambia los valores del parámetro mientras el sistema esta en ejecución. Los cambios son tomados inmediatamente sin necesidad de reinicio. Si el sistema se reinicia los cambios se perderán y volver a sus parámetros por defecto.
+### Visualizar los estados de un servicio
 
-***
-### Ejemplos
+Para visualizar los estados de un servicio ejecutar:
+```
+# systemctl status sshd.service 
+● sshd.service - OpenSSH server daemon
+     Loaded: loaded (/usr/lib/systemd/system/sshd.service; enabled; vendor preset: enabled)
+     Active: active (running) since Thu 2023-02-09 16:52:14 -05; 2h 33min ago
+       Docs: man:sshd(8)
+             man:sshd_config(5)
+   Main PID: 913 (sshd)
+      Tasks: 1 (limit: 48716)
+     Memory: 5.0M
+        CPU: 232ms
+     CGroup: /system.slice/sshd.service
+             └─913 "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
 
-* Listar los parámetros de kernel de las clases kernel y fs
-```
-# sysctl -a |  grep -E "^kernel.*|^fs.*"
-```
-
-* Listar los valores del parámetro de kernel kernel.panic
-```
-# sysctl kernel.panic
-kernel.panic = 0
-```
-
-* Modificar temporalmente el valor del parámetro kernel.panic para que reinicie en 40 segundos.
-```
-# sysctl -w kernel.panic=40
-kernel.panic = 40
-```
-
-* Reiniciar y validar que los paremtros vuelven a sus valores por defecto
-```
-# reboot
-Session was closed
-# sysctl kernel.panic
-kernel.panic = 0
-```
-***
-
-## Configurar los parámetros del kernel de forma permanente con sysctl
-El comando **sysctl** también se puede utilizar para establecer parámetros de kernel de forma persistente.
-
-Procedimiento:
-
-1. Para listar todos los parámetros de kernel y sus valores, utilizar el siguiente comando:
-```
-# sysctl -a
-```
-**Nota:**  Estos parámetros pueden ser ajustados tanto para el tiempo de ejecución en memoria como para el tiempo de reinicio de forma persistente.
-
-2. Para configurar parametros de kernel de forma persistente, ingresar la siguiente linea:
-
-```
-# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE> >> /etc/sysctl.conf
-```
-**Nota:** También puede editar directamente el archivo **/etc/sysctl.conf**, para que los cambios tengan efecto puede reinicar el sistema o ejecutar:
-```
-# sysctl -p /etc/sysctl.conf
+Feb 09 16:52:14 server9.opennova.pe systemd[1]: Starting OpenSSH server daemon...
+Feb 09 16:52:14 server9.opennova.pe sshd[913]: Server listening on 0.0.0.0 port 22.
+Feb 09 16:52:14 server9.opennova.pe sshd[913]: Server listening on :: port 22.
+Feb 09 16:52:14 server9.opennova.pe systemd[1]: Started OpenSSH server daemon.
+Feb 09 16:54:21 server9.opennova.pe sshd[1411]: Accepted password for root from 192.168.0.1 port 27797 ssh2
+Feb 09 16:54:21 server9.opennova.pe sshd[1411]: pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)
 ```
 
-Este cambio anula los valores por defecto de los parámetros del kernel. Los cambios de los nuevos valores en los parámetros tienen un efecto inmediato y son persistentes al reinicio.
-
-***
-Ejemplos:
-
-* Listar los parámetros de kernel que tengan como patrón (ipv4 icmp ignore)
+Para verificar que un servicio esta activo tambien puede ejecutar:
 ```
-sysctl -a --pattern 'ipv4.*icmp.*ignore'
+# systemctl is-active sshd.service
+active
 ```
 
-* Modificar de manera persistente el parámetro net.ipv4.icmp_echo_ignore_all=1. Esto restringirá las peticiones de tipo ICMP al servidor.
+Para verificar que un servicio esta habilitado para iniciar automaticamente ejecutar:
 ```
-# sysctl -w net.ipv4.icmp_echo_ignore_all=1 >> /etc/sysctl.conf 
-```
-
-* Para aplicar los cambios sin reiniciar ejecutar el siguiente comando:
-```
-# sysctl -p /etc/sysctl.conf 
-net.ipv4.icmp_echo_ignore_all = 1
+# systemctl is-enabled sshd.service
+enabled
 ```
 
-* Para validar la configuración abra un terminal externo en su estación de conexión y trate de hacer un ping a la ip del servidor, este debe mostrar un mensaje de "Host de destino inaccesible."
+Para verificar si la unidad fallo durante el inicio ejecutar:
 ```
-ping 192.168.100.91
-
-Haciendo ping a 192.168.100.91 con 32 bytes de datos:
-Respuesta desde 172.16.1.10: Host de destino inaccesible.
-Respuesta desde 172.16.1.10: Host de destino inaccesible.
-Respuesta desde 172.16.1.10: Host de destino inaccesible.
-Respuesta desde 172.16.1.10: Host de destino inaccesible.
+# systemctl is-failed sshd.service
+active
 ```
 
-* Configure manualmente el archivo de configuración /etc/sysctl.conf y cambie el valor de net.ipv4.icmp_echo_ignore_all = 0, agregue un comentario y grabe el archivo. Su configuración debe ser similar a esta salida.
+Nota: Si la salida de este comando es **active** el servicio esta ejecutándose correctamente, por el contrario si la salida es **failed** se ha producido un error en el arranque del sistema.
+
+# Administración de demonios y servicios. (Teoría - Demostración)
+Puede iniciar, detener o recargar servicios manualmente para actualizar el servicio, actualizar el archivo de configuración, desinstalar el servicio o administrar manualmente un servicio que se usa con poca frecuencia.
+
+Para iniciar una unidad de servicio seleccionada correspondiente a un servicio del sistema, ejecutar:
 
 ```
-# cat /etc/sysctl.conf 
-...
-# Drop icmp packages
-net.ipv4.icmp_echo_ignore_all = 0
+# systemctl start <name>.service
 ```
 
-* Para aplicar los cambios sin reiniciar ejecutar el siguiente comando:
-
+Para ver el estado del servicio, ejecutar:
 ```
-sysctl -p /etc/sysctl.conf 
-net.ipv4.icmp_echo_ignore_all = 0
+# systemctl status <name>.service
 ```
 
-* Para validar la configuración abra un terminal externo en su estación de conexión y trate de hacer un ping a la ip del servidor, en esta oportunidad este debe volver a responder con normalidad.
+Si desea detener un servicio del sistema en la sesión actual, ejecutar:
 
 ```
-ping 192.168.0.91
-
-Haciendo ping a 192.168.0.91 con 32 bytes de datos:
-Respuesta desde 192.168.0.91: bytes=32 tiempo<1m TTL=64
-Respuesta desde 192.168.0.91: bytes=32 tiempo<1m TTL=64
-Respuesta desde 192.168.0.91: bytes=32 tiempo<1m TTL=64
-Respuesta desde 192.168.0.91: bytes=32 tiempo<1m TTL=64
+# systemctl stop <name>.service
 ```
 
-***
-## Uso de los archivos de configuración en **/etc/sysctl.d/** para ajustar los parámetros del kernel
-El siguiente procedimiento describe como utilizar el directorio /etc/sysctl.d/ para establecer parámetros de kernel persistentes.
+Si desea reiniciar un servicio del sistema en la sesion actual , ejecutar:
 
-Procedimiento
-
-1. Cree un nuevo archivo de configuración en /etc/sysctl.d/:
 ```
-# vim /etc/sysctl.d/<some_file.conf>
-```
-**Nota:** De preferencia trate de utilizar nombres referenciales a con respecto a la configuración que desea realizar.
-
-2. Ingrese los parametros de kernel, uno por linea hasta completar su configuración:
-```
-<TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
-<TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
-...
+# systemctl restart <name>.service
 ```
 
-3. Guarde los cambios dentro del archivo de configuración.
+**Nota:** Si el servicio no esta corriendo, este comando lo inicia.
 
-4. Reinicie la maquina para que los cambios tengan efecto.
+Alternativamente, reinicie una unidad de servicio solo si el servicio correspondiente ya se está ejecutando:
 
-* Alternativamente, puede aplicar los cambios sin necesidad de reiniciar utilizando:
 ```
-sysctl -p /etc/sysctl.d/<some_file.conf>
-```
-***
-Ejemplos:
-* Cree un archivo /etc/sysctl.d/60-netipv4_sysctl.conf y deposite una regla para el parametro net.ipv4.ip_forward = 0, tambien agregar el comentario  Ensure IP forwarding is disabled para poder saber a que se refiere la configuracion. Tomar la siguiente salida como referencia. 
-```
-# cat /etc/sysctl.d/60-netipv4_sysctl.conf 
-# Ensure IP forwarding is disabled
-net.ipv4.ip_forward = 0
+# systemctl try-restart <name>.service
 ```
 
-* Para aplicar los cambios sin reiniciar ejecutar el siguiente comando:
-```
-sysctl -p /etc/sysctl.d/60-netipv4_sysctl.conf 
-net.ipv4.ip_forward = 0
-```
-***
+Como alternativa, vuelva a cargar la configuración sin interrumpir la ejecución del servicio:
 
-## Configurar los parámetros del kernel temporalmente a través de /proc/sys/
-Este procedimiento describe como configurar los parámetros de kernel de forma temporal a través del sistema de archivos virtual **/proc/sys**
-
-Procedimiento:
-
-1. Identifique un parametro de kernel que desee configurar:
 ```
-# ls -l /proc/sys/<TUNABLE_CLASS>/
-```
-Los archivos con permisos de escritura devueltos por el comando pueden utilizarse para configurar el kernel. Los archivos con permisos de sólo lectura proporcionan información sobre la configuración actual.
-
-2. Asignar un valor al parámetro de kernel que desee configurar:
-```
-# echo <TARGET_VALUE> > /proc/sys/<TUNABLE_CLASS>/<PARAMETER>
-```
-**Nota:** Estos cambios son temporales una vez que el sistema se reinicie se perderán.
-
-3. Para verificar el parámetro de kernel configurado ejecute el siguiente comando:
-```
-# cat /proc/sys/<TUNABLE_CLASS>/<PARAMETER>
-```
-***
-Ejemplos:
-* Listar el directorio **/proc/sys**
-```
-ls -l /proc/sys
-total 0
-dr-xr-xr-x. 1 root root 0 Feb  6 18:28 abi
-dr-xr-xr-x. 1 root root 0 Feb  6 17:15 crypto
-dr-xr-xr-x. 1 root root 0 Feb  6 18:28 debug
-dr-xr-xr-x. 1 root root 0 Feb  6 18:28 dev
-dr-xr-xr-x. 1 root root 0 Feb  6 17:15 fs
-dr-xr-xr-x. 1 root root 0 Feb  6 17:15 kernel
-dr-xr-xr-x. 1 root root 0 Feb  6 17:15 net
-dr-xr-xr-x. 1 root root 0 Feb  6 18:28 user
-dr-xr-xr-x. 1 root root 0 Feb  6 17:15 vm
+# systemctl reload <name>.service
 ```
 
-*  Listar el contenido del archivo **/proc/sys/net/ipv4/ip_local_port_range**
+**Nota:** Los servicios del sistema que no admitan esta característica, ignoren este comando. Para reiniciar dichos servicios, use los comandos reload-or-restart y reload-or-try-restart en su lugar.
+
 ```
-cat /proc/sys/net/ipv4/ip_local_port_range 
-32768   60999
-```
-* Configurar el rango de puertos de 32768 a 62000
-```
-echo "32768 62000" > /proc/sys/net/ipv4/ip_local_port_range
+# systemctl reload-or-restart <name>.service
 ```
 
-* Listar nuevamente el contenido de los puertos locales
 ```
-cat /proc/sys/net/ipv4/ip_local_port_range 
-32768   62000
-```
-***
-**Nota:** 
-* Para información complementaria consultar la documentación de [kernel.org](https://www.kernel.org/doc/html/latest/admin-guide/sysctl/index.html)
-* Tambien puede instalar el paquete kernel-doc y consultar la documentacion en /usr/share/doc/kernel-doc-<kernel-version>/Documentation/ip-sysctl.rst
-```
-# dnf install kernel-doc -y
-# vim /usr/share/doc/kernel-doc-5.14.0-162.12.1.el9_1/Documentation/networking/ip-sysctl.rst
+# systemctl reload-or-try-restart <name>.service
 ```
 
-# Administración de parámetros de afinamiento con TuneD. (Teoría - Demostración)
+Para listar las dependencias de una unidad ejecutar
+```
+# systemctl list-dependencies <name>.service
+```
 
-**Objetivos**:
-  Después de completar esta sección el estudiante estará preparado para:
-* Modificar configurar y crear perfiles de afinamiento del sistema operativo vía TuneD.
+Enmascarar un servicio evita que un administrador inicie accidentalmente un servicio que se encuentra en conflicto con otros.
+```
+# systemctl mask <name>.service
+```
 
-## Definición de TuneD (Teoría - Demostración)
-TuneD es un servicio que monitorea el sistema y optimiza el rendimiento bajo ciertas cargas de trabajo. El núcleo de TuneD son los perfiles, que ajustan su sistema para diferentes casos de uso.
+Por ejemplo:
+```
+# systemctl mask sendmail.service
+Created symlink /etc/systemd/system/sendmail.service → /dev/null.
+```
 
-TuneD se distribuye con una serie de perfiles predefinidos para casos de uso como:
+Podemos validar su estado con:
+```
+# systemctl list-unit-files --type=service
+UNIT FILE STATE
+...output omitted...
+sendmail.service masked
+...output omitted...
+```
 
-* High throughput
-* Low latency
-* Saving power
+Si intentamos iniciar nos debe salir un mensaje como el siguiente:
+```
+# systemctl start sendmail.service
+Failed to start sendmail.service: Unit sendmail.service is masked.
+```
 
-También puede configurar Tuned para reaccionar a los cambios en el uso del dispositivo y ajustar la configuración para mejorar el rendimiento de los dispositivos activos y reducir el consumo de energía de los dispositivos inactivos.
+Para quitar la mascara al servicio podemos ejecutar:
+```
+# systemctl unmask <name>.service
+```
 
-Un análisis detallado de un sistema puede llevar mucho tiempo. Tuned proporciona una serie de perfiles predefinidos para casos de uso típicos. También puede crear, modificar y eliminar perfiles personalizados. 
+Por ejemplo:
+```
+# systemctl unmask sendmail
+Removed /etc/systemd/system/sendmail.service.
+```
 
-**Perfiles de ajuste distribuido para Red Hat Enterprise Linux 9**
-| Perfil| Proposito |
+**Nota:** Recuerde que usted puede iniciar un servicio deshabilitado a voluntad, mas un servicio enmascarado no se inicia de forma manual ni automatica, hay que expresamente indicar la opción de unmask.
+
+Para habilitar un servicio en de forma persistente, ejecutar
+```
+# systemctl enable <name>.service
+```
+
+Alternativamente, si desea asegurarse de que los enlaces simbólicos se vuelvan a crear, vuelva a habilitar la unidad del sistema:
+```
+# systemctl reenable <name>.service
+```
+
+Para iniciar y habilitar un servicio puede simplificar la opcion de start y enable con el siguiente comando:
+```
+# systemctl enable --now <name>.service
+```
+
+Para parar y desabilitar un servicio puede simplificar la opcion de stop y disable con el siguiente comando:
+```
+# systemctl disable --now sshd.service
+```
+
+**Resumen de comandos principales systemctl**
+| Comando | Tarea |
 | --- | --- |
-| balanced| Ideal para los sistemas que requieren un equilibrio entre ahorro de energía y rendimiento.|
-| powersave| Ajusta el sistema para maximizar el ahorro de energía.|
-| throughput-performance| Ajusta el sistema para maximizar el rendimiento.|
-| accelerator-performance| Ajusta lo mismo que throughput-performance y tambiénreduce la latencia a menos de 100 μs. |
-| latency-performance| Ideal para los sistemas de servidores que requieren bajalatencia a expensas del consumo de energía.|
-| network-throughput| Este perfil se deriva del perfil throughput-performance.Se aplican parámetros de ajuste de red adicionales para maximizar el rendimiento de la red. |
-| network-latency| Este perfil se deriva del perfil latency-performance. Habilita parámetros de ajuste de red adicionales para proporcionar una baja latencia de red.|
-| desktop| Este perfil se deriva del perfil balanced. Proporciona una respuesta más rápida de las aplicaciones interactivas.|
-| hpc-compute| Este perfil se deriva del perfil latency-performance. Ideal para computación de alto rendimiento.|
-| virtual-guest| Ajusta el sistema para maximizar el rendimiento si se ejecuta en una máquina virtual.|
-| virtual-host| Ajusta el sistema para maximizar el rendimiento si actúa como host de máquinas virtuales.|
-| intel-sst| Optimizado para sistemas con configuraciones de tecnología Intel Speed Select. Úselo como superposición en otros perfiles.|
-| optimize-serial-console| Aumenta la capacidad de respuesta de la consola serial. Úselo como superposición en otros perfiles.|
+|systemctl status UNIT| Muestra informacion detallada del estado de la unidad.|
+|systemctl stop UNIT | Detiene un servicio en un sistema en funcionamiento.|
+|systemctl start UNIT | Inicia un servicio en un sistema en funcionamiento.|
+|systemctl restart UNIT | Reinicia un servicio en un sistema en funcionamiento.|
+|systemctl reload UNIT| Recarga un archivo de configuracion en un servicio en ejecucion.|
+|systemctl mask UNIT| Deshabilita el inicio de un servicio.|
+|systemctl unmask UNIT| Remueve el enmascaramiento de un servicio para hacerlo disponible.|
+|systemctl enable UNIT| Configura un servicio para que inicie de forma persistente.|
+|systemctl disable UNIT| Deshabilita un servicio de forma persistente.|
 
-### Archivos de configuracion TuneD y ubicacion de perfiles TuneD
+### Install, Startup, Enable and Test (ISET)
+Para manejar cualquier  servicio de la distribucion Red Hat Enterprise Linux en la mayoria de los casos debemos seguir una secuencia de pasos para poder acceder a ellos. Por eso el concepto de ISET nos ayudara a recordar una secuencia de comandos basicos para habilitar un servicio por defecto.
 
-Para instalar tuned debemos seguir los siguientes pasos
-
+El primer paso es realizar la instalacion de un servicio (Install), para este ejemplo trabajaremos con el servicio apache httpd.
 ```
-# dnf install tuned -y
+# dnf install httpd -y
 ```
 
-Luego habiltamos el servicio tuned de forma persistente
+Luego procedemos a iniciar y habilitar (Startup and Enable). 
 ```
-# systemctl enable --now tuned
-```
-
-Luego consultamos el estado del servicio
-```
-# systemctl status tuned
+# systemctl enable --now httpd.service
+Created symlink /etc/systemd/system/multi-user.target.wants/httpd.service → /usr/lib/systemd/system/httpd.service.
 ```
 
-Una vez instalado el podremos explorar el archivo de configuracion principal en:
+Podemos consultar el estado con los siguientes comandos.
 ```
-# vim /etc/tuned/tuned-main.conf
-```
-
-Los perfiles TuneD se encuentran en los siguientes directorios:
-
-* En el directorio **/usr/lib/tuned/** encontraremos la configuracion por defecto de los perfiles que maneja tuned. Cada perfil se encuentra en una carpeta con el nombre referente al mismo, la cual contiene un archivo llamado tuned.conf que contiene la configuracion del perfil.
-
-```
-# cd /usr/lib/tuned/
+# systemctl status httpd
 ```
 
 ```
-# ls -l
-total 16
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 accelerator-performance
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 balanced
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 desktop
--rw-r--r--. 1 root root 15373 Aug 19 13:28 functions
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 hpc-compute
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 intel-sst
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 latency-performance
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 network-latency
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 network-throughput
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 optimize-serial-console
-drwxr-xr-x. 2 root root    41 Feb  8 17:34 powersave
-drwxr-xr-x. 2 root root    27 Feb  8 17:34 recommend.d
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 throughput-performance
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 virtual-guest
-drwxr-xr-x. 2 root root    24 Feb  8 17:34 virtual-host
-```
-```
-# tree throughput-performance/
-throughput-performance/
-└── tuned.conf
+# systemctl list-unit-files | grep httpd.service
+httpd.service                              enabled         disabled
 ```
 
+Finalmente hacemos las pruebas (Test). Para esto podemos utilizar el comando curl de manera local.
 
-*En el directorio **/etc/tuned/** podremos configurar y personalizar los perfiles que querramos que tengan una configuracion particular, este directorio tiene mayor presedencia sobre el directorio **/usr/lib/tuned/**. Por lo que si 2 perfiles existen en ambas rutas la de **/etc/tuned/** tendra mayor precedencia.
-
+Creamos un index.html con el siguiente comando:
 ```
-# cd /etc/tuned/
-```
-
-```
-# ls -l
-total 16
--rw-r--r--. 1 root root   14 Feb  8 17:35 active_profile
--rw-r--r--. 1 root root 1111 Aug 19 13:28 bootcmdline
--rw-r--r--. 1 root root    0 Feb  8 17:35 post_loaded_profile
--rw-r--r--. 1 root root    5 Feb  8 17:35 profile_mode
-drwxr-xr-x. 2 root root    6 Aug 19 15:45 recommend.d
--rw-r--r--. 1 root root 1730 Aug 19 15:45 tuned-main.conf
+# echo "HTTPD SERVER TEST INDEX.HTML" > /var/www/html/index.html
 ```
 
-### Comandos TuneD
+Luego probamos el acceso al servicio con el comando curl:
+```
+# curl -siw "\n" http://192.168.0.91
+HTTP/1.1 200 OK
+Date: Fri, 10 Feb 2023 02:35:36 GMT
+Server: Apache/2.4.53 (Red Hat Enterprise Linux)
+Last-Modified: Fri, 10 Feb 2023 02:35:28 GMT
+ETag: "1d-5f44f59b780f9"
+Accept-Ranges: bytes
+Content-Length: 29
+Content-Type: text/html; charset=UTF-8
 
-Para identificar el perfil activo ejecutar:
-```
-# tuned-adm active
-Current active profile: virtual-guest
-```
-
-Para listar los perfiles disponibles en tuned ejecutar:
-```
-# tuned-adm list
-Available profiles:
-- accelerator-performance     - Throughput performance based tuning with disabled higher latency STOP states
-- balanced                    - General non-specialized tuned profile
-- desktop                     - Optimize for the desktop use-case
-- hpc-compute                 - Optimize for HPC compute workloads
-- intel-sst                   - Configure for Intel Speed Select Base Frequency
-- latency-performance         - Optimize for deterministic performance at the cost of increased power consumption
-- network-latency             - Optimize for deterministic performance at the cost of increased power consumption, focused on low latency network performance
-- network-throughput          - Optimize for streaming network throughput, generally only necessary on older CPUs or 40G+ networks
-- optimize-serial-console     - Optimize for serial console use.
-- powersave                   - Optimize for low power consumption
-- throughput-performance      - Broadly applicable tuning that provides excellent performance across a variety of common server workloads
-- virtual-guest               - Optimize for running inside a virtual guest
-- virtual-host                - Optimize for running KVM guests
-Current active profile: virtual-guest
+HTTPD SERVER TEST INDEX.HTML
 ```
 
-Para modificar el perfil actual al perfil network-throughput ejecutamos:
-```
-# tuned-adm profile network-throughput
-```
+**Nota:** La dirección de red puede ser diferente en su estación, ya que alguna información se utilizo con el propósito de documentación.
 
-Para verificar que el perfil ha tomado el cambio ejecutamos:
-```
-# tuned-adm active
-Current active profile: network-throughput
-```
-
-Para consultar por un perfil recomendado ejecutar:
-```
-# tuned-adm recommend 
-virtual-guest
-```
-
-Para desactivar el perfil tuned ejecutar:
-```
-# tuned-adm off
-```
-```
-# tuned-adm active
-No current active profile.
-```
-
-
-
-
-Podemos crear un perfil de tuned a medida en caso que los perfiles disponibles no cumplan con los requerimientos que necesitamos. Para crear un perfil nuevo llamado my_custom_profile procedemos a ejecutar los siguientes comandos:
-
-* Crear un directorio dentro de /etc/tuned/my_custom_profile/
-```
-# mkdir -pv /etc/tuned/my_custom_profile/
-```
-
-* Crear el archivo de configuracion tuned.conf dentro de /etc/tuned/my_custom_profile/, debera contener la informacion que se muestra en la siguiente salida.
-```
-# cat /etc/tuned/my_custom_profile/tuned.conf
-[main]
-summary=Custom profile for testing purpose
-description=Testing Profile
-include=balanced
-
-[cpu]
-force_latency=1
-
-[vm]
-transparent_hugepages=never
-
-[sysctl]
-kernel.sysrq=1
-vm.nr_hugepages=4100
-kernel.numa_balancing=0 
-```
-
-* Verificar que se ha adicionado un nuevo perfil a la lista
-```
-# tuned-adm list
-Available profiles:
-...
-- my_custom_profile           - Custom profile for testing purpose
-```
-Con el perfil creado listamos los perfiles disponibles
-<br>`# tuned-adm list`
-
-Antes de aplicar el nuevo perfil verificamos el valor del parámetro de sysctl kernel.sysrq
-```
-# sysctl -a | grep sysrq`
-```
-
-Aplicamos el perfil creado
-```
-# tuned-adm profile my_custom_profile
-```
-
-Verificamos el perfil este como activo
-```
-# tuned-adm active
-Current active profile: my_custom_profile
-```
-
-Verificamos el parámetro de sysctl
-```
-# sysctl -a | grep sysrq
-```
 
 # Laboratorio: Configurando parametros de afinamiento con sysctl y tuned.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
@@ -621,210 +367,5 @@ Una vez creado valide que pueda listarlo en los perfiles de tuned.
 <br>
 **Solución:**
 
-1. Modificar el sistema operativo de tal forma que se habilite temporalmente la creacion de hardlinks para usuarios regulares. Modificar en memoria el parametro fs.protected_hardlinks=0. Verificar con un usuario regular que es posible crear hardlinks. Utilce el comando **ln /etc/passwd /home/<user>/passwd** para verificar la creacion del enlace. Al final de este ejercicio borrar el hardlink con **rm -rf /home/<user>/passwd**. Nota: cambiar <user> por cualquier usuario regular creado en el entrenamiento.
-
-Como root configurar el parametro de kernel solicitado
-```
-# sysctl -w fs.protected_hardlinks=0
-```
-
-Como usuario regular validar que el usuario puede crear hardlinks
-```
-$ cd ~
-$ ln /etc/passwd ~/passwd
-$ ls -ls ~/passwd 
-4 -rw-r--r--. 2 root root 1037 Feb  8 17:34 /home/jaime/passwd
-```
-
-Remover el hardlink creado
-```
-$ rm -rf ~/passwd
-```
-
-2. Modificar el parametro fs.protected_hardlinks=1 y verificar que el usuario regular en esta oportunidad no puede crear el hardlink con el comando /etc/passwd /home/<user>/passwd.
-
-Como root
-```
-# sysctl -w fs.protected_hardlinks=1
-```
-
-Como usuario regular, validar que la operacion no es permitida en esta oportunidad.
-```
-$ ln /etc/passwd ~/passwd
-ln: failed to create hard link '/home/jaime/passwd' => '/etc/passwd': Operation not permitted
-```
-
-3. Verificar con un usuario regular que al ejecutar el comando dmesg nos devuelve informacion de mensajes del sistema. Luego consultar el valor por defecto de kernel.dmesg_restrict, despues configurar el parametro kernel.dmesg_restrict=1 al final del archivo **/etc/sysctl.conf**, grabar, aplicar los cambios y validar que en esta oportunidad el usuario no puede utilizar el comando dmesg.
-
-Con un usuario regular ejecutar:
-```
-$ dmesg | head
-[    0.000000] Linux version 5.14.0-162.12.1.el9_1.x86_64 (mockbuild@x86-vm-07.build.eng.bos.redhat.com) (gcc (GCC) 11.3.1 20220421 (Red Hat 11.3.1-2), GNU ld version 2.35.2-24.el9) #1 SMP PREEMPT_DYNAMIC Tue Dec 20 06:06:30 EST 2022
-[    0.000000] The list of certified hardware and cloud instances for Red Hat Enterprise Linux 9 can be viewed at the Red Hat Ecosystem Catalog, https://catalog.redhat.com.
-[    0.000000] Command line: BOOT_IMAGE=(hd0,msdos1)/vmlinuz-5.14.0-162.12.1.el9_1.x86_64 root=/dev/mapper/rhel-root ro crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M resume=/dev/mapper/rhel-swap rd.lvm.lv=rhel/root rd.lvm.lv=rhel/swap
-[    0.000000] Disabled fast string operations
-[    0.000000] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
-[    0.000000] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
-[    0.000000] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
-[    0.000000] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
-[    0.000000] x86/fpu: Enabled xstate features 0x7, context size is 832 bytes, using 'standard' format.
-[    0.000000] signal: max sigframe size: 1776
-```
-
-Como root verificar el valor por defecto del parametro kernel.dmesg_restrict:
-```
-# sysctl kernel.dmesg_restrict
-kernel.dmesg_restrict = 0
-```
-
-```
-# echo "kernel.dmesg_restrict=1" >> /etc/sysctl.conf
-```
-
-```
-# cat /etc/sysctl.conf 
-...
-kernel.dmesg_restrict=1
-```
-
-Aplicar cambios en /etc/sysctl.conf
-```
-# sysctl -p /etc/sysctl.conf 
-kernel.dmesg_restrict = 1
-```
-
-Con un usuario regular validar que ahora no se pueda ejecutar el comando dmesg
-```
-$ dmesg 
-dmesg: read kernel buffer failed: Operation not permitted
-```
-
-4. Crear el archivo de configuracion 60-netipv4_sysctl.conf en el directorio **/etc/sysctl.d** el cual debera contener los siguientes parametros aplicados:
-```
-net.ipv4.ip_forward = 0
-net.ipv4.tcp_syncookies = 1
-net.ipv4.conf.all.log_martians = 1
-net.ipv4.conf.default.log_martians = 1
-```
-
-Como root crear el archivo 60-netipv4_sysctl.conf y agregar los parametros como muestra la salida:
-
-```
-# vim /etc/sysctl.d/60-netipv4_sysctl.conf
-```
-```
-# cat /etc/sysctl.d/60-netipv4_sysctl.conf 
-net.ipv4.ip_forward = 0
-net.ipv4.tcp_syncookies = 1
-net.ipv4.conf.all.log_martians = 1
-net.ipv4.conf.default.log_martians = 1
-```
-
-Aplicar los cambios en **/etc/sysctl.d/60-netipv4_sysctl.conf**
-```
-# sysctl -p /etc/sysctl.d/60-netipv4_sysctl.conf 
-net.ipv4.ip_forward = 0
-net.ipv4.tcp_syncookies = 1
-net.ipv4.conf.all.log_martians = 1
-net.ipv4.conf.default.log_martians = 1
-```
-
-5. Instale y habilite el servicio de tuned en su sistema.
-
-Instalar tuned
-```
-# dnf install tuned -y
-```
-
-Habilitar e iniciar tuned
-```
-# systemctl enable --now tuned
-```
-
-6. Configure su sistema para utilizar el perfil de tuned **throughput-performance**
-
-```
-# tuned-adm profile throughput-performance
-```
-
-Validar que el perfil esta activo
-```
-# tuned-adm active
-```
-
-7. Cree un perfil personalizado de nombre my_custom_profile_<su_nombre> el cual tenga la siguiente informacion:
-```
-[main]
-summary=Custom profile <su_nombre> for testing purpose
-description=Testing Profile
-include=balanced
-
-[cpu]
-force_latency=1
-
-[vm]
-transparent_hugepages=never
-
-[sysctl]
-kernel.panic=30
-vm.nr_hugepages=4100
-kernel.numa_balancing=0 
-```
-
-Crear directorio para perfil tuned personalizado
-```
-# mkdir -pv /etc/tuned/my_custom_profile_jaime/
-```
-
-Crear archivo tuned.conf con el contenido indicado, tomar como referencia esta salida.
-```
-# vim /etc/tuned/my_custom_profile_jaime/tuned.conf
-```
-```
-# cat /etc/tuned/my_custom_profile_jaime/tuned.conf 
-[main]
-summary=Custom profile Jaime for testing purpose
-description=Testing Profile
-include=balanced
-
-[cpu]
-force_latency=1
-
-[vm]
-transparent_hugepages=never
-
-[sysctl]
-kernel.panic=30
-vm.nr_hugepages=4100
-kernel.numa_balancing=0 
-```
-
-Validar que el perfil esta habilitado para uso
-```
-# tuned-adm list
-Available profiles:
-...
-- my_custom_profile_jaime     - Custom profile Jaime for testing purpose
-...
-```
-
-8. Configure su sistema para utilizar su perfil personalizado. Antes de comenzar ejecutar **sysctl -a | grep kernel.panic** el valor por defecto es 0. Luego de aplicar su perfil tuned personlizado el valor debe ser 30. 
-
-Verificar el valor del parametro kernel.panic
-```
-# sysctl kernel.panic
-kernel.panic = 0
-```
-
-Aplicar el perfil tuned personalizado
-```
-# tuned-adm profile my_custom_profile_jaime
-```
-
-Validar que el parametro de kernel.panic ahora tiene le valor de 30
-```
-# sysctl kernel.panic
-kernel.panic = 30
-```
 
 <p><br><a href="rhel">volver</a></p>
