@@ -402,11 +402,17 @@ total 0
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Listar las unidades de systemd de tipo servicio que estan cargadas y activas en el sistema operativo y redirigirlas con (>) al archivo /root/units.service.
 2. Listar el estado de las unidades de sytemd de tipo servicio que estan en estado enabled y redirigirlas con (>) al archivo /root/enabled.services.
-3. Instalar el servicio httpd y vsftpd, configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio. Para validar el acceso http utilizar el comando curl -siw "\n" http://<ip_address>. Para validar el servicio ftp instalar el cliente ftp, utilizar el comando ftp <ip_address>.
+3. Instalar el servicio httpd configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio. Para validar el acceso http utilizar el comando curl -siw "\n" http://<ip_address>.
+4. Instalar el servicio vsftpd, configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio.  Para validar el servicio ftp instalar el cliente ftp, utilizar el comando ftp <ip_address>.
+5. Cambiar la configuracion del servicio vsftpd, de tal forma que el servicio este apagado y deshabilitado de forma persistente. A su vez colocarle una mascara de tal forma que cuando alguien intente prenderlo no pueda y le salga mensaje referencial.
+6. Crear un servicio basado en un custom script que contenga lo siguiente:
+
 
 
 <br>
+
 **Solución:**
+
 1. Listar las unidades de systemd de tipo servicio que estan cargadas y activas en el sistema operativo y redirigirlas con (>) al archivo /root/units.service.
 ```
 # systemctl list-units --type=service > /root/units.service
