@@ -398,44 +398,25 @@ total 0
 
 
 
-# Laboratorio: Configurando parametros de afinamiento con sysctl y tuned.
+# Laboratorio: Controlando servicios del sistema.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. Modificar el sistema operativo de tal forma que se habilite temporalmente la creacion de hardlinks para usuarios regulares. Modificar en memoria el parametro fs.protected_hardlinks=0. Verificar con un usuario regular que es posible crear hardlinks. Utilce el comando **ln /etc/passwd /home/<user>/passwd** para verificar la creacion del enlace. Al final de este ejercicio borrar el hardlink con **rm -rf /home/<user>/passwd**. Nota: cambiar <user> por cualquier usuario regular creado en el entrenamiento.
-2. Modificar el parametro fs.protected_hardlinks=1 y verificar que el usuario regular en esta oportunidad no puede crear el hardlink con el comando /etc/passwd /home/<user>/passwd.
-3. Verificar con un usuario regular que al ejecutar el comando dmesg nos devuelve informacion de mensajes del sistema. Luego configurar el parametro kernel.dmesg_restrict=1 al final del archivo **/etc/sysctl.conf**, grabar, aplicar los cambios y validar que en esta oportunidad el usuario no puede utilizar el comando dmesg.
-4. Crear el archivo de configuracion 60-netipv4_sysctl.conf en el directorio **/etc/sysctl.d** el cual debera contener los siguientes parametros aplicados:
-```
-net.ipv4.ip_forward = 0
-net.ipv4.tcp_syncookies = 1
-net.ipv4.conf.all.log_martians = 1
-net.ipv4.conf.default.log_martians = 1
-```
-5. Instale y habilite el servicio de tuned en su sistema.
-6. Configure su sistema para utilizar el perfil de tuned **throughput-performance**
-7. Cree un perfil personalizado de nombre my_custom_profile_<su_nombre> el cual tenga la siguiente informacion:
-```
-[main]
-summary=Custom profile <su_nombre> for testing purpose
-description=Testing Profile
-include=balanced
+1. Listar las unidades de systemd de tipo servicio que estan cargadas y activas en el sistema operativo y redirigirlas con (>) al archivo /root/units.service.
+2. Listar el estado de las unidades de sytemd de tipo servicio que estan en estado enabled y redirigirlas con (>) al archivo /root/enabled.services.
+3. Instalar el servicio httpd y vsftpd, configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio. Para validar el acceso http utilizar el comando curl -siw "\n" http://<ip_address>. Para validar el servicio ftp instalar el cliente ftp, utilizar el comando ftp <ip_address>.
 
-[cpu]
-force_latency=1
-
-[vm]
-transparent_hugepages=never
-
-[sysctl]
-kernel.panic=30
-vm.nr_hugepages=4100
-kernel.numa_balancing=0 
-```
-
-Una vez creado valide que pueda listarlo en los perfiles de tuned.
-8. Configure su sistema para utilizar su perfil personalizado. Antes de comenzar ejecutar **sysctl -a | grep kernel.panic** el valor por defecto es 0. Luego de aplicar su perfil tuned personlizado el valor debe ser 30. 
 
 <br>
 **Solución:**
+1. Listar las unidades de systemd de tipo servicio que estan cargadas y activas en el sistema operativo y redirigirlas con (>) al archivo /root/units.service.
+```
+# systemctl list-units --type=service > /root/units.service
+```
+2. Listar el estado de las unidades de sytemd de tipo servicio que estan en estado enabled y redirigirlas con (>) al archivo /root/enabled.services.
+```
+# systemctl list-unit-files --type=service | grep enabled > /root/enabled.services
+```
+
+
 
 
 <p><br><a href="rhel">volver</a></p>
