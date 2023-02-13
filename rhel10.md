@@ -402,10 +402,30 @@ total 0
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Listar las unidades de systemd de tipo servicio que estan cargadas y activas en el sistema operativo y redirigirlas con (>) al archivo /root/units.service.
 2. Listar el estado de las unidades de sytemd de tipo servicio que estan en estado enabled y redirigirlas con (>) al archivo /root/enabled.services.
-3. Instalar el servicio httpd configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio. Para validar el acceso http utilizar el comando curl -siw "\n" http://<ip_address>.
-4. Instalar el servicio vsftpd, configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio.  Para validar el servicio ftp instalar el cliente ftp, utilizar el comando ftp <ip_address>.
+3. Instalar el servicio httpd configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio. Una vez instalado evidenciar que la unidad de sistema esta carga y habilitada en el sistema, redireccionar (>>) la salida a /root/httpd.service.Crear un archivo index.html con el comando **echo "HTTPD SERVER TEST INDEX.HTML" > /var/www/html/index.html**.Para validar el acceso http utilizar el comando **curl -siw "\n" http://<ip_address>**.
+4. Instalar el servicio vsftpd. Habilitar el logeo por usuario Anonimo modificar el archivo /etc/vsftpd/vsftpd.conf parametro anonymous_enable=YES iniciar y habilitar el servicio vsftpd tanto en sesion como persistente al reinicio.Para validar el servicio ftp instalar el cliente ftp, utilizar el comando **ftp <ip_address>**.
 5. Cambiar la configuracion del servicio vsftpd, de tal forma que el servicio este apagado y deshabilitado de forma persistente. A su vez colocarle una mascara de tal forma que cuando alguien intente prenderlo no pueda y le salga mensaje referencial.
 6. Crear un servicio basado en un custom script que contenga lo siguiente:
+* El script debera estar en la ruta /usr/sbin/program_review.sh
+* El contenido sera:
+```
+#!/bin/bash
+touch /tmp/program_review{0..9}
+```
+* Crear una unidad de systemd de tipo servicio en /etc/systemd/system/myprogram.service
+* El contenido de la unidad de servicio sera:
+```
+[Unit]
+Description=My program review service unit file.
+
+[Service]
+ExecStart=/bin/bash /usr/sbin/program_review.sh
+
+[Install]
+WantedBy=multi-user.target
+```
+* El servicio debe estar cargado, iniciado y habiltado de forma persistente.
+* Al iniciar el servicio validar que cree los archivo respectivos en el directorio tmp.
 
 
 
@@ -417,12 +437,175 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 ```
 # systemctl list-units --type=service > /root/units.service
 ```
+
 2. Listar el estado de las unidades de sytemd de tipo servicio que estan en estado enabled y redirigirlas con (>) al archivo /root/enabled.services.
 ```
 # systemctl list-unit-files --type=service | grep enabled > /root/enabled.services
 ```
 
+3. Instalar el servicio httpd configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio. Una vez instalado evidenciar que la unidad de sistema esta carga y habilitada en el sistema, redireccionar (>>) la salida a /root/httpd.service.Crear un archivo index.html con el comando **echo "HTTPD SERVER TEST INDEX.HTML" > /var/www/html/index.html**.Para validar el acceso http utilizar el comando **curl -siw "\n" http://<ip_address>**.
 
+Instalar httpd
+```
+# dnf install httpd -y
+```
+
+Prender y Habilitar el servicio
+```
+# systemctl enable --now httpd.service
+```
+
+Verificar el estado del servicio
+```
+# systemctl status httpd.service
+```
+
+Evidenciar que la unidad de servicio esta cargada y habilitada
+```
+# systemctl list-units --type=service | grep httpd >> /root/httpd.service
+```
+```
+# systemctl list-unit-files --type=service | grep httpd >> /root/httpd.service
+```
+
+Crear archivo index.html
+```
+echo "HTTPD SERVER TEST INDEX.HTML" > /var/www/html/index.html
+```
+
+Validar funcionamiento local
+```
+curl -siw "\n" http://localhost
+```
+4. Instalar el servicio vsftpd. Habilitar el logeo por usuario Anonimo modificar el archivo /etc/vsftpd/vsftpd.conf parametro anonymous_enable=YES iniciar y habilitar el servicio vsftpd tanto en sesion como persistente al reinicio.Para validar el servicio ftp instalar el cliente ftp, utilizar el comando **ftp <ip_address>**.
+
+Instalar vsftpd
+```
+# dnf install vsftpd -y
+```
+
+Configurar el archivo /etc/vsftpd/vsftpd.conf parametro anonymous_enable=YES
+```
+# vim /etc/vsftpd/vsftpd.conf
+...
+11 # Allow anonymous FTP? (Beware - allowed by default if you comment this out).
+12 anonymous_enable=YES
+...
+```
+Prender y Habilitar el servicio
+```
+# systemctl enable --now vsftpd.service
+```
+
+Verificar el estado del servicio
+```
+# systemctl status vsftpd.service
+```
+
+Instalar cliente ftp
+```
+# dnf install ftp -y
+```
+
+Validar con cliente ftp
+```
+# ftp localhost
+Trying ::1...
+Connected to localhost (::1).
+220 (vsFTPd 3.0.3)
+Name (localhost:root): anonymous
+331 Please specify the password.
+Password:
+230 Login successful.
+Remote system type is UNIX.
+Using binary mode to transfer files.
+ftp> dir
+229 Entering Extended Passive Mode (|||12031|)
+150 Here comes the directory listing.
+drwxr-xr-x    2 0        0               6 Nov 16  2021 pub
+226 Directory send OK.
+```
+
+5. Cambiar la configuracion del servicio vsftpd, de tal forma que el servicio este apagado y deshabilitado de forma persistente. A su vez colocarle una mascara de tal forma que cuando alguien intente prenderlo no pueda y le salga mensaje referencial.
+
+Detener y deshabilitar el servicio vsftpd
+```
+# systemctl disable --now vsftpd
+```
+
+Validar el estado
+```
+# systemctl status vsftpd
+```
+
+Enmascarar el servicio vsftpd
+```
+# systemctl mask vsftpd
+```
+
+Probar que no se pueda inciar el servicio vsftpd
+```
+# systemctl start vsftpd
+Failed to start vsftpd.service: Unit vsftpd.service is masked.
+```
+
+6. Crear un servicio basado en un custom script que contenga lo siguiente:
+* El script debera estar en la ruta /usr/sbin/program_review.sh
+```
+# vim /usr/sbin/program_review.sh
+```
+
+* El contenido sera:
+```
+# cat /usr/sbin/program_review.sh 
+#!/bin/bash
+touch /tmp/program_review{0..9}
+```
+
+* Crear una unidad de systemd de tipo servicio en /etc/systemd/system/program_review.service
+```
+# vim /etc/systemd/system/program_review.service
+```
+* El contenido de la unidad de servicio sera:
+```
+# cat /etc/systemd/system/program_review.service 
+[Unit]
+Description=My program review service unit file.
+
+[Service]
+ExecStart=/bin/bash /usr/sbin/program_review.sh
+
+[Install]
+WantedBy=multi-user.target
+```
+
+* El servicio debe estar cargado, iniciado y habiltado de forma persistente.
+
+Recargar los demonios del sistema
+```
+# systemctl daemon-reload
+```
+
+Iniciar y habiltar el servicio program_review.service
+```
+# systemctl enable --now program_review.service 
+Created symlink /etc/systemd/system/multi-user.target.wants/program_review.service → /etc/systemd/system/program_review.service.
+```
+
+* Al iniciar el servicio validar que cree los archivo respectivos en el directorio tmp.
+```
+# ls -l /tmp/program*
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review0
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review1
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review2
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review3
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review4
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review5
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review6
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review7
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review8
+-rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review9
+```
 
 
 <p><br><a href="rhel">volver</a></p>
