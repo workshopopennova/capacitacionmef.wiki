@@ -311,8 +311,88 @@ default         _gateway        0.0.0.0         UG    100    0        0 ens161
   Después de completar esta sección el estudiante estará preparado para:
 * Realizar la configuracion de la red mediante el uso de la linea de comandos.
 
+## Configuracion de  redes con NetworkManager - nmcli. (Teoria - Demostracion).
+En Red Hat Enterprise Linux 7 y posteriores, el servicio de red predeterminado lo proporciona NetworkManager, que es un demonio de configuración y control de red dinámico para mantener las conexiones y los dispositivos de red activos cuando están disponibles. 
+
+A partir de Red Hat Enterprise Linux 8, los archivos de configuración de formato ifcfg y el directorio /etc/sysconfig/network-scripts/ están obsoletos. NetworkManager ahora usa un formato de archivo de clave de estilo INI, que es una estructura de par de clave-valor para organizar las propiedades. NetworkManager
+almacena perfiles de red en el directorio /etc/NetworkManager/system-connections/. Para compatibilidad con versiones anteriores, las conexiones de formato ifcfg en el directorio /etc/sysconfig/network-scripts/ aún se reconocen y cargan.
+
+### Comandos para administracion de redes via nmcli
+
+Nota: Para habilitar el **autocompletado** de la herramienta **nmcli** instalar el paquete **bash-completion** y reiniciar sesion.
 
 
+El comando **nmcli device status**, muestra los dispositivos de red.
+```
+# nmcli device status
+DEVICE  TYPE      STATE         CONNECTION 
+ens161  ethernet  connected     ens161     
+ens192  ethernet  disconnected  --         
+ens224  ethernet  disconnected  --         
+ens256  ethernet  disconnected  --         
+lo      loopback  unmanaged     -- 
+```
+
+El comando **nmcli device show**, muestra informacion detallada del dispositivo de red.
+```
+# nmcli device show ens161 
+GENERAL.DEVICE:                         ens161
+GENERAL.TYPE:                           ethernet
+GENERAL.HWADDR:                         00:50:56:A7:0B:3E
+GENERAL.MTU:                            1500
+GENERAL.STATE:                          100 (connected)
+GENERAL.CONNECTION:                     ens161
+GENERAL.CON-PATH:                       /org/freedesktop/NetworkManager/ActiveConnec>WIRED-PROPERTIES.CARRIER:               on
+IP4.ADDRESS[1]:                         192.168.100.19/24
+IP4.GATEWAY:                            192.168.100.1
+IP4.ROUTE[1]:                           dst = 192.168.100.0/24, nh = 0.0.0.0, mt = 1>IP4.ROUTE[2]:                           dst = 0.0.0.0/0, nh = 192.168.100.1, mt = 100IP4.DNS[1]:                             192.168.100.200
+IP6.ADDRESS[1]:                         fe80::250:56ff:fea7:b3e/64
+IP6.GATEWAY:                            --
+IP6.ROUTE[1]:                           dst = fe80::/64, nh = ::, mt = 1024
+lines 1-16/16 (END)
+```
+
+El comando **nmcli connection show**, muestra todas las conexiones disponibles. 
+
+```
+# nmcli connection show
+NAME    UUID                                  TYPE      DEVICE 
+ens161  b832255f-7b4f-3d1d-b890-053a09feb805  ethernet  ens161 
+ens192  3042c65b-1afd-3af0-afd6-c7acae5d1a3a  ethernet  --     
+ens224  ee1e3eae-4843-3c56-8f57-f6dd193a2dbd  ethernet  --     
+ens256  f0b91d5c-b48c-399a-ac0d-762ba8ff53ca  ethernet  --
+```
+
+Tambien puedes mostrar las conexiones activas con la opcion **--active** en el comando anterior
+```
+# nmcli connection show --active
+NAME    UUID                                  TYPE      DEVICE 
+ens161  b832255f-7b4f-3d1d-b890-053a09feb805  ethernet  ens161
+```
+
+El comando nmcli connection show <interface>, muestra informacion dellata de la conexion.
+```
+# nmcli connection show ens161
+connection.id:                          ens161
+connection.uuid:                        b832255f-7b4f-3d1d-b890-053a09feb805
+connection.stable-id:                   --
+connection.type:                        802-3-ethernet
+connection.interface-name:              ens161
+connection.autoconnect:                 yes
+connection.autoconnect-priority:        -999
+connection.autoconnect-retries:         -1 (default)
+connection.multi-connect:               0 (default)
+connection.auth-retries:                -1
+connection.timestamp:                   1676347452
+connection.read-only:                   no
+...
+```
+
+### Adicion de una conexion de red
+
+El comando nmcli connection add, se utiliza para realizar la configuracion de red de una nueva interfaz.
+```
+```
 
 
 **Tipos de unidades systemd disponibles**
