@@ -537,7 +537,27 @@ El paquete de software que instala esta herramienta es **NetworkManager-tui**
 
 El comando **nmtui** permite iniciar la herramienta grafica por terminal
 ```
+# nmtui
 ```
+
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-1.PNG)
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-2.PNG)
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-3.PNG)
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-4.PNG)
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-5.PNG)
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 **Tipos de unidades systemd disponibles**
 | Tipo de Unidad | Extension| Descripción |
