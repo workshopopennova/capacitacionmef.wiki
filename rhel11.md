@@ -1,37 +1,115 @@
 <h1>Gestión de Servicios y Demonios</h1>
 
-![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel018.png)
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019.png)
 
 **Meta:**
-  * Entender los conceptos necesarios para la administración de servicios con Systemd.
+  * Entender los conceptos necesarios para la administración de redes en linux.
 
 **Objetivos:** 
-  * Entender el procedimiento para administrar recursos con Systemd.
+  * Entender el procedimiento para administrar recursos de red con NetworkManager y comandos Linux.
 
 **Secciones:**
-  * Identificación de procesos de sistema en Systemd . (Teoría - Demostración)
+  * Verificacion de la configuracion de Red . (Teoría - Demostración)
   * Administración de demonios y servicios. (Teoría - Demostración)
 
 **Laboratorio:**
   * Controlando servicios del sistema.
 
 
-# Identificación de procesos de sistema en Systemd . (Teoría - Demostración)
+# Verificación de la configuración de Red . (Teoría - Demostración)
 
 **Objetivos**:
   Después de completar esta sección el estudiante estará preparado para:
-* Identificar servicios de sistema con el comando systemctl.
+* Verificar su configuración de red mediante el uso de la linea de comandos.
 
-## Introducción al demonio del sistema Systemd (Teoría - Demostración)
-Systemd es un administrador de sistemas y servicios para sistemas operativos Linux. Está diseñado para ser compatible con versiones anteriores de los scripts de inicio de SysV y proporciona una serie de funciones como:
+## Descripción  de los nombres de las interfaces de red (Teoría)
+Cada puerto de red en un sistema operativo tiene un nombre, el cual es utilizado para realizar las configuraciones de red deseadas.
 
-* Inicio paralelo de los servicios del sistema en el momento del arranque.
-* Activación de demonios bajo demanda.
-* Lógica de control de servicios basada en dependencias. 
+En versiones de Red Hat Enterprise Linux 6 y anteriores se utilizaban nombres como eth0, eth1, ethX para cada interfaz de red que el kernel detectaba en los sistemas tanto físicos como virtuales. Estos nombres tenían una correlación eth0 se refería al primer puerto detectado, eth1 al segundo puerto detectado y así sucesivamente hasta identificar todos los puertos de red disponibles. A medida que se agregaban o eliminaban estos dispositivos, el mecanismo que los detectaba y nombraba podía cambiar el nombre que recibía cada interfaz. A demás por si solo el estándar PCIe no garantiza el orden de detección de los dispositivos durante el inicio, los cuales podrían cambiar la  denominación del dispositivo inesperadamente.
 
-Desde Red Hat Enterprise Linux 7, systemd reemplaza a Upstart como el sistema de inicio predeterminado.
+A partir de Red Hat Enterprise Linux 7 y versiones posteriores, el sistema operativo genera nombres predeterminados que son consistentes en los reinicios. En lugar de solo basarse en el orden de detección, los nombres de las interfaces de red se asignan en función de la información del **firmware**, **la topologia del bus PCI** y **el tipo de dispositivo de red**.
 
-Como representación de los recursos y servicios del sistema, systemd introduce el concepto de unidades systemd. Una unidad systemd es un objeto que maneja y/o controla una tarea en particular.
+Los nombres de las interfaces de red comienzan con el tipo de interfaz:
+
+* Las interfaces de tipo Ethernet comienzan con **en**.
+
+* Las interfaces WLAN comienzan con **wl**.
+
+* Las interfaces WWAN comienzan con **ww**.
+
+El resto del nombre de la interfaz despues del tipo se basa en la información que proporciona el firmware del servidor o determinada por la ubicación del dispositivo en la topología PCI.
+
+* oN indica un dispositivo integrado con un indice N unico proporcionado por el firmaware del servidor. Por ejemplo el nombre eno1 es el dispositivo Ethernet integrado 1.
+
+* sN indica un dispositivo en la ranura PCI hotplug N. Por ejemplo, ens3 es una tarjeta Ethernet en la ranura PCI hotplug 3.
+
+* pMsN indica un dispositivo PCI en bus M en la ranura N. Por ejemplo la interfaz wlp4s0 es una tarjeta WLAN en bus PCI 4 en la ranura 0. Si la ranura es un dispositivo multifuncion como tarjetas Ethernet con varios puertos o con alguna funcionalidad, puede ver que se agrega fN al nombre del dispositivo. Por ejemplo en esos casos enp0s1f0 es la funcion 0 de la tarjeta Ethernet en el bus 0 en la ranura 1. Tambien podria haber una segunda interfaz llamada enp0s1f1 que es la funcion 1 de ese mismo dispositivo.
+
+La asignacion de nombres persistentes significa que cuando se establece el nombre para una interfaz de red este no cambia incluso si se agrega o elimina el hardware.
+
+## Inspeccionar la configuración de red mediante la linea de comandos (Teoría - Demostración)
+
+El comando ip, es una comando que nos permite mostrar y manipular enrutamiento, dispositivos de red, interfaces y tuneles.
+
+El comando **ip link** o **ip link show** enumera todas las interfaces de red disponibles en su sistema.
+
+```
+# ip link show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: ens160: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 00:0c:29:23:f5:e9 brd ff:ff:ff:ff:ff:ff
+    altname enp3s0
+3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 00:0c:29:23:f5:f3 brd ff:ff:ff:ff:ff:ff
+    altname enp11s0
+4: ens224: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 00:0c:29:23:f5:fd brd ff:ff:ff:ff:ff:ff
+    altname enp19s0
+5: ens256: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 00:0c:29:23:f5:07 brd ff:ff:ff:ff:ff:ff
+    altname enp27s0
+```
+
+El comando **ip addr show ens160** muestra información de red de la interfaz.
+```
+# ip addr show ens160
+2: ens160: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:0c:29:23:f5:e9 brd ff:ff:ff:ff:ff:ff
+    altname enp3s0
+    inet 192.168.0.91/24 brd 192.168.0.255 scope global noprefixroute ens160
+       valid_lft forever preferred_lft forever
+    inet6 fe80::20c:29ff:fe23:f5e9/64 scope link noprefixroute 
+       valid_lft forever preferred_lft forever
+```
+
+El comando **ip -s link show ens160**, muestra información deestadísticas de rendimiento de la red.
+
+```
+# ip -s link show ens160
+2: ens160: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 00:0c:29:23:f5:e9 brd ff:ff:ff:ff:ff:ff
+    RX:  bytes packets errors dropped  missed   mcast           
+        241187    1540      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+        229245    1352      0       0       0       0 
+    altname enp3s0
+```
+
+El comando **ip route** muestra informacion de enrutamiento.
+```
+# ip route 
+default via 192.168.0.254 dev ens160 proto static metric 100 
+default via 192.168.18.1 dev ens192 proto dhcp src 192.168.18.53 metric 101 
+default via 192.168.18.1 dev ens224 proto dhcp src 192.168.18.54 metric 102 
+default via 192.168.18.1 dev ens256 proto dhcp src 192.168.18.55 metric 103 
+192.168.0.0/24 dev ens160 proto kernel scope link src 192.168.0.91 metric 100 
+192.168.18.0/24 dev ens192 proto kernel scope link src 192.168.18.53 metric 101 
+192.168.18.0/24 dev ens224 proto kernel scope link src 192.168.18.54 metric 102 
+192.168.18.0/24 dev ens256 proto kernel scope link src 192.168.18.55 metric 103
+```
+
+
 
 **Tipos de unidades systemd disponibles**
 | Tipo de Unidad | Extension| Descripción |
@@ -49,63 +127,6 @@ Como representación de los recursos y servicios del sistema, systemd introduce 
 | Swap unit| .swap| Un dispositivo de intercambio o un archivo de intercambio.|
 | Timer unit| .timer| A systemd timer.|
 
-Para visualizar las unidades de sistema disponibles, ejecutar:
-```
-# systemctl -t help
-```
-
-Para listar las unidades de servicios, ejecutar:
-```
-# systemctl list-units
-```
-
-Para filtrar por tipo de unidad podemos utilizar la opción **--type=**
-```
-# systemctl list-units --type=service
-```
-
-La información que se muestra esta ordenada de la siguiente manera:
-
-| Datos | Descripción |
-| --- | --- |
-| UNIT| El nombre de la unidad de servicio.|
-|LOAD| Indica si el demonio systemd cargo y analizo la configuración de la unidad en la memoria.|
-|ACTIVE| Indica si se inició de manera satisfactoria.|
-|SUB| Indica información mas detallada sobre la unidad.|
-|DESCRIPTION| Descripción breve de la unidad.|
-
-El comando systemctl sin ningun argumentonos lista las unidades que estan cargadas y activas en la sesion.
-
-```
-# systemctl
-```
-
-Para visualizar el estado de los archivos de unidad instalados, ejecutar:
-```
-# systemctl list-unit-files
-```
-
-Tambien puede filtrar por tipo, por ejemplo para saber el estado de la unidad de tipo servicio:
-```
-# systemctl list-unit-files --type=service
-```
-
-Estos estados pueden ser: **enabled**, **disabled**, **static** y **masked**.
-
-Una unidad systemd consta de un nombre, un tipo y un archivo de configuración, que define la tarea de la unidad. Los archivos de configuración de la unidad se encuentran en uno de los directorios enumerados en la siguiente tabla:
-
-**Ubicaciones de los archivos de la unidad systemd**
-
-| Directorio | Descripción |
-| --- | --- |
-| /usr/lib/systemd/system/| Archivos unitarios systemd distribuidos con paquetes RPM instalados.|
-| /run/systemd/system/| Archivos de unidad systemd creados en tiempo de ejecución.|
-| /etc/systemd/system/| Archivos de unidad systemd creados por systemctl enable, así como archivos de unidad agregados para extender un servicio.|
-
-El archivo de configuracion principal de systemd esta ubicando en:
-```
-/etc/systemd/system.conf
-```
 
 ### Visualizar los estados de un servicio
 
@@ -131,26 +152,6 @@ Feb 09 16:52:14 server9.opennova.pe systemd[1]: Started OpenSSH server daemon.
 Feb 09 16:54:21 server9.opennova.pe sshd[1411]: Accepted password for root from 192.168.0.1 port 27797 ssh2
 Feb 09 16:54:21 server9.opennova.pe sshd[1411]: pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)
 ```
-
-Para verificar que un servicio esta activo tambien puede ejecutar:
-```
-# systemctl is-active sshd.service
-active
-```
-
-Para verificar que un servicio esta habilitado para iniciar automaticamente ejecutar:
-```
-# systemctl is-enabled sshd.service
-enabled
-```
-
-Para verificar si la unidad fallo durante el inicio ejecutar:
-```
-# systemctl is-failed sshd.service
-active
-```
-
-Nota: Si la salida de este comando es **active** el servicio esta ejecutándose correctamente, por el contrario si la salida es **failed** se ha producido un error en el arranque del sistema.
 
 # Administración de demonios y servicios. (Teoría - Demostración)
 Puede iniciar, detener o recargar servicios manualmente para actualizar el servicio, actualizar el archivo de configuración, desinstalar el servicio o administrar manualmente un servicio que se usa con poca frecuencia.
@@ -401,211 +402,13 @@ total 0
 # Laboratorio: Controlando servicios del sistema.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Listar las unidades de systemd de tipo servicio que estan cargadas y activas en el sistema operativo y redirigirlas con (>) al archivo /root/units.service.
-2. Listar el estado de las unidades de sytemd de tipo servicio que estan en estado enabled y redirigirlas con (>) al archivo /root/enabled.services.
-3. Instalar el servicio httpd configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio. Una vez instalado evidenciar que la unidad de sistema esta carga y habilitada en el sistema, redireccionar (>>) la salida a /root/httpd.service.Crear un archivo index.html con el comando **echo "HTTPD SERVER TEST INDEX.HTML" > /var/www/html/index.html**.Para validar el acceso http utilizar el comando **curl -siw "\n" http://<ip_address>**.
-4. Instalar el servicio vsftpd. Habilitar el logeo por usuario Anonimo modificar el archivo /etc/vsftpd/vsftpd.conf parametro anonymous_enable=YES iniciar y habilitar el servicio vsftpd tanto en sesion como persistente al reinicio.Para validar el servicio ftp instalar el cliente ftp, utilizar el comando **ftp <ip_address>**.
-5. Cambiar la configuracion del servicio vsftpd, de tal forma que el servicio este apagado y deshabilitado de forma persistente. A su vez colocarle una mascara de tal forma que cuando alguien intente prenderlo no pueda y le salga mensaje referencial.
-6. Crear un servicio basado en un custom script que contenga lo siguiente:
-* El script debera estar en la ruta /usr/sbin/program_review.sh
-* El contenido sera:
-```
-#!/bin/bash
-touch /tmp/program_review{0..9}
-```
-* Crear una unidad de systemd de tipo servicio en /etc/systemd/system/myprogram.service
-* El contenido de la unidad de servicio sera:
-```
-[Unit]
-Description=My program review service unit file.
-
-[Service]
-ExecStart=/bin/bash /usr/sbin/program_review.sh
-
-[Install]
-WantedBy=multi-user.target
-```
-* El servicio debe estar cargado, iniciado y habiltado de forma persistente.
-* Al iniciar el servicio validar que cree los archivo respectivos en el directorio tmp.
-
-
 
 <br>
 
 **Solución:**
 
-1. Listar las unidades de systemd de tipo servicio que estan cargadas y activas en el sistema operativo y redirigirlas con (>) al archivo /root/units.service.
-```
-# systemctl list-units --type=service > /root/units.service
-```
 
-2. Listar el estado de las unidades de sytemd de tipo servicio que estan en estado enabled y redirigirlas con (>) al archivo /root/enabled.services.
-```
-# systemctl list-unit-files --type=service | grep enabled > /root/enabled.services
-```
 
-3. Instalar el servicio httpd configurarlos de tal forma que esten habilitados e iniciados tanto en la sesion actual como persistentes al reinicio. Una vez instalado evidenciar que la unidad de sistema esta carga y habilitada en el sistema, redireccionar (>>) la salida a /root/httpd.service.Crear un archivo index.html con el comando **echo "HTTPD SERVER TEST INDEX.HTML" > /var/www/html/index.html**.Para validar el acceso http utilizar el comando **curl -siw "\n" http://<ip_address>**.
-
-Instalar httpd
-```
-# dnf install httpd -y
-```
-
-Prender y Habilitar el servicio
-```
-# systemctl enable --now httpd.service
-```
-
-Verificar el estado del servicio
-```
-# systemctl status httpd.service
-```
-
-Evidenciar que la unidad de servicio esta cargada y habilitada
-```
-# systemctl list-units --type=service | grep httpd >> /root/httpd.service
-```
-```
-# systemctl list-unit-files --type=service | grep httpd >> /root/httpd.service
-```
-
-Crear archivo index.html
-```
-echo "HTTPD SERVER TEST INDEX.HTML" > /var/www/html/index.html
-```
-
-Validar funcionamiento local
-```
-curl -siw "\n" http://localhost
-```
-4. Instalar el servicio vsftpd. Habilitar el logeo por usuario Anonimo modificar el archivo /etc/vsftpd/vsftpd.conf parametro anonymous_enable=YES iniciar y habilitar el servicio vsftpd tanto en sesion como persistente al reinicio.Para validar el servicio ftp instalar el cliente ftp, utilizar el comando **ftp <ip_address>**.
-
-Instalar vsftpd
-```
-# dnf install vsftpd -y
-```
-
-Configurar el archivo /etc/vsftpd/vsftpd.conf parametro anonymous_enable=YES
-```
-# vim /etc/vsftpd/vsftpd.conf
-...
-11 # Allow anonymous FTP? (Beware - allowed by default if you comment this out).
-12 anonymous_enable=YES
-...
-```
-Prender y Habilitar el servicio
-```
-# systemctl enable --now vsftpd.service
-```
-
-Verificar el estado del servicio
-```
-# systemctl status vsftpd.service
-```
-
-Instalar cliente ftp
-```
-# dnf install ftp -y
-```
-
-Validar con cliente ftp
-```
-# ftp localhost
-Trying ::1...
-Connected to localhost (::1).
-220 (vsFTPd 3.0.3)
-Name (localhost:root): anonymous
-331 Please specify the password.
-Password:
-230 Login successful.
-Remote system type is UNIX.
-Using binary mode to transfer files.
-ftp> dir
-229 Entering Extended Passive Mode (|||12031|)
-150 Here comes the directory listing.
-drwxr-xr-x    2 0        0               6 Nov 16  2021 pub
-226 Directory send OK.
-```
-
-5. Cambiar la configuracion del servicio vsftpd, de tal forma que el servicio este apagado y deshabilitado de forma persistente. A su vez colocarle una mascara de tal forma que cuando alguien intente prenderlo no pueda y le salga mensaje referencial.
-
-Detener y deshabilitar el servicio vsftpd
-```
-# systemctl disable --now vsftpd
-```
-
-Validar el estado
-```
-# systemctl status vsftpd
-```
-
-Enmascarar el servicio vsftpd
-```
-# systemctl mask vsftpd
-```
-
-Probar que no se pueda inciar el servicio vsftpd
-```
-# systemctl start vsftpd
-Failed to start vsftpd.service: Unit vsftpd.service is masked.
-```
-
-6. Crear un servicio basado en un custom script que contenga lo siguiente:
-* El script debera estar en la ruta /usr/sbin/program_review.sh
-```
-# vim /usr/sbin/program_review.sh
-```
-
-* El contenido sera:
-```
-# cat /usr/sbin/program_review.sh 
-#!/bin/bash
-touch /tmp/program_review{0..9}
-```
-
-* Crear una unidad de systemd de tipo servicio en /etc/systemd/system/program_review.service
-```
-# vim /etc/systemd/system/program_review.service
-```
-* El contenido de la unidad de servicio sera:
-```
-# cat /etc/systemd/system/program_review.service 
-[Unit]
-Description=My program review service unit file.
-
-[Service]
-ExecStart=/bin/bash /usr/sbin/program_review.sh
-
-[Install]
-WantedBy=multi-user.target
-```
-
-* El servicio debe estar cargado, iniciado y habiltado de forma persistente.
-
-Recargar los demonios del sistema
-```
-# systemctl daemon-reload
-```
-
-Iniciar y habiltar el servicio program_review.service
-```
-# systemctl enable --now program_review.service 
-Created symlink /etc/systemd/system/multi-user.target.wants/program_review.service → /etc/systemd/system/program_review.service.
-```
-
-* Al iniciar el servicio validar que cree los archivo respectivos en el directorio tmp.
-```
-# ls -l /tmp/program*
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review0
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review1
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review2
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review3
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review4
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review5
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review6
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review7
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review8
--rw-r--r--. 1 root root 0 Feb 13 15:04 /tmp/program_review9
-```
 
 
 <p><br><a href="rhel">volver</a></p>
