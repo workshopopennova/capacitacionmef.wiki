@@ -9,8 +9,8 @@
   * Entender el procedimiento para administrar recursos de red con NetworkManager y comandos Linux.
 
 **Secciones:**
-  * Verificacion de la configuracion de Red . (Teoría - Demostración)
-  * Administración de demonios y servicios. (Teoría - Demostración)
+  * Verificación de la configuración de Red . (Teoría - Demostración)
+  * Configuración de redes desde la linea de comandos. (Teoría - Demostración)
 
 **Laboratorio:**
   * Controlando servicios del sistema.
@@ -20,14 +20,14 @@
 
 **Objetivos**:
   Después de completar esta sección el estudiante estará preparado para:
-* Verificar su configuración de red mediante el uso de la linea de comandos.
+* Verificar la configuración de red mediante el uso de la linea de comandos.
 
 ## Descripción  de los nombres de las interfaces de red (Teoría)
 Cada puerto de red en un sistema operativo tiene un nombre, el cual es utilizado para realizar las configuraciones de red deseadas.
 
 En versiones de Red Hat Enterprise Linux 6 y anteriores se utilizaban nombres como eth0, eth1, ethX para cada interfaz de red que el kernel detectaba en los sistemas tanto físicos como virtuales. Estos nombres tenían una correlación eth0 se refería al primer puerto detectado, eth1 al segundo puerto detectado y así sucesivamente hasta identificar todos los puertos de red disponibles. A medida que se agregaban o eliminaban estos dispositivos, el mecanismo que los detectaba y nombraba podía cambiar el nombre que recibía cada interfaz. A demás por si solo el estándar PCIe no garantiza el orden de detección de los dispositivos durante el inicio, los cuales podrían cambiar la  denominación del dispositivo inesperadamente.
 
-A partir de Red Hat Enterprise Linux 7 y versiones posteriores, el sistema operativo genera nombres predeterminados que son consistentes en los reinicios. En lugar de solo basarse en el orden de detección, los nombres de las interfaces de red se asignan en función de la información del **firmware**, **la topologia del bus PCI** y **el tipo de dispositivo de red**.
+A partir de Red Hat Enterprise Linux 7 y versiones posteriores, el sistema operativo genera nombres predeterminados que son consistentes en los reinicios. En lugar de solo basarse en el orden de detección, los nombres de las interfaces de red se asignan en función de la información del **firmware**, **la topología del bus PCI** y **el tipo de dispositivo de red**.
 
 Los nombres de las interfaces de red comienzan con el tipo de interfaz:
 
@@ -209,6 +209,17 @@ tcp      LISTEN     0          128                  0.0.0.0:22                0.
 tcp      LISTEN     0          128                     [::]:22                   [::]:*        users:(("sshd",pid=1349,fd=4))
 ```
 
+**Opciones para ss y netstat**
+| Opcion | Descripción |
+| --- | --- |
+| -n | Muestra números en lugar de nombres para las interfaces y los puertos.|
+| -t | Muestra los sockets TCP.|
+| -u | Muestra los sockets UDP.|
+| -l | Muestra solo los sockets a los que está atento.|
+| -a | Muestra todos los sockets (los que escucha y los establecidos).|
+| -p | Muestra el proceso de usar los sockets.|
+| -A inet | Muestra las conexiones activas (pero no los sockets que se escuchan) para la familia de direcciones inet|
+
 El comando **ethtool <interface>** nos muestra caracteristicas e informacion de hardware de la interfaz
 ```
 # ethtool ens161
@@ -242,7 +253,64 @@ Para instalar las herramientas de net-tools ejecutar:
 # dnf install net-tools -y
 ```
 
-### Comandos 
+Luego de instalar se habilitaran comandos como:
+
+ifconfig
+```
+# ifconfig ens192
+ens192: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 192.168.101.19  netmask 255.255.255.0  broadcast 0.0.0.0
+        ether 00:50:56:a7:63:ca  txqueuelen 1000  (Ethernet)
+        RX packets 264  bytes 32486 (31.7 KiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 11  bytes 854 (854.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+```
+
+arp
+```
+# arp -v
+Address                  HWtype  HWaddress           Flags Mask            Iface
+192.168.100.58           ether   00:50:56:a7:e4:a5   C                     ens161
+server08.opennova.pe     ether   00:50:56:a7:e4:a5   C                     ens161
+192.168.100.69                   (incomplete)                              ens161
+192.168.100.48           ether   00:50:56:a7:e4:a5   C                     ens161
+192.168.100.68           ether   00:50:56:a7:e4:a5   C                     ens161
+192.168.101.18           ether   00:50:56:a7:08:75   C                     ens192
+idm.opennova.pe          ether   00:0c:29:26:02:42   C                     ens161
+_gateway                 ether   00:0c:29:14:9e:be   C                     ens161
+Entries: 8      Skipped: 0      Found: 8
+```
+
+netstat
+```
+# netstat -taunlp
+Active Internet connections (servers and established)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      918/sshd: /usr/sbin 
+tcp        0    464 192.168.100.19:22       192.168.100.1:18349     ESTABLISHED 1519/sshd: root [pr 
+tcp        0      0 192.168.100.19:22       192.168.100.1:24671     ESTABLISHED 1020/sshd: root [pr 
+tcp6       0      0 :::22                   :::*                    LISTEN      918/sshd: /usr/sbin 
+udp        0      0 127.0.0.1:323           0.0.0.0:*                           850/chronyd         
+udp6       0      0 ::1:323                 :::*                                850/chronyd         
+```
+
+route
+```
+# route -v
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+default         _gateway        0.0.0.0         UG    100    0        0 ens161
+192.168.100.0   0.0.0.0         255.255.255.0   U     100    0        0 ens161
+192.168.101.0   0.0.0.0         255.255.255.0   U     0      0        0 ens192
+```
+
+# Configuración de redes desde la linea de comandos. (Teoría - Demostración)
+
+**Objetivos**:
+  Después de completar esta sección el estudiante estará preparado para:
+* Realizar la configuracion de la red mediante el uso de la linea de comandos.
+
 
 
 
