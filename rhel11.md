@@ -11,6 +11,7 @@
 **Secciones:**
   * Verificación de la configuración de Red . (Teoría - Demostración)
   * Configuración de redes desde la linea de comandos. (Teoría - Demostración)
+  * Configuración de redes mediante el uso de herramienta grafica. (Teoría - Demostración)
 
 **Laboratorio:**
   * Controlando servicios del sistema.
@@ -370,7 +371,7 @@ NAME    UUID                                  TYPE      DEVICE
 ens161  b832255f-7b4f-3d1d-b890-053a09feb805  ethernet  ens161
 ```
 
-El comando nmcli connection show <interface>, muestra informacion dellata de la conexion.
+El comando **nmcli connection show <interface>**, muestra informacion dellata de la conexion.
 ```
 # nmcli connection show ens161
 connection.id:                          ens161
@@ -390,10 +391,153 @@ connection.read-only:                   no
 
 ### Adicion de una conexion de red
 
-El comando nmcli connection add, se utiliza para realizar la configuracion de red de una nueva interfaz.
+El comando **nmcli connection add**, se utiliza para realizar la configuracion de red de una nueva interfaz.
 ```
+# nmcli connection add con-name ens224 type ethernet ifname ens224 ipv4.method manual ipv4.addresses 192.168.102.19/24
 ```
 
+El comando **nmcli connection down**, se utiliza para bajar una conexion de red.
+```
+# nmcli connection down ens224
+```
+
+El comando **nmcli connection up**, se utiliza para levantar una conexion de red.
+
+```
+# nmcli connection up ens224 
+```
+
+El comando nmcli connection show ens224 | grep ipv4.address, filtra la direccion ip configurada.
+```
+# nmcli connection show ens224 | grep ipv4.address
+ipv4.addresses:                         192.168.102.19/24
+```
+
+Probamos la conectividad utilizando la interfaz configurada.
+```
+# ping -c 2 -I ens224 192.168.102.18
+PING 192.168.102.18 (192.168.102.18) from 192.168.102.19 ens224: 56(84) bytes of data.
+64 bytes from 192.168.102.18: icmp_seq=1 ttl=64 time=0.732 ms
+64 bytes from 192.168.102.18: icmp_seq=2 ttl=64 time=0.281 ms
+
+--- 192.168.102.18 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1021ms
+rtt min/avg/max/mdev = 0.281/0.506/0.732/0.225 ms
+```
+
+El comando nmcli connnection modify <profile>, nos permitira agregar o modificar configuracion a nuestro perfil de coneccion.
+```
+# nmcli connection modify ens224 connection.autoconnect yes
+```
+
+```
+# nmcli connection down ens224
+```
+
+```
+# nmcli connection up ens224
+```
+
+### Adicion de una conexion de red editando archivos de configuracion
+
+En la ruta /etc/NetworkManager/system-connections/ podremos encontrar informacion del perfil de red configurado en el formato INI
+```
+# ls -l /etc/NetworkManager/system-connections/
+total 12
+-rw-------. 1 root root 293 Feb 13 22:30 ens161.nmconnection
+-rw-------. 1 root root 229 Feb 13 22:30 ens192.nmconnection
+-rw-------. 1 root root 234 Feb 14 00:38 ens224.nmconnection
+```
+
+```
+# cat /etc/NetworkManager/system-connections/ens224.nmconnection 
+[connection]
+id=ens224
+uuid=fbf24c7f-ff84-4f46-bf19-020ccfecb889
+type=ethernet
+interface-name=ens224
+timestamp=1676352719
+
+[ethernet]
+
+[ipv4]
+address1=192.168.102.19/24
+method=manual
+
+[ipv6]
+addr-gen-mode=default
+method=auto
+
+[proxy]
+```
+
+Para crear un perfil de conexion de red mediante la creacion de un archivo de configuracion en formato INI debemos ejecutar los siguientes pasos.
+
+Crear un archivo de configuracion personalizado en /etc/NetworkManager/system-connections/ens256.nmconnection, por convencion debe tener la extension .nmconnection.
+
+```
+# touch /etc/NetworkManager/system-connections/ens256.nmconnection
+```
+
+Y agregar el siguiente contenido
+```
+[connection]
+id=ens256
+type=ethernet
+interface-name=ens256
+
+[ethernet]
+
+[ipv4]
+address1=192.168.103.19/24
+method=manual
+
+[ipv6]
+addr-gen-mode=default
+method=auto
+
+[proxy]
+```
+
+El comando nmcli connection reload, recargara la configuracion leyendo este nuevo archivo y procedera a crear el nuevo perfil de conexion.
+
+```
+# nmcli connection show
+NAME    UUID                                  TYPE      DEVICE 
+ens161  b832255f-7b4f-3d1d-b890-053a09feb805  ethernet  ens161 
+ens224  fbf24c7f-ff84-4f46-bf19-020ccfecb889  ethernet  ens224 
+ens256  68cdc11a-8e64-3404-af52-e0aae50928e2  ethernet  ens256 
+```
+
+Validar conectividad
+```
+# ping -c 2 -I ens256 192.168.103.18
+PING 192.168.103.18 (192.168.103.18) from 192.168.103.19 ens256: 56(84) bytes of data.
+64 bytes from 192.168.103.18: icmp_seq=1 ttl=64 time=0.678 ms
+64 bytes from 192.168.103.18: icmp_seq=2 ttl=64 time=0.444 ms
+
+--- 192.168.103.18 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1031ms
+rtt min/avg/max/mdev = 0.444/0.561/0.678/0.117 ms
+```
+
+# Configuración de redes mediante el uso de herramienta grafica. (Teoría - Demostración)
+
+**Objetivos**:
+  Después de completar esta sección el estudiante estará preparado para:
+* Realizar la configuracion de la red mediante el uso de la herramienta grafica.
+
+## Configuracion de  redes con NetworkManager - nmtui. (Teoria - Demostracion).
+Es una herramienta de administracion de redes NetworkManager usada en ventanas de terminal, la cual permite configurar una interfaz de red de manera grafica e interactiva.
+
+El paquete de software que instala esta herramienta es **NetworkManager-tui**
+```
+# dnf install NetworkManager-tui
+```
+
+El comando **nmtui** permite iniciar la herramienta grafica por terminal
+```
+```
 
 **Tipos de unidades systemd disponibles**
 | Tipo de Unidad | Extension| Descripción |
