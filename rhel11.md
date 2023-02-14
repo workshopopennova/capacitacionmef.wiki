@@ -118,7 +118,7 @@ El comando ip link set <interface> down, baja una interfaz especifica.
 # ip link set ens192 down
 ```
 
-Si probamos hacer ping de una interfaz en estado down nos saldra el mensaje de Network is unreachable
+Si probamos hacer ping de una interfaz en estado down nos saldrá el mensaje de Network is unreachable
 ```
 # ping -I ens192 192.168.101.18
 ping: connect: Network is unreachable
@@ -126,8 +126,10 @@ ping: connect: Network is unreachable
 
 El comando ip link set <interface> up, levanta una interfaz especifica.
 ```
+# ip link set ens192 up
 ```
 
+Si probamos hace ping nuevamente por la interfaz ens192 en este caso volvera a responder de manera satisfactoria.
 ```
 # ping -c 4 -I ens192 192.168.101.18
 PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of data.
@@ -140,10 +142,6 @@ PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of
 4 packets transmitted, 4 received, 0% packet loss, time 3092ms
 rtt min/avg/max/mdev = 0.380/0.395/0.415/0.013 ms
 ```
-
-
-
-
 
 El comando **ping** sirve para hacer pruebas de conectividad.
 ```
@@ -209,6 +207,39 @@ udp      UNCONN     0          0                  127.0.0.1:323               0.
 udp      UNCONN     0          0                      [::1]:323                  [::]:*        users:(("chronyd",pid=852,fd=6))    
 tcp      LISTEN     0          128                  0.0.0.0:22                0.0.0.0:*        users:(("sshd",pid=1349,fd=3))      
 tcp      LISTEN     0          128                     [::]:22                   [::]:*        users:(("sshd",pid=1349,fd=4))
+```
+
+El comando **ethtool <interface>** nos muestra caracteristicas e informacion de hardware de la interfaz
+```
+# ethtool ens161
+Settings for ens161:
+        Supported ports: [ TP ]
+        Supported link modes:   1000baseT/Full
+                                10000baseT/Full
+        Supported pause frame use: No
+        Supports auto-negotiation: No
+        Supported FEC modes: Not reported
+        Advertised link modes:  Not reported
+        Advertised pause frame use: No
+        Advertised auto-negotiation: No
+        Advertised FEC modes: Not reported
+        Speed: 10000Mb/s
+        Duplex: Full
+        Auto-negotiation: off
+        Port: Twisted Pair
+        PHYAD: 0
+        Transceiver: internal
+        MDI-X: Unknown
+        Supports Wake-on: uag
+        Wake-on: d
+        Link detected: yes
+```
+
+Tambien podra habilitar el paquete net-tools el cual contiene herramientas como ifconfig, netstat, route, arp que si bien estan deprecadas aun son utiles y disponibles para la administracion de red.
+
+Para instalar las herramientas de net-tools ejecutar:
+```
+# dnf install net-tools -y
 ```
 
 ### Comandos 
