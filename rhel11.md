@@ -37,19 +37,19 @@ Los nombres de las interfaces de red comienzan con el tipo de interfaz:
 
 * Las interfaces WWAN comienzan con **ww**.
 
-El resto del nombre de la interfaz despues del tipo se basa en la información que proporciona el firmware del servidor o determinada por la ubicación del dispositivo en la topología PCI.
+El resto del nombre de la interfaz después del tipo se basa en la información que proporciona el firmware del servidor o determinada por la ubicación del dispositivo en la topología PCI.
 
-* oN indica un dispositivo integrado con un indice N unico proporcionado por el firmaware del servidor. Por ejemplo el nombre eno1 es el dispositivo Ethernet integrado 1.
+* **oN** indica un dispositivo integrado con un indice N unico proporcionado por el firmaware del servidor. Por ejemplo el nombre **eno1** es el dispositivo Ethernet integrado 1.
 
-* sN indica un dispositivo en la ranura PCI hotplug N. Por ejemplo, ens3 es una tarjeta Ethernet en la ranura PCI hotplug 3.
+* **sN** indica un dispositivo en la ranura PCI hotplug N. Por ejemplo, **ens3** es una tarjeta Ethernet en la ranura PCI hotplug 3.
 
-* pMsN indica un dispositivo PCI en bus M en la ranura N. Por ejemplo la interfaz wlp4s0 es una tarjeta WLAN en bus PCI 4 en la ranura 0. Si la ranura es un dispositivo multifuncion como tarjetas Ethernet con varios puertos o con alguna funcionalidad, puede ver que se agrega fN al nombre del dispositivo. Por ejemplo en esos casos enp0s1f0 es la funcion 0 de la tarjeta Ethernet en el bus 0 en la ranura 1. Tambien podria haber una segunda interfaz llamada enp0s1f1 que es la funcion 1 de ese mismo dispositivo.
+* **pMsN** indica un dispositivo PCI en bus M en la ranura N. Por ejemplo la interfaz **wlp4s0** es una tarjeta WLAN en bus PCI 4 en la ranura 0. Si la ranura es un dispositivo multifuncion como tarjetas Ethernet con varios puertos o con alguna funcionalidad, puede ver que se agrega fN al nombre del dispositivo. Por ejemplo en esos casos **enp0s1f0** es la función 0 de la tarjeta Ethernet en el bus 0 en la ranura 1. También podría haber una segunda interfaz llamada **enp0s1f1** que es la función 1 de ese mismo dispositivo.
 
-La asignacion de nombres persistentes significa que cuando se establece el nombre para una interfaz de red este no cambia incluso si se agrega o elimina el hardware.
+La asignación de nombres persistentes significa que cuando se establece el nombre para una interfaz de red este no cambia incluso si se agrega o elimina el hardware.
 
 ## Inspeccionar la configuración de red mediante la linea de comandos (Teoría - Demostración)
 
-El comando ip, es una comando que nos permite mostrar y manipular enrutamiento, dispositivos de red, interfaces y tuneles.
+El comando **ip**, es una comando que nos permite mostrar y manipular enrutamiento, dispositivos de red, interfaces y tuneles.
 
 El comando **ip link** o **ip link show** enumera todas las interfaces de red disponibles en su sistema.
 
@@ -57,57 +57,162 @@ El comando **ip link** o **ip link show** enumera todas las interfaces de red di
 # ip link show
 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
     link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
-2: ens160: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
-    link/ether 00:0c:29:23:f5:e9 brd ff:ff:ff:ff:ff:ff
-    altname enp3s0
+2: ens161: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 00:50:56:a7:0b:3e brd ff:ff:ff:ff:ff:ff
+    altname enp4s0
 3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
-    link/ether 00:0c:29:23:f5:f3 brd ff:ff:ff:ff:ff:ff
+    link/ether 00:50:56:a7:63:ca brd ff:ff:ff:ff:ff:ff
     altname enp11s0
 4: ens224: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
-    link/ether 00:0c:29:23:f5:fd brd ff:ff:ff:ff:ff:ff
+    link/ether 00:50:56:a7:24:be brd ff:ff:ff:ff:ff:ff
     altname enp19s0
 5: ens256: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
-    link/ether 00:0c:29:23:f5:07 brd ff:ff:ff:ff:ff:ff
+    link/ether 00:50:56:a7:a5:13 brd ff:ff:ff:ff:ff:ff
     altname enp27s0
 ```
 
 El comando **ip addr show ens160** muestra información de red de la interfaz.
 ```
-# ip addr show ens160
-2: ens160: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
-    link/ether 00:0c:29:23:f5:e9 brd ff:ff:ff:ff:ff:ff
-    altname enp3s0
-    inet 192.168.0.91/24 brd 192.168.0.255 scope global noprefixroute ens160
+# ip addr show ens161
+2: ens161: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:50:56:a7:0b:3e brd ff:ff:ff:ff:ff:ff
+    altname enp4s0
+    inet 192.168.100.19/24 brd 192.168.100.255 scope global noprefixroute ens161
        valid_lft forever preferred_lft forever
-    inet6 fe80::20c:29ff:fe23:f5e9/64 scope link noprefixroute 
+    inet6 fe80::250:56ff:fea7:b3e/64 scope link noprefixroute 
        valid_lft forever preferred_lft forever
 ```
 
 El comando **ip -s link show ens160**, muestra información deestadísticas de rendimiento de la red.
 
 ```
-# ip -s link show ens160
-2: ens160: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
-    link/ether 00:0c:29:23:f5:e9 brd ff:ff:ff:ff:ff:ff
+# ip -s link show ens161
+2: ens161: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 00:50:56:a7:0b:3e brd ff:ff:ff:ff:ff:ff
     RX:  bytes packets errors dropped  missed   mcast           
-        241187    1540      0       0       0       0 
+        100203     875      0       0       0       0 
     TX:  bytes packets errors dropped carrier collsns           
-        229245    1352      0       0       0       0 
-    altname enp3s0
+         50893     366      0       0       0       0 
+    altname enp4s0
 ```
 
-El comando **ip route** muestra informacion de enrutamiento.
+El comando **ip route** muestra información de enrutamiento.
 ```
-# ip route 
-default via 192.168.0.254 dev ens160 proto static metric 100 
-default via 192.168.18.1 dev ens192 proto dhcp src 192.168.18.53 metric 101 
-default via 192.168.18.1 dev ens224 proto dhcp src 192.168.18.54 metric 102 
-default via 192.168.18.1 dev ens256 proto dhcp src 192.168.18.55 metric 103 
-192.168.0.0/24 dev ens160 proto kernel scope link src 192.168.0.91 metric 100 
-192.168.18.0/24 dev ens192 proto kernel scope link src 192.168.18.53 metric 101 
-192.168.18.0/24 dev ens224 proto kernel scope link src 192.168.18.54 metric 102 
-192.168.18.0/24 dev ens256 proto kernel scope link src 192.168.18.55 metric 103
+# ip route
+default via 192.168.100.1 dev ens161 proto static metric 100 
+192.168.100.0/24 dev ens161 proto kernel scope link src 192.168.100.19 metric 100
 ```
+
+El comando **ip addr add** permite configurar una dirección de red a un dispositivo especifico.
+```
+# ip addr add 192.168.101.19/24 dev ens192
+```
+
+El comando **ip addr del** permite quitar la dirección de red a un dispositivo especifico.
+```
+# ip addr del 192.168.101.19/24 dev ens192
+```
+
+El comando ip link set <interface> down, baja una interfaz especifica.
+```
+# ip link set ens192 down
+```
+
+Si probamos hacer ping de una interfaz en estado down nos saldra el mensaje de Network is unreachable
+```
+# ping -I ens192 192.168.101.18
+ping: connect: Network is unreachable
+```
+
+El comando ip link set <interface> up, levanta una interfaz especifica.
+```
+```
+
+```
+# ping -c 4 -I ens192 192.168.101.18
+PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of data.
+64 bytes from 192.168.101.18: icmp_seq=1 ttl=64 time=0.380 ms
+64 bytes from 192.168.101.18: icmp_seq=2 ttl=64 time=0.387 ms
+64 bytes from 192.168.101.18: icmp_seq=3 ttl=64 time=0.399 ms
+64 bytes from 192.168.101.18: icmp_seq=4 ttl=64 time=0.415 ms
+
+--- 192.168.101.18 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3092ms
+rtt min/avg/max/mdev = 0.380/0.395/0.415/0.013 ms
+```
+
+
+
+
+
+El comando **ping** sirve para hacer pruebas de conectividad.
+```
+# ping -c 4 192.168.100.1
+PING 192.168.100.1 (192.168.100.1) 56(84) bytes of data.
+64 bytes from 192.168.100.1: icmp_seq=1 ttl=64 time=0.227 ms
+64 bytes from 192.168.100.1: icmp_seq=2 ttl=64 time=0.260 ms
+64 bytes from 192.168.100.1: icmp_seq=3 ttl=64 time=0.349 ms
+64 bytes from 192.168.100.1: icmp_seq=4 ttl=64 time=0.387 ms
+
+--- 192.168.100.1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3049ms
+rtt min/avg/max/mdev = 0.227/0.305/0.387/0.064 ms
+```
+
+Tambien podemos utilizar en el comando ping la opcion de -I (interface)
+```
+# ping -I ens192 192.168.101.18
+PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of data.
+64 bytes from 192.168.101.18: icmp_seq=1 ttl=64 time=0.417 ms
+64 bytes from 192.168.101.18: icmp_seq=2 ttl=64 time=0.398 ms
+64 bytes from 192.168.101.18: icmp_seq=3 ttl=64 time=0.400 ms
+^C
+--- 192.168.101.18 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2043ms
+rtt min/avg/max/mdev = 0.398/0.405/0.417/0.008 ms
+```
+
+El comando **tracepath** sirve para rastrear una ruta especifica local o remota.
+```
+# tracepath access.redhat.com
+ 1?: [LOCALHOST]                      pmtu 1500
+ 1:  _gateway                                              0.223ms 
+ 1:  _gateway                                              0.113ms 
+ 2:  51.222.82.252                                         1.221ms 
+ 3:  10.161.84.144                                         0.941ms 
+ 4:  10.34.102.84                                          0.777ms 
+ 5:  10.74.9.164                                           0.272ms 
+ 6:  10.95.81.10                                           2.266ms 
+ 7:  ymq-mtl3-sbb1-8k.qc.ca                                3.762ms 
+ 8:  10.200.3.7                                            4.346ms 
+ 9:  no reply
+10:  motl-b2-link.ip.twelve99.net                          2.133ms asymm 12 
+11:  nyk-bb1-link.ip.twelve99.net                          9.520ms asymm 14 
+12:  rest-bb1-link.ip.twelve99.net                        14.823ms asymm 15 
+13:  ash-b2-link.ip.twelve99.net                          14.850ms asymm 12 
+14:  akamai-svc068619-lag002610.ip.twelve99-cust.net      15.053ms asymm 13 
+15:  ae1.r02.iad01.icn.netarch.akamai.com                 14.484ms asymm 14 
+16:  ae22.r02.iad03.ien.netarch.akamai.com                14.524ms asymm 14 
+17:  ae20.r02.border101.iad02.fab.netarch.akamai.com      23.644ms asymm 16 
+18:  no reply
+19:  no reply
+20:  no reply
+21:  a23-12-147-22.deploy.static.akamaitechnologies.com   15.004ms reached
+     Resume: pmtu 1500 hops 21 back 19 
+```
+
+El comando **ss** sirve para mostrar estadísticas de socket.
+```
+# ss -taunlp
+Netid    State      Recv-Q     Send-Q         Local Address:Port         Peer Address:Port    Process                              
+udp      UNCONN     0          0                  127.0.0.1:323               0.0.0.0:*        users:(("chronyd",pid=852,fd=5))    
+udp      UNCONN     0          0                      [::1]:323                  [::]:*        users:(("chronyd",pid=852,fd=6))    
+tcp      LISTEN     0          128                  0.0.0.0:22                0.0.0.0:*        users:(("sshd",pid=1349,fd=3))      
+tcp      LISTEN     0          128                     [::]:22                   [::]:*        users:(("sshd",pid=1349,fd=4))
+```
+
+### Comandos 
+
 
 
 
