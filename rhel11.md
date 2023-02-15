@@ -471,7 +471,7 @@ method=auto
 [proxy]
 ```
 
-**Comparacion configuracion con NetworkManager y el archivo *.nmconnection**
+**Comparacion configuracion con NetworkManager y el archivo nmconnection**
 
 ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-0.PNG)
 
