@@ -578,16 +578,124 @@ rtt min/avg/max/mdev = 0.326/0.717/1.109/0.391 ms
 
 # Laboratorio: Controlando servicios del sistema.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. Configurar una ip temporal con el comando ip 
-2. Configurar una direccion de red utilizando nmcli
-3. Modificar parametros de red utilizando nmcli
-4. Crear archivo de configuracion personalizado y recargarlo en NetworkManager
-5. Configurar una direccion de red utilizando nmtui
+1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
+2. Configurar una direccion de red utilizando nmcli en la tercera interfaz (ens224) de su servidor, el nombre del perfil debe ser ens224, la direccion de red sera 192.168.102.1X/24, el modo  debe ser estatico, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
+3. Modificar parametros de red utilizando nmcli, agregar a perfil creado con interfaz (ens224) el parametro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
+4. Crear archivo de configuracion personalizado en /etc/NetworkManager/system-connections/ el nombre del archivo debe ser ens256.nmconnection la cual utilizara la cuarta interfaz (ens256), con los siguiente parametros de configuracion. Donde X es el numero de su servidor que puede ser del 1 al 5.
+```
+[connection]
+id=ens256
+type=ethernet
+interface-name=ens256
 
+[ethernet]
+
+[ipv4]
+address1=192.168.103.1X/24
+method=manual
+
+[ipv6]
+addr-gen-mode=default
+method=auto
+
+[proxy]
+```
+Una vez configurada la interfaz cargar con nmcli. Probar conectividad utilizando la interfaz configurada. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones.
+
+5. Configurar una direccion de red utilizando nmtui, reutilizar la segunda interfaz (ens192), la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada. 
+
+**NOTA: Para pruebas de conectividad las direcciones disponibles son:**
+* 192.168.101.18 - Para la ip configurada en la interfaz ens192
+* 192.168.102.18 - Para la ip configurada en la interfaz ens224
+* 192.168.103.18 - Para la ip configurada en la interfaz ens256
 
 <br>
 
 **Solución:**
+
+1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
+
+Verificar la configuracion inicial de la interfaz
+```
+# ip addr show ens192
+3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:50:56:a7:63:ca brd ff:ff:ff:ff:ff:ff
+    altname enp11s0
+```
+
+Configurar la ip temporal
+```
+# ip addr add  192.168.101.19/24 dev ens192
+```
+
+Verificar la configuracion de la interfaz
+```
+# ip addr show ens192
+3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:50:56:a7:63:ca brd ff:ff:ff:ff:ff:ff
+    altname enp11s0
+    inet 192.168.101.19/24 scope global ens192
+       valid_lft forever preferred_lft forever
+```
+
+Prueba de conectividad por la interfaz configurada
+```
+# ping -c 2 -I ens192 192.168.101.18
+PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of data.
+64 bytes from 192.168.101.18: icmp_seq=1 ttl=64 time=0.341 ms
+64 bytes from 192.168.101.18: icmp_seq=2 ttl=64 time=0.299 ms
+
+--- 192.168.101.18 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 0.299/0.320/0.341/0.021 ms
+```
+
+2. Configurar una direccion de red utilizando nmcli en la tercera interfaz (ens224) de su servidor, el nombre del perfil debe ser ens224, la direccion de red sera 192.168.102.1X/24, el modo  debe ser estatico, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
+
+Utilizar nmcli para configurar la direccion de red
+```
+# nmcli connection add con-name ens224 type ethernet ifname ens224 ipv4.addresses 192.168.102.19/24 ipv4.method manual
+```
+
+Verificar los datos de red configurados en el perfil ens224
+```
+# nmcli connection show ens224
+```
+
+```
+# nmcli connection show ens224 | grep ipv4.addresses
+ipv4.addresses:                         192.168.102.19/24
+```
+
+```
+# ip addr show ens224
+4: ens224: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:50:56:a7:24:be brd ff:ff:ff:ff:ff:ff
+    altname enp19s0
+    inet 192.168.102.19/24 brd 192.168.102.255 scope global noprefixroute ens224
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5652:486f:363f:ebca/64 scope link noprefixroute 
+       valid_lft forever preferred_lft forever
+```
+
+Prueba de conectividad por la interfaz configurada
+```
+# ping -c 2 -I ens224 192.168.102.18
+PING 192.168.102.18 (192.168.102.18) from 192.168.102.19 ens224: 56(84) bytes of data.
+64 bytes from 192.168.102.18: icmp_seq=1 ttl=64 time=0.698 ms
+64 bytes from 192.168.102.18: icmp_seq=2 ttl=64 time=0.474 ms
+
+--- 192.168.102.18 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1061ms
+rtt min/avg/max/mdev = 0.474/0.586/0.698/0.112 ms
+```
+
+
+
+
+
+
+
 
 
 
