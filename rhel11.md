@@ -471,6 +471,11 @@ method=auto
 [proxy]
 ```
 
+**Comparacion configuracion con NetworkManager y el archivo *.nmconnection**
+
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-0.PNG)
+
+
 Para crear un perfil de conexion de red mediante la creacion de un archivo de configuracion en formato INI debemos ejecutar los siguientes pasos.
 
 Crear un archivo de configuracion personalizado en /etc/NetworkManager/system-connections/ens256.nmconnection, por convencion debe tener la extension .nmconnection.
@@ -499,7 +504,19 @@ method=auto
 [proxy]
 ```
 
+Configurar permisos 600
+```
+# chmod 600 /etc/NetworkManager/system-connections/ens256.nmconnection
+```
+
 El comando nmcli connection reload, recargara la configuracion leyendo este nuevo archivo y procedera a crear el nuevo perfil de conexion.
+```
+# nmcli connection reload
+```
+
+```
+# nmcli connection up ens256
+```
 
 ```
 # nmcli connection show
@@ -580,7 +597,7 @@ rtt min/avg/max/mdev = 0.326/0.717/1.109/0.391 ms
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
 2. Configurar una direccion de red utilizando nmcli en la tercera interfaz (ens224) de su servidor, el nombre del perfil debe ser ens224, la direccion de red sera 192.168.102.1X/24, el modo  debe ser estatico, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
-3. Modificar parametros de red utilizando nmcli, agregar a perfil creado con interfaz (ens224) el parametro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
+3. Modificar parametros de red utilizando nmcli, agregar al perfil ens224 creado con interfaz (ens224) el parametro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
 4. Crear archivo de configuracion personalizado en /etc/NetworkManager/system-connections/ el nombre del archivo debe ser ens256.nmconnection la cual utilizara la cuarta interfaz (ens256), con los siguiente parametros de configuracion. Donde X es el numero de su servidor que puede ser del 1 al 5.
 ```
 [connection]
@@ -690,12 +707,56 @@ PING 192.168.102.18 (192.168.102.18) from 192.168.102.19 ens224: 56(84) bytes of
 rtt min/avg/max/mdev = 0.474/0.586/0.698/0.112 ms
 ```
 
+3. Modificar parametros de red utilizando nmcli, agregar al perfil ens224 creado con interfaz (ens224) el parametro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
+
+Utilizar nmcli para modificar el perfil ens224
+```
+# nmcli connection modify ens224 connection.autoconnect true
+```
+
+Verificar el parametro de red configurado en el perfil ens224
+```
+# nmcli connection show ens224 | grep connection.autoconnect
+connection.autoconnect:                 yes
+```
+
+4. Crear archivo de configuracion personalizado en /etc/NetworkManager/system-connections/ el nombre del archivo debe ser ens256.nmconnection la cual utilizara la cuarta interfaz (ens256), con los siguiente parametros de configuracion. Donde X es el numero de su servidor que puede ser del 1 al 5.
+
+Con el siguiente comando podemos enviar una estructura larga de configuracion a la creacion de un archivo
+
+```
+# cat << EOF > /etc/NetworkManager/system-connections/ens256.nmconnection 
+[connection]
+id=ens256
+type=ethernet
+interface-name=ens256
+
+[ethernet]
+
+[ipv4]
+address1=192.168.103.19/24
+method=manual
+
+[ipv6]
+addr-gen-mode=default
+method=auto
+
+[proxy]
+> EOF
+```
+
+Verificar que el archivo se haya creado con los parametros correctos.
+```
+# cat /etc/NetworkManager/system-connections/ens256.nmconnection
+```
+
+**Nota: Tambien puede simplemente utilizar el editor vi o vim para crear el archivo con sus parametros correspondientes.**
 
 
-
-
-
-
+Recargar las conexiones de NetworkManager
+```
+# nmcli connection reload
+```
 
 
 
