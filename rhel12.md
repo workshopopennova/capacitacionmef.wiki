@@ -9,21 +9,21 @@
   * Entender el procedimiento para administrar recursos de sistema con Selinux.
 
 **Secciones:**
-  * Verificación de la configuración de Red . (Teoría - Demostración)
-  * Configuración de redes desde la linea de comandos. (Teoría - Demostración)
-  * Configuración de redes mediante el uso de herramienta grafica. (Teoría - Demostración)
+  * Introduccion y Verificación de Selinux en el sistema operativo . (Teoría - Demostración)
+  * Configuración de contextos de seguridad Selinux. (Teoría - Demostración)
+  * Configuración de Selinux Booleans. (Teoría - Demostración)
 
 **Laboratorio:**
-  * Controlando servicios del sistema.
+  * Controlando servicios con Selinux.
 
 
-# Verificación de la configuración de Red . (Teoría - Demostración)
+# Introduccion y Verificación de Selinux en el sistema operativo . (Teoría - Demostración)
 
 **Objetivos**:
   Después de completar esta sección el estudiante estará preparado para:
-* Verificar la configuración de red mediante el uso de la linea de comandos.
+* Entender y Verificar la configuración de Selinux en el sistema.
 
-## Descripción  de los nombres de las interfaces de red (Teoría)
+## Introduccion a Selinux (Teoría)
 Cada puerto de red en un sistema operativo tiene un nombre, el cual es utilizado para realizar las configuraciones de red deseadas.
 
 En versiones de Red Hat Enterprise Linux 6 y anteriores se utilizaban nombres como eth0, eth1, ethX para cada interfaz de red que el kernel detectaba en los sistemas tanto físicos como virtuales. Estos nombres tenían una correlación eth0 se refería al primer puerto detectado, eth1 al segundo puerto detectado y así sucesivamente hasta identificar todos los puertos de red disponibles. A medida que se agregaban o eliminaban estos dispositivos, el mecanismo que los detectaba y nombraba podía cambiar el nombre que recibía cada interfaz. A demás por si solo el estándar PCIe no garantiza el orden de detección de los dispositivos durante el inicio, los cuales podrían cambiar la  denominación del dispositivo inesperadamente.
