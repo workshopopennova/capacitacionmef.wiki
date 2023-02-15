@@ -41,21 +41,196 @@ Los contextos de SELinux tienen varios campos: usuario, rol, tipo y nivel de seg
 system_u:object_r:passwd_file_t:s0
 ```
 
-Lo que permite a Selinux poder mantener configuraciones encapsuladas de ecosistemas de servicios independientes dentro del sistema operativo, es decir solamente los componentes de un servicio como procesos, archivos, usuarios, puertos, etc que solo pertencen a un servicio se cononcen entre si a travez de los contextos de seguridad o etiquetas selinux.
+Lo que permite a Selinux poder mantener configuraciones encapsuladas de ecosistemas de servicios independientes dentro del sistema operativo, es decir solamente los componentes de un servicio como procesos, archivos, usuarios, puertos, etc que solo pertenecen a un servicio se conocen entre si a través de los contextos de seguridad o etiquetas Selinux.
 
-Por ejemplo esta imagen define los recursos que conforman parte del servicio postgresql con selinux configurado.
+Por ejemplo esta imagen define los recursos que conforman parte del servicio postgresql con SELinux configurado.
 
  ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel020-2.PNG)
 
+<br>
 
-# Configuración de redes desde la linea de comandos. (Teoría - Demostración)
+### Modos operativos de SELinux
+SELinux tiene los siguientes modos operativos:
+* **Enforcing:** SELinux hace cumplir las políticas cargadas. Este modo es el predeterminado en
+Red Hat Enterprise Linux.
+* **Permissive:** SELinux carga las políticas y está activo, pero en lugar de aplicar (enforcing) las
+reglas de control de acceso, registra las infracciones de acceso. Este modo es útil para probar y
+solucionar problemas de aplicaciones y reglas.
+* **Disabled:** SELinux está desactivado. Las infracciones de SELinux no se rechazan ni se
+registran. Se desaconseja deshabilitar SELinux.
+
+La configuración de estos modos lo puede modificar de forma persistente editando el archivo **/etc/selinux/config** con la directiva **SELINUX=**
+```
+# cat /etc/selinux/config 
+
+# This file controls the state of SELinux on the system.
+# SELINUX= can take one of these three values:
+#     enforcing - SELinux security policy is enforced.
+#     permissive - SELinux prints warnings instead of enforcing.
+#     disabled - No SELinux policy is loaded.
+# See also:
+# https://docs.fedoraproject.org/en-US/quick-docs/getting-started-with-selinux/#getting-started-with-selinux-selinux-states-and-modes
+#
+# NOTE: In earlier Fedora kernel builds, SELINUX=disabled would also
+# fully disable SELinux during boot. If you need a system with SELinux
+# fully disabled instead of SELinux running with no policy loaded, you
+# need to pass selinux=0 to the kernel command line. You can use grubby
+# to persistently set the bootloader to boot with selinux=0:
+#
+#    grubby --update-kernel ALL --args selinux=0
+#
+# To revert back to SELinux enabled:
+#
+#    grubby --update-kernel ALL --remove-args selinux
+#
+SELINUX=enforcing
+# SELINUXTYPE= can take one of these three values:
+#     targeted - Targeted processes are protected,
+#     minimum - Modification of targeted policy. Only selected processes are protected.
+#     mls - Multi Level Security protection.
+SELINUXTYPE=targeted
+```
+
+Para cambiar de modo en la sesión podemos ejecutar el comando getenforce para ver y setenforce para cambiar de modo.
+
+Para ver el modo actual de SELinux ejecutar:
+```
+# getenforce 
+Enforcing
+```
+
+Para cambiar el modo actual de SELinux ejecutar:
+```
+# setenforce 
+usage:  setenforce [ Enforcing | Permissive | 1 | 0 ]
+```
+
+Para cambiar al modo Permissive ejecutar:
+```
+# setenforce 0
+# getenforce 
+Permissive
+```
+
+Para cambiar al modo Enforcing ejecutar:
+```
+# setenforce 1
+# getenforce 
+Enforcing
+```
+
+**Notas:**
+
+* En Red Hat Enterprise Linux 9, SELinux solo se puede deshabilitar por completo usando el parámetro de kernel selinux=0. Ya no se soporta  la opción de SELINUX=disabled en el archivo de configuración /etc/selinux/config.
+
+* A partir de RHEL 9, si se deshabilita SELinux en el archivo /etc/selinux/config, SELinux se inicia y ejecuta la aplicación activa (enforcing), pero sin cargar ninguna política. Debido a que las reglas de política definen acciones permitidas, si no se carga ninguna política, se rechazan todas las acciones. Este comportamiento es intencional y está diseñado para bloquear los intentos maliciosos de eludir la protección de SELinux
+
+### Inspeccionar contextos de seguridad en los recursos del sistema
+
+**Archivos, Directorios y Recursos**
+<br>
+<br>El comando **ls -Z** nos permite inspeccionar contextos de seguridad Selinux en archivos, directorios y recursos.
+
+Listar contextos de seguridad de directorios
+```
+# ls -Zd /etc/ssh/
+system_u:object_r:etc_t:s0 /etc/ssh/
+```
+
+Listar contextos de seguridad de archivos
+```
+# ls -Z /etc/ssh/sshd_config
+system_u:object_r:etc_t:s0 /etc/ssh/sshd_config
+```
+
+Listar contextos de seguridad de dispositivos
+```
+# ls -Z /dev/sda
+system_u:object_r:fixed_disk_device_t:s0 /dev/sda
+```
+
+Listar contextos de seguridad de binarios
+```
+# ls -Z /usr/bin/ssh
+system_u:object_r:ssh_exec_t:s0 /usr/bin/ssh
+```
+
+**Puertos, Sockets**
+El comando ss y netstat con la opcion Z nos puede dar informacion del contexto de seguridad del puerto y/o socket.
+```
+# ss -taun4lpZ | grep sshd
+tcp   LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=918,proc_ctx=system_u:system_r:sshd_t:s0-s0:c0.c1023,fd=3))
+```
+
+**Procesos**
+El comando ps -aux con la opcion Z nos puede dar informacion del contexto de seguridad de los procesos.
+```
+# ps -auxZ
+LABEL                           USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+system_u:system_r:init_t:s0     root           1  0.0  0.4 172640 16784 ?        Ss   Feb13   0:02 /usr/lib/systemd/systemd --switch
+```
+
+```
+# ps -auxZ | grep sshd
+system_u:system_r:sshd_t:s0-s0:c0.c1023 root 918  0.0  0.2  16144  9468 ?        Ss   Feb13   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+```
+
+# Configuración de contextos de seguridad Selinux. (Teoría - Demostración)
 
 **Objetivos**:
   Después de completar esta sección el estudiante estará preparado para:
-* Realizar la configuracion de la red mediante el uso de la linea de comandos.
+* Realizar la configuración de contextos de seguridad mediante el uso de la linea de comandos.
 
-## Configuracion de  redes con NetworkManager - nmcli. (Teoria - Demostracion).
-En Red Hat Enterprise Linux 7 y posteriores, el servicio de red predeterminado lo proporciona NetworkManager, que es un demonio de configuración y control de red dinámico para mantener las conexiones y los dispositivos de red activos cuando están disponibles. 
+## Control y Aplicacion de contextos de seguridad SELinux. (Teoría - Demostración).
+Todos los recursos, como procesos, archivos y puertos, se etiquetan con un contexto de SELinux. SELinux mantiene una base de datos basada en archivos de políticas de etiquetado de archivos en el directorio /etc/selinux/targeted/contexts/files/.
+
+Existen algunas consideraciones cuando se copian o mueven archivos con los comandos cp y mv. Cuando utilizamos un comando de copia y creacion de archivo de un origen a un destino este hereda el contexto de seguridad del destino, mas cuando movemos un archivo de una ubicacion origen a un destino este conserva los contextos de seguridad del origen.
+
+Creamos un archivo en nuestro espacio de trabajo
+```
+# touch SelinuxFile
+```
+
+Listamos el contexto de seguridad del archivo SelinuxFile
+```
+# ls -lZ SelinuxFile 
+-rw-r--r--. 1 root root unconfined_u:object_r:admin_home_t:s0 0 Feb 14 22:47 SelinuxFile
+```
+
+Si copiamos nuestro archivo al directorio /tmp este heredara el contexto de destino
+```
+# cp SelinuxFile /tmp/
+```
+```
+# ls -Z /tmp/SelinuxFile 
+unconfined_u:object_r:user_tmp_t:s0 /tmp/SelinuxFile
+```
+
+Mas si movemos nuestro archivo de ~/SelinuxFile a /tmp este conservara el contexto del origen
+```
+# mv SelinuxFile /tmp/
+mv: overwrite '/tmp/SelinuxFile'? yes
+```
+```
+# ls -lZ /tmp/SelinuxFile 
+-rw-r--r--. 1 root root unconfined_u:object_r:admin_home_t:s0 0 Feb 14 22:47 /tmp/SelinuxFile
+```
+
+### Cambio del contexto de SELinux
+Puede cambiar los contextos de SELinux en los archivos con los comandos semanage **fcontext**, **restorecon** y **chcon**.
+
+El comando recomendado para utilizar en el etiquetado del contexto de seguridad tipo es **semanage fcontext**, ya que las configuraciones son persistentes al retiquetado. El sistema linux ante cualquier evento puede retiquetarse sin previo aviso, y solo las etiquetas definidas con semanage fcontext sobreviven al retiquetado.
+
+El comando chcon tambien permite configurar el contexto de seguridad tipo, pero su configuracion no sobrevive a un retiquetado, por lo que se sugiere su uso para pruebas y depuracion.
+
+El comando restorecon restaura contexto de seguridad pre-definidos. Se suele utilizar en conjunto con el comando semanage fcontext con la finalidad de aplicar un contexto de seguridad.
+
+Por ejemplo si queremos definir un directorio para un nuevo webserver en una ruta personalizada podemos ejecutar las siguientes opciones:
+
+Crear un recurso en /virtual e inspeccionar su contexto por defecto
+```
+```
+
 
 
 # Configuración de redes mediante el uso de herramienta grafica. (Teoría - Demostración)
