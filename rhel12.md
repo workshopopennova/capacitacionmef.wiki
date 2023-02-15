@@ -1,12 +1,12 @@
-<h1>Gestión de Servicios y Demonios</h1>
+<h1>Gestión de Selinux</h1>
 
-![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019.png)
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel020.png)
 
 **Meta:**
-  * Entender los conceptos necesarios para la administración de redes en linux.
+  * Entender los conceptos necesarios para la administración de Selinux.
 
 **Objetivos:** 
-  * Entender el procedimiento para administrar recursos de red con NetworkManager y comandos Linux.
+  * Entender el procedimiento para administrar recursos de sistema con Selinux.
 
 **Secciones:**
   * Verificación de la configuración de Red . (Teoría - Demostración)
