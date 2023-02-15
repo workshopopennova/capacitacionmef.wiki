@@ -470,7 +470,7 @@ method=auto
 
 [proxy]
 ```
-
+<br>
 **Comparacion configuracion con NetworkManager y el archivo nmconnection**
 
 ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-0.PNG)
@@ -736,12 +736,6 @@ interface-name=ens256
 [ipv4]
 address1=192.168.103.19/24
 method=manual
-
-[ipv6]
-addr-gen-mode=default
-method=auto
-
-[proxy]
 > EOF
 ```
 
@@ -752,14 +746,107 @@ Verificar que el archivo se haya creado con los parametros correctos.
 
 **Nota: Tambien puede simplemente utilizar el editor vi o vim para crear el archivo con sus parametros correspondientes.**
 
+Colocar los permisos 600
+```
+chmod 600 /etc/NetworkManager/system-connections/ens256.nmconnection
+```
 
 Recargar las conexiones de NetworkManager
 ```
 # nmcli connection reload
 ```
 
+Activar la coneccion ens256
+```
+# nmcli connection up ens256
+```
 
+Verificar que la interfaz este activa y configurada
+```
+# ip addr show ens256
+5: ens256: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:50:56:a7:a5:13 brd ff:ff:ff:ff:ff:ff
+    altname enp27s0
+    inet 192.168.103.19/24 brd 192.168.103.255 scope global noprefixroute ens256
+       valid_lft forever preferred_lft forever
+    inet6 fe80::addf:a3d6:2ece:a839/64 scope link noprefixroute 
+       valid_lft forever preferred_lft forever
+```
 
+Prueba de conectividad por la interfaz configurada
+```
+# ping -c 2 -I ens256 192.168.103.19
+PING 192.168.103.19 (192.168.103.19) from 192.168.103.19 ens256: 56(84) bytes of data.
+64 bytes from 192.168.103.19: icmp_seq=1 ttl=64 time=0.036 ms
+64 bytes from 192.168.103.19: icmp_seq=2 ttl=64 time=0.072 ms
+
+--- 192.168.103.19 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1006ms
+rtt min/avg/max/mdev = 0.036/0.054/0.072/0.018 ms
+```
+
+5. Configurar una direccion de red utilizando nmtui, reutilizar la segunda interfaz (ens192), la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada. 
+
+Antes de comenzar remover la ip configurado con el comando ip addr
+```
+# ip addr delete 192.168.101.19/24 dev ens192
+```
+
+Verificar que no exista una ip configurada
+```
+# ip addr show ens192
+3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:50:56:a7:63:ca brd ff:ff:ff:ff:ff:ff
+    altname enp11s0
+```
+
+Abrir la herramienta nmtui por terminal
+```
+# nmtui
+```
+
+En **NetworkManager TUI**
+Seleccionar **Edit a connection** y dar **OK**
+
+De la lista de interfaces **Ethernet**
+Seleccionar **ens192** y darle **Edit**
+
+En la pantalla de **Edit Connection** poner los siguientes valores:
+* **IPV4 CONFIGURATION Manual**
+* **Address 192.168.101.19/24**
+* **Marcar la casilla de Automatically connect**
+
+Luego dar en **OK**, **Back** y **Quit**
+
+Activar la coneccion configurada
+```
+# nmcli connection up ens192 
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/118)
+```
+
+Verificar la configuracion de red
+```
+# ip addr show ens192
+3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:50:56:a7:63:ca brd ff:ff:ff:ff:ff:ff
+    altname enp11s0
+    inet 192.168.101.19/24 brd 192.168.101.255 scope global noprefixroute ens192
+       valid_lft forever preferred_lft forever
+```
+
+Prueba de conectividad por la interfaz configurada
+```
+# ping -c 2 -I ens192 192.168.101.19
+PING 192.168.101.19 (192.168.101.19) from 192.168.101.19 ens192: 56(84) bytes of data.
+64 bytes from 192.168.101.19: icmp_seq=1 ttl=64 time=0.092 ms
+64 bytes from 192.168.101.19: icmp_seq=2 ttl=64 time=0.088 ms
+
+--- 192.168.101.19 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1029ms
+rtt min/avg/max/mdev = 0.088/0.090/0.092/0.002 ms
+```
+
+**Nota: Para apoyo visual refierase a la seccion de Configuracion de redes con NetworkManager - nmtui. (Teoria - Demostracion).**
 
 
 <p><br><a href="rhel">volver</a></p>
