@@ -181,7 +181,7 @@ system_u:system_r:sshd_t:s0-s0:c0.c1023 root 918  0.0  0.2  16144  9468 ?       
   Después de completar esta sección el estudiante estará preparado para:
 * Realizar la configuración de contextos de seguridad mediante el uso de la linea de comandos.
 
-## Control y Aplicacion de contextos de seguridad SELinux. (Teoría - Demostración).
+## Control y Aplicación de contextos de seguridad SELinux. (Teoría - Demostración).
 Todos los recursos, como procesos, archivos y puertos, se etiquetan con un contexto de SELinux. SELinux mantiene una base de datos basada en archivos de políticas de etiquetado de archivos en el directorio /etc/selinux/targeted/contexts/files/.
 
 Existen algunas consideraciones cuando se copian o mueven archivos con los comandos cp y mv. Cuando utilizamos un comando de copia y creacion de archivo de un origen a un destino este hereda el contexto de seguridad del destino, mas cuando movemos un archivo de una ubicacion origen a un destino este conserva los contextos de seguridad del origen.
@@ -229,272 +229,592 @@ Por ejemplo si queremos definir un directorio para un nuevo webserver en una rut
 
 Crear un recurso en /virtual e inspeccionar su contexto por defecto
 ```
+# mkdir -v /virtual
+mkdir: created directory '/virtual'
 ```
 
+```
+# ls -ldZ /virtual/
+drwxr-xr-x. 2 root root unconfined_u:object_r:default_t:s0 6 Feb 14 23:24 /virtual/
+```
 
+Utilizar el comando chcon para asignar un contexto de seguridad typo o **_t**
+```
+# chcon -t httpd_sys_content_t /virtual/
+```
 
-# Configuración de redes mediante el uso de herramienta grafica. (Teoría - Demostración)
+Visualizar el cambio aplicado, ahora debe tener un nuevo contexto de tipo **httpd_sys_content_t**
+```
+# ls -lZd /virtual/
+drwxr-xr-x. 2 root root unconfined_u:object_r:httpd_sys_content_t:s0 6 Feb 14 23:24 /virtual/
+```
 
+Podemos restaurar la etiqueta por defecto aplicando el comando **restorecon -v**
+```
+# restorecon -v /virtual
+Relabeled /virtual from unconfined_u:object_r:httpd_sys_content_t:s0 to unconfined_u:object_r:default_t:s0
+```
+
+Visualizar que el contexto de seguridad vuelve a su valor por defecto
+```
+# ls -ldZ /virtual/
+drwxr-xr-x. 2 root root unconfined_u:object_r:default_t:s0 6 Feb 14 23:24 /virtual/
+```
+
+Para poder utilizar el comando **semanage** debemos instalar los paquetes:
+* policycoreutils
+* policycoreutils-python-utils
+
+Con el comando semanage fcontext -l, podemos enumerar todas las reglas de politicas de contexto
+```
+# semanage fcontext -l | head
+SELinux fcontext                                   type               Context
+
+/                                                  directory          system_u:object_r:root_t:s0 
+/.*                                                all files          system_u:object_r:default_t:s0 
+/[^/]+                                             regular file       system_u:object_r:etc_runtime_t:s0 
+/\.autofsck                                        regular file       system_u:object_r:etc_runtime_t:s0 
+/\.autorelabel                                     regular file       system_u:object_r:etc_runtime_t:s0 
+/\.ismount-test-file                               regular file       system_u:object_r:sosreport_tmp_t:s0
+...
+```
+
+Puede aplicar un filtro para reducir la vista al servicio requerido, por ejemplo si queremos acortar la vista de contextos para sshd, ejecutar:
+```
+# semanage fcontext -l | grep sshd
+/etc/rc\.d/init\.d/sshd                            regular file       system_u:object_r:sshd_initrc_exec_t:s0 
+/etc/ssh/primes                                    regular file       system_u:object_r:sshd_key_t:s0 
+/etc/ssh/ssh_host.*_key                            regular file       system_u:object_r:sshd_key_t:s0 
+/etc/ssh/ssh_host.*_key\.pub                       regular file       system_u:object_r:sshd_key_t:s0 
+/usr/lib/systemd/system/sshd-keygen.*              regular file       system_u:object_r:sshd_keygen_unit_file_t:s0 
+/usr/lib/systemd/system/sshd.*                     regular file       system_u:object_r:sshd_unit_file_t:s0 
+/usr/libexec/openssh/sshd-keygen                   regular file       system_u:object_r:sshd_keygen_exec_t:s0 
+/usr/sbin/gsisshd                                  regular file       system_u:object_r:sshd_exec_t:s0 
+/usr/sbin/sshd                                     regular file       system_u:object_r:sshd_exec_t:s0 
+/usr/sbin/sshd-keygen                              regular file       system_u:object_r:sshd_keygen_exec_t:s0 
+/var/empty/sshd/etc/localtime                      regular file       system_u:object_r:locale_t:s0 
+/var/run/sshd\.init\.pid                           regular file       system_u:object_r:sshd_var_run_t:s0 
+/var/run/sshd\.pid                                 regular file       system_u:object_r:sshd_var_run_t:s0 
+```
+
+Para filtrar los contextos del servicio httpd, ejecutar:
+```
+# semanage fcontext -l | grep httpd
+/etc/WebCalendar(/.*)?                             all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/apache(2)?(/.*)?                              all files          system_u:object_r:httpd_config_t:s0 
+/etc/apache-ssl(2)?(/.*)?                          all files          system_u:object_r:httpd_config_t:s0 
+/etc/cherokee(/.*)?                                all files          system_u:object_r:httpd_config_t:s0 
+/etc/drupal.*                                      all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/glpi(/.*)?                                    all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/horde(/.*)?                                   all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/htdig(/.*)?                                   all files          system_u:object_r:httpd_sys_content_t:s0 
+/etc/httpd(/.*)?                                   all files          system_u:object_r:httpd_config_t:s0 
+```
+
+Si queremos aplicar un contexto de seguridad al ejemplo anterior del directorio /virtual podemos hacer lo siguiente:
+
+```
+# touch /virtual/index.html
+```
+
+```
+# ls -ldZ /virtual/
+drwxr-xr-x. 2 root root unconfined_u:object_r:default_t:s0 24 Feb 14 23:43 /virtual/
+```
+
+```
+# ls -lZ /virtual/*
+-rw-r--r--. 1 root root unconfined_u:object_r:default_t:s0 0 Feb 14 23:43 /virtual/index.html
+```
+
+Configurar contexto de seguridad con el comando **semanage fcontext**, que setea el contexto.
+```
+# semanage fcontext -a -t httpd_sys_content_t '/virtual(/.*)?'
+```
+
+Utilizar el comando restorecon que aplica el cambio
+```
+# restorecon -RFvv /virtual/
+Relabeled /virtual from unconfined_u:object_r:default_t:s0 to system_u:object_r:httpd_sys_content_t:s0
+Relabeled /virtual/index.html from unconfined_u:object_r:default_t:s0 to system_u:object_r:httpd_sys_content_t:s0
+```
+
+Verificar que los contextos esten modificados con el nuevo valor **httpd_sys_content_t**
+```
+# ls -ldZ /virtual/
+drwxr-xr-x. 2 root root system_u:object_r:httpd_sys_content_t:s0 24 Feb 14 23:43 /virtual/
+```
+
+```
+# ls -lZ /virtual/index.html 
+-rw-r--r--. 1 root root system_u:object_r:httpd_sys_content_t:s0 0 Feb 14 23:43 /virtual/index.html
+```
+
+### Demostracion de configuracion de etiquetas en un servicio httpd en ejecucion
+
+Instalar el servicio httpd
+```
+# dnf install httpd -y
+```
+
+Iniciar y habilitar el servicio httpd
+```
+# systemctl enable --now httpd
+```
+
+Configurar el servicio httpd para acceder desde la red local
+```
+# firewall-cmd --permanent --add-service=http
+```
+
+Recargar el firewall
+```
+# firewall-cmd --reload
+```
+
+Validar que SELinux este en modo enfocing
+```
+# getenforce 
+Enforcing
+```
+
+Probar del navegador que podemos accesar al servicio
+pegar foto
+
+En nuestro home directory crear un archivo **index.html** con el contenido "SELinux httpd test"
+```
+# echo "SELinux httpd test" > ~/index.html
+```
+
+Inspeccionar su contexto por defecto
+```
+# ls -lZ ~/index.html 
+-rw-r--r--. 1 root root unconfined_u:object_r:admin_home_t:s0 19 Feb 14 23:57 /root/index.html
+```
+
+Moverlo a /var/www/html
+```
+# mv -v index.html /var/www/html/
+renamed 'index.html' -> '/var/www/html/index.html'
+```
+
+Inspeccionar el contexto por defecto de **/var/www/html**
+```
+# ls -Zd /var/www/html/
+system_u:object_r:httpd_sys_content_t:s0 /var/www/html/
+```
+
+Inspeccionar el contexto por defecto del archivo **/var/www/html/index.html**, este debe tener su contexto de origen **admin_home_t**
+```
+# ls -lZ /var/www/html/
+total 4
+-rw-r--r--. 1 root root unconfined_u:object_r:admin_home_t:s0 19 Feb 14 23:57 index.html
+```
+
+Intente acceder a la siguiente ruta http://192.168.100.19/index.html
+
+ingresar foto
+
+```
+# curl http://192.168.100.19/index.html
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>403 Forbidden</title>
+</head><body>
+<h1>Forbidden</h1>
+<p>You don't have permission to access this resource.</p>
+</body></html>
+```
+
+Muevase a la ruta **/var/www/html** e intente asignarle permisos **777** al archivo **index.html**
+```
+# cd /var/www/html
+```
+```
+# chmod 777 index.html
+```
+```
+# ls -l
+total 4
+-rwxrwxrwx. 1 root root 19 Feb 14 23:57 index.html
+```
+
+Intente acceder nuvamente a la siguiente ruta http://192.168.100.19/index.html
+pegar foto
+```
+# curl http://192.168.100.19/index.html
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>403 Forbidden</title>
+</head><body>
+<h1>Forbidden</h1>
+<p>You don't have permission to access this resource.</p>
+</body></html>
+```
+
+Asigne los permisos 7777 al archivo index.html u vuelva a probar la conexion a httpd://192.168.100.19/index.html
+```
+# chmod 7777 index.html
+```
+```
+# ls -l
+total 4
+-rwsrwsrwt. 1 root root 19 Feb 14 23:57 index.html
+```
+```
+# curl http://192.168.100.19/index.html
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>403 Forbidden</title>
+</head><body>
+<h1>Forbidden</h1>
+<p>You don't have permission to access this resource.</p>
+</body></html>
+```
+
+Intente cambiar el propietario del archivo apache:apache y asignar permisos totales de tipo ACL al usuario apache. Vuelva a probar.
+```
+# chown apache.apache index.html
+```
+```
+# setfacl -m u:apache:rwx index.html
+```
+```
+# getfacl index.html 
+# file: index.html
+# owner: apache
+# group: apache
+# flags: --t
+user::rwx
+user:apache:rwx
+group::rwx
+mask::rwx
+other::rwx
+```
+```
+# curl http://192.168.100.19/index.html
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>403 Forbidden</title>
+</head><body>
+<h1>Forbidden</h1>
+<p>You don't have permission to access this resource.</p>
+</body></html>
+```
+
+Por mas que haya agotado los permisos de tipo DAC basados en  usuario, grupo y otros, aun no logra acceder al archivo index.html y esto es por que al estar habilitado el modulo de seguridad de SELinux el esta previniendo que acceda a un recurso de tipo archivo del servicio httpd ya que este no tiene el contexto httpd_sys_content_t, en su defecto tiene le contexto admin_home_t.
+
+Esta vez probamos configurando un contexto de seguridad con el comando semanage fcontext de tal forma que el archivo **index.html** tenga el contexto **httpd_sys_content_t**. Y volvemos a probar esta vez deberiamos poder acceder al archivo index.html de manera satisfactoria.
+```
+# semanage fcontext -a -t httpd_sys_content_t '/var/www/html/index.html'
+```
+
+```
+# restorecon -RFvv /var/www/html/index.html 
+Relabeled /var/www/html/index.html from unconfined_u:object_r:admin_home_t:s0 to system_u:object_r:httpd_sys_content_t:s0
+```
+
+```
+# ls -Z index.html 
+system_u:object_r:httpd_sys_content_t:s0 index.html
+```
+
+```
+# curl -siw "\n" http://192.168.100.19/index.html
+HTTP/1.1 200 OK
+Date: Wed, 15 Feb 2023 05:15:10 GMT
+Server: Apache/2.4.53 (Red Hat Enterprise Linux)
+Last-Modified: Wed, 15 Feb 2023 04:57:03 GMT
+ETag: "13-5f4b5e946f424"
+Accept-Ranges: bytes
+Content-Length: 19
+Content-Type: text/html; charset=UTF-8
+
+SELinux httpd test
+```
+
+Si queremos visualizar nuestros  cambios de etiquetas aplicados con el comando semanage fcontext podemos ejecutar:
+```
+# semanage fcontext -l -C
+SELinux fcontext                                   type               Context
+
+/var/www/html/index.html                           all files          system_u:object_r:httpd_sys_content_t:s0 
+/virtual(/.*)?                                     all files          system_u:object_r:httpd_sys_content_t:s0 
+```
+
+# Configuración de Selinux Booleans. (Teoría - Demostración)
 **Objetivos**:
   Después de completar esta sección el estudiante estará preparado para:
-* Realizar la configuracion de la red mediante el uso de la herramienta grafica.
+* Realizar la configuración de booleans selinux mediante el uso de la linea de comandos.
 
-## Configuracion de  redes con NetworkManager - nmtui. (Teoria - Demostracion).
+## Control y Aplicación de SELinux booleans. (Teoría - Demostración).
+Los booleanos de SELinux habilitan o deshabilitan el comportamiento opcional de la política de SELinux. Con los booleanos, puede ajustar selectivamente el comportamiento de una aplicación.
+
+Para listar los booleanos SELinux ejecutar:
+```
+# getsebool -a 
+abrt_anon_write --> off
+abrt_handle_event --> off
+abrt_upload_watch_anon_write --> on
+antivirus_can_scan_system --> off
+antivirus_use_jit --> off
+auditadm_exec_content --> on
+authlogin_nsswitch_use_ldap --> off
+authlogin_radius --> off
+authlogin_yubikey --> off
+awstats_purge_apache_log_files --> off
+...
+```
+
+Para listar los booleanos de un servicio por ejemplo ssh, ejecutar:
+```
+# getsebool -a | grep ssh
+fenced_can_ssh --> off
+selinuxuser_use_ssh_chroot --> off
+ssh_chroot_rw_homedirs --> off
+ssh_keysign --> off
+ssh_sysadm_login --> off
+ssh_use_tcpd --> off
+```
+
+Para listar los booleanos de un servicio por ejemplo httpd, ejecutar:
+```
+# getsebool -a | grep httpd | head
+httpd_anon_write --> off
+httpd_builtin_scripting --> on
+httpd_can_check_spam --> off
+httpd_can_connect_ftp --> off
+httpd_can_connect_ldap --> off
+httpd_can_connect_mythtv --> off
+httpd_can_connect_zabbix --> off
+httpd_can_manage_courier_spool --> off
+httpd_can_network_connect --> off
+httpd_can_network_connect_cobbler --> off
+...
+```
+
+Tambien puede listar los SELinux booleans con el comando semanage boolean -l, el cual nos mostrara su estado por defecto y su estado actual de activacion o desactivacion.
+```
+# semanage boolean -l
+SELinux boolean                State  Default Description
+
+abrt_anon_write                (off  ,  off)  Allow abrt to anon write
+abrt_handle_event              (off  ,  off)  Allow abrt to handle event
+abrt_upload_watch_anon_write   (on   ,   on)  Allow abrt to upload watch anon write
+antivirus_can_scan_system      (off  ,  off)  Allow antivirus to can scan system
+antivirus_use_jit              (off  ,  off)  Allow antivirus to use jit
+auditadm_exec_content          (on   ,   on)  Allow auditadm to exec content
+authlogin_nsswitch_use_ldap    (off  ,  off)  Allow authlogin to nsswitch use ldap
+authlogin_radius               (off  ,  off)  Allow authlogin to radius
+...
+```
+
+Tambien podremos filtrar esta vista por servicio como ssh y httpd por ejemplo:
+```
+# semanage boolean -l | grep ssh
+fenced_can_ssh                 (off  ,  off)  Allow fenced to can ssh
+selinuxuser_use_ssh_chroot     (off  ,  off)  Allow selinuxuser to use ssh chroot
+ssh_chroot_rw_homedirs         (off  ,  off)  Allow ssh to chroot rw homedirs
+ssh_keysign                    (off  ,  off)  Allow ssh to keysign
+ssh_sysadm_login               (off  ,  off)  Allow ssh to sysadm login
+ssh_use_tcpd                   (off  ,  off)  Allow ssh to use tcpd
+```
+
+```
+# semanage boolean -l | grep httpd
+httpd_anon_write               (off  ,  off)  Allow httpd to anon write
+httpd_builtin_scripting        (on   ,   on)  Allow httpd to builtin scripting
+httpd_can_check_spam           (off  ,  off)  Allow httpd to can check spam
+httpd_can_connect_ftp          (off  ,  off)  Allow httpd to can connect ftp
+httpd_can_connect_ldap         (off  ,  off)  Allow httpd to can connect ldap
+httpd_can_connect_mythtv       (off  ,  off)  Allow httpd to can connect mythtv
+httpd_can_connect_zabbix       (off  ,  off)  Allow httpd to can connect zabbix
+httpd_can_manage_courier_spool (off  ,  off)  Allow httpd to can manage courier spool
+httpd_can_network_connect      (off  ,  off)  Allow httpd to can network connect
+```
+
+Si queremos modificar un valor del booleano httpd_enable_homedirs en la sesion podemos ejecutar:
+
+Primero listamos los parametros por defecto
+```
+# semanage boolean -l | grep httpd_enable_homedirs
+httpd_enable_homedirs          (off  ,  off)  Allow httpd to enable homedirs
+```
+
+Aplicamos un cambio solo en la sesion con:
+```
+# setsebool httpd_enable_homedirs on
+```
+
+Validamos que el cambio se aplico:
+```
+# semanage boolean -l | grep httpd_enable_homedirs
+httpd_enable_homedirs          (on   ,  off)  Allow httpd to enable homedirs
+```
+
+Si queremos que el cambio sea persistente debemos utilizar el comando semanage boolean -P, por ejemplo:
+```
+# setsebool -P httpd_enable_homedirs on
+```
+
+Validamos que ahora ambos parametros estan en on, lo que quiere decir que por defecto estara habilitada esta caracteristica en el servicio.
+```
+# semanage boolean -l | grep httpd_enable_homedirs
+httpd_enable_homedirs          (on   ,   on)  Allow httpd to enable homedirs
+```
+
+Si queremos ver nuestros cambios con respecto a los booleans modificados, ejecutar:
+```
+# semanage boolean -l -C
+SELinux boolean                State  Default Description
+
+httpd_enable_homedirs          (on   ,   on)  Allow httpd to enable homedirs
+```
+
+### Resolucion de problemas con setroubleshoot
+Para poder recolectar informacion de los incidentes de seguridad de SELinux en el sistema operativo debemos tener instalado el paquete setroubleshoot. Esto nos permitira que las alertas de seguridad de SELinux se disparen a /var/log/messages. Adicionalmente podremos traducir las alertas de seguridad que se redireccionan a los logs de auditoria en /var/log/audit/audit.log.
+
+Para instalar setroubleshoot, ejecutar:
+
+```
+# dnf install setroubleshoot
+```
+
+Si se crea un archivo index2.html similar al mostrado en la seccion de demostracion de contextos de seguridad y forzamos un mensaje de forbiden podremos encontrarlo en /var/log/messages de esta forma
+```
+# cat /var/log/messages | grep -i .*sealert
+Feb 15 00:37:49 server9 setroubleshoot[24338]: SELinux is preventing /usr/sbin/httpd from getattr access on the file /var/www/html/index2.html. For complete SELinux messages run: sealert -l 771d3493-0c69-4513-b4dc-93d13e7719fd
+Feb 15 00:37:49 server9 setroubleshoot[24338]: SELinux is preventing /usr/sbin/httpd from getattr access on the file /var/www/html/index2.html. For complete SELinux messages run: sealert -l 771d3493-0c69-4513-b4dc-93d13e7719fd
+```
+
+Podremos consultar mas detalle accediendo al comando **sealert**
+```
+# sealert -l 771d3493-0c69-4513-b4dc-93d13e7719fd
+SELinux is preventing /usr/sbin/httpd from getattr access on the file /var/www/html/index2.html.
+
+*****  Plugin restorecon (99.5 confidence) suggests   ************************
+
+If you want to fix the label. 
+/var/www/html/index2.html default label should be httpd_sys_content_t.
+Then you can run restorecon. The access attempt may have been stopped due to insufficient permissions to access a parent directory in which case try to change the following command accordingly.
+Do
+# /sbin/restorecon -v /var/www/html/index2.html
+
+*****  Plugin catchall (1.49 confidence) suggests   **************************
+
+If you believe that httpd should be allowed getattr access on the index2.html file by default.
+Then you should report this as a bug.
+You can generate a local policy module to allow this access.
+Do
+allow this access for now by executing:
+# ausearch -c 'httpd' --raw | audit2allow -M my-httpd
+# semodule -X 300 -i my-httpd.pp
+
+
+Additional Information:
+Source Context                system_u:system_r:httpd_t:s0
+Target Context                unconfined_u:object_r:admin_home_t:s0
+Target Objects                /var/www/html/index2.html [ file ]
+Source                        httpd
+Source Path                   /usr/sbin/httpd
+Port                          <Unknown>
+Host                          server09.opennova.pe
+Source RPM Packages           httpd-core-2.4.53-7.el9.x86_64
+Target RPM Packages           
+SELinux Policy RPM            selinux-policy-targeted-34.1.43-1.el9.noarch
+Local Policy RPM              selinux-policy-targeted-34.1.43-1.el9.noarch
+Selinux Enabled               True
+Policy Type                   targeted
+Enforcing Mode                Enforcing
+Host Name                     server09.opennova.pe
+Platform                      Linux server09.opennova.pe
+                              5.14.0-162.6.1.el9_1.x86_64 #1 SMP PREEMPT_DYNAMIC
+                              Fri Sep 30 07:36:03 EDT 2022 x86_64 x86_64
+Alert Count                   2
+First Seen                    2023-02-15 00:37:48 -05
+Last Seen                     2023-02-15 00:37:48 -05
+Local ID                      771d3493-0c69-4513-b4dc-93d13e7719fd
+
+Raw Audit Messages
+type=AVC msg=audit(1676439468.567:1147): avc:  denied  { getattr } for  pid=21270 comm="httpd" path="/var/www/html/index2.html" dev="dm-0" ino=16829889 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:admin_home_t:s0 tclass=file permissive=0
+
+
+type=SYSCALL msg=audit(1676439468.567:1147): arch=x86_64 syscall=newfstatat success=no exit=EACCES a0=ffffff9c a1=7f814c043928 a2=7f8146ff48b0 a3=100 items=0 ppid=21266 pid=21270 auid=4294967295 uid=48 gid=48 euid=48 suid=48 fsuid=48 egid=48 sgid=48 fsgid=48 tty=(none) ses=4294967295 comm=httpd exe=/usr/sbin/httpd subj=system_u:system_r:httpd_t:s0 key=(null)
+
+Hash: httpd,httpd_t,admin_home_t,file,getattr
+```
+
+Tambien puede generar el informe de incidentes de seguridad con selinux con el comando **sealert -a**
+```
+# sealert -a /var/log/audit/audit.log > /root/selinux_alerts.txt
+```
+
+```
+# cat /root/selinux_alerts.txt 
+
+found 1 alerts in /var/log/audit/audit.log
+--------------------------------------------------------------------------------
+
+SELinux is preventing /usr/sbin/httpd from getattr access on the file /var/www/html/index2.html.
+
+*****  Plugin restorecon (99.5 confidence) suggests   ************************
+
+If you want to fix the label. 
+/var/www/html/index2.html default label should be httpd_sys_content_t.
+Then you can run restorecon. The access attempt may have been stopped due to insufficient permissions to access a parent directory in which case try to change the following command accordingly.
+Do
+# /sbin/restorecon -v /var/www/html/index2.html
+
+*****  Plugin catchall (1.49 confidence) suggests   **************************
+
+If you believe that httpd should be allowed getattr access on the index2.html file by default.
+Then you should report this as a bug.
+You can generate a local policy module to allow this access.
+Do
+allow this access for now by executing:
+# ausearch -c 'httpd' --raw | audit2allow -M my-httpd
+# semodule -X 300 -i my-httpd.pp
+
+
+Additional Information:
+Source Context                system_u:system_r:httpd_t:s0
+Target Context                unconfined_u:object_r:admin_home_t:s0
+Target Objects                /var/www/html/index2.html [ file ]
+Source                        httpd
+Source Path                   /usr/sbin/httpd
+Port                          <Unknown>
+Host                          <Unknown>
+Source RPM Packages           httpd-core-2.4.53-7.el9.x86_64
+Target RPM Packages           
+SELinux Policy RPM            selinux-policy-targeted-34.1.43-1.el9.noarch
+Local Policy RPM              selinux-policy-targeted-34.1.43-1.el9.noarch
+Selinux Enabled               True
+Policy Type                   targeted
+Enforcing Mode                Enforcing
+Host Name                     server09.opennova.pe
+Platform                      Linux server09.opennova.pe
+                              5.14.0-162.6.1.el9_1.x86_64 #1 SMP PREEMPT_DYNAMIC
+                              Fri Sep 30 07:36:03 EDT 2022 x86_64 x86_64
+Alert Count                   16
+First Seen                    2023-02-15 00:02:00 -05
+Last Seen                     2023-02-15 00:37:48 -05
+Local ID                      6fbc16b6-fea7-49b9-ab79-b87782ea973d
+
+Raw Audit Messages
+type=AVC msg=audit(1676439468.567:1147): avc:  denied  { getattr } for  pid=21270 comm="httpd" path="/var/www/html/index2.html" dev="dm-0" ino=16829889 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:admin_home_t:s0 tclass=file permissive=0
+
+
+type=SYSCALL msg=audit(1676439468.567:1147): arch=x86_64 syscall=newfstatat success=no exit=EACCES a0=ffffff9c a1=7f814c043928 a2=7f8146ff48b0 a3=100 items=0 ppid=21266 pid=21270 auid=4294967295 uid=48 gid=48 euid=48 suid=48 fsuid=48 egid=48 sgid=48 fsgid=48 tty=(none) ses=4294967295 comm=httpd exe=/usr/sbin/httpd subj=system_u:system_r:httpd_t:s0 key=(null)ARCH=x86_64 SYSCALL=newfstatat AUID=unset UID=apache GID=apache EUID=apache SUID=apache FSUID=apache EGID=apache SGID=apache FSGID=apache
+
+Hash: httpd,httpd_t,admin_home_t,file,getattr
+```
+
+En la mayoria de los casos la alerta de SELinux nos da sugerencias de como solucionar los problemas de seguridad reportados. 
 
 # Laboratorio: Controlando servicios del sistema.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
-2. Configurar una direccion de red utilizando nmcli en la tercera interfaz (ens224) de su servidor, el nombre del perfil debe ser ens224, la direccion de red sera 192.168.102.1X/24, el modo  debe ser estatico, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
-3. Modificar parametros de red utilizando nmcli, agregar al perfil ens224 creado con interfaz (ens224) el parametro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
-4. Crear archivo de configuracion personalizado en /etc/NetworkManager/system-connections/ el nombre del archivo debe ser ens256.nmconnection la cual utilizara la cuarta interfaz (ens256), con los siguiente parametros de configuracion. Donde X es el numero de su servidor que puede ser del 1 al 5.
-```
-[connection]
-id=ens256
-type=ethernet
-interface-name=ens256
 
-[ethernet]
-
-[ipv4]
-address1=192.168.103.1X/24
-method=manual
-
-[ipv6]
-addr-gen-mode=default
-method=auto
-
-[proxy]
-```
-Una vez configurada la interfaz cargar con nmcli. Probar conectividad utilizando la interfaz configurada. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones.
-
-5. Configurar una direccion de red utilizando nmtui, reutilizar la segunda interfaz (ens192), la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada. 
-
-**NOTA: Para pruebas de conectividad las direcciones disponibles son:**
-* 192.168.101.18 - Para la ip configurada en la interfaz ens192
-* 192.168.102.18 - Para la ip configurada en la interfaz ens224
-* 192.168.103.18 - Para la ip configurada en la interfaz ens256
-
-<br>
-
-**Solución:**
-
-1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
-
-Verificar la configuracion inicial de la interfaz
-```
-# ip addr show ens192
-3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
-    link/ether 00:50:56:a7:63:ca brd ff:ff:ff:ff:ff:ff
-    altname enp11s0
-```
-
-Configurar la ip temporal
-```
-# ip addr add  192.168.101.19/24 dev ens192
-```
-
-Verificar la configuracion de la interfaz
-```
-# ip addr show ens192
-3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
-    link/ether 00:50:56:a7:63:ca brd ff:ff:ff:ff:ff:ff
-    altname enp11s0
-    inet 192.168.101.19/24 scope global ens192
-       valid_lft forever preferred_lft forever
-```
-
-Prueba de conectividad por la interfaz configurada
-```
-# ping -c 2 -I ens192 192.168.101.18
-PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of data.
-64 bytes from 192.168.101.18: icmp_seq=1 ttl=64 time=0.341 ms
-64 bytes from 192.168.101.18: icmp_seq=2 ttl=64 time=0.299 ms
-
---- 192.168.101.18 ping statistics ---
-2 packets transmitted, 2 received, 0% packet loss, time 1002ms
-rtt min/avg/max/mdev = 0.299/0.320/0.341/0.021 ms
-```
-
-2. Configurar una direccion de red utilizando nmcli en la tercera interfaz (ens224) de su servidor, el nombre del perfil debe ser ens224, la direccion de red sera 192.168.102.1X/24, el modo  debe ser estatico, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
-
-Utilizar nmcli para configurar la direccion de red
-```
-# nmcli connection add con-name ens224 type ethernet ifname ens224 ipv4.addresses 192.168.102.19/24 ipv4.method manual
-```
-
-Verificar los datos de red configurados en el perfil ens224
-```
-# nmcli connection show ens224
-```
-
-```
-# nmcli connection show ens224 | grep ipv4.addresses
-ipv4.addresses:                         192.168.102.19/24
-```
-
-```
-# ip addr show ens224
-4: ens224: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
-    link/ether 00:50:56:a7:24:be brd ff:ff:ff:ff:ff:ff
-    altname enp19s0
-    inet 192.168.102.19/24 brd 192.168.102.255 scope global noprefixroute ens224
-       valid_lft forever preferred_lft forever
-    inet6 fe80::5652:486f:363f:ebca/64 scope link noprefixroute 
-       valid_lft forever preferred_lft forever
-```
-
-Prueba de conectividad por la interfaz configurada
-```
-# ping -c 2 -I ens224 192.168.102.18
-PING 192.168.102.18 (192.168.102.18) from 192.168.102.19 ens224: 56(84) bytes of data.
-64 bytes from 192.168.102.18: icmp_seq=1 ttl=64 time=0.698 ms
-64 bytes from 192.168.102.18: icmp_seq=2 ttl=64 time=0.474 ms
-
---- 192.168.102.18 ping statistics ---
-2 packets transmitted, 2 received, 0% packet loss, time 1061ms
-rtt min/avg/max/mdev = 0.474/0.586/0.698/0.112 ms
-```
-
-3. Modificar parametros de red utilizando nmcli, agregar al perfil ens224 creado con interfaz (ens224) el parametro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
-
-Utilizar nmcli para modificar el perfil ens224
-```
-# nmcli connection modify ens224 connection.autoconnect true
-```
-
-Verificar el parametro de red configurado en el perfil ens224
-```
-# nmcli connection show ens224 | grep connection.autoconnect
-connection.autoconnect:                 yes
-```
-
-4. Crear archivo de configuracion personalizado en /etc/NetworkManager/system-connections/ el nombre del archivo debe ser ens256.nmconnection la cual utilizara la cuarta interfaz (ens256), con los siguiente parametros de configuracion. Donde X es el numero de su servidor que puede ser del 1 al 5.
-
-Con el siguiente comando podemos enviar una estructura larga de configuracion a la creacion de un archivo
-
-```
-# cat << EOF > /etc/NetworkManager/system-connections/ens256.nmconnection 
-[connection]
-id=ens256
-type=ethernet
-interface-name=ens256
-
-[ethernet]
-
-[ipv4]
-address1=192.168.103.19/24
-method=manual
-> EOF
-```
-
-Verificar que el archivo se haya creado con los parametros correctos.
-```
-# cat /etc/NetworkManager/system-connections/ens256.nmconnection
-```
-
-**Nota: Tambien puede simplemente utilizar el editor vi o vim para crear el archivo con sus parametros correspondientes.**
-
-Colocar los permisos 600
-```
-chmod 600 /etc/NetworkManager/system-connections/ens256.nmconnection
-```
-
-Recargar las conexiones de NetworkManager
-```
-# nmcli connection reload
-```
-
-Activar la coneccion ens256
-```
-# nmcli connection up ens256
-```
-
-Verificar que la interfaz este activa y configurada
-```
-# ip addr show ens256
-5: ens256: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
-    link/ether 00:50:56:a7:a5:13 brd ff:ff:ff:ff:ff:ff
-    altname enp27s0
-    inet 192.168.103.19/24 brd 192.168.103.255 scope global noprefixroute ens256
-       valid_lft forever preferred_lft forever
-    inet6 fe80::addf:a3d6:2ece:a839/64 scope link noprefixroute 
-       valid_lft forever preferred_lft forever
-```
-
-Prueba de conectividad por la interfaz configurada
-```
-# ping -c 2 -I ens256 192.168.103.19
-PING 192.168.103.19 (192.168.103.19) from 192.168.103.19 ens256: 56(84) bytes of data.
-64 bytes from 192.168.103.19: icmp_seq=1 ttl=64 time=0.036 ms
-64 bytes from 192.168.103.19: icmp_seq=2 ttl=64 time=0.072 ms
-
---- 192.168.103.19 ping statistics ---
-2 packets transmitted, 2 received, 0% packet loss, time 1006ms
-rtt min/avg/max/mdev = 0.036/0.054/0.072/0.018 ms
-```
-
-5. Configurar una direccion de red utilizando nmtui, reutilizar la segunda interfaz (ens192), la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada. 
-
-Antes de comenzar remover la ip configurado con el comando ip addr
-```
-# ip addr delete 192.168.101.19/24 dev ens192
-```
-
-Verificar que no exista una ip configurada
-```
-# ip addr show ens192
-3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
-    link/ether 00:50:56:a7:63:ca brd ff:ff:ff:ff:ff:ff
-    altname enp11s0
-```
-
-Abrir la herramienta nmtui por terminal
-```
-# nmtui
-```
-
-En **NetworkManager TUI**
-Seleccionar **Edit a connection** y dar **OK**
-
-De la lista de interfaces **Ethernet**
-Seleccionar **ens192** y darle **Edit**
-
-En la pantalla de **Edit Connection** poner los siguientes valores:
-* **IPV4 CONFIGURATION Manual**
-* **Address 192.168.101.19/24**
-* **Marcar la casilla de Automatically connect**
-
-Luego dar en **OK**, **Back** y **Quit**
-
-Activar la coneccion configurada
-```
-# nmcli connection up ens192 
-Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/118)
-```
-
-Verificar la configuracion de red
-```
-# ip addr show ens192
-3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
-    link/ether 00:50:56:a7:63:ca brd ff:ff:ff:ff:ff:ff
-    altname enp11s0
-    inet 192.168.101.19/24 brd 192.168.101.255 scope global noprefixroute ens192
-       valid_lft forever preferred_lft forever
-```
-
-Prueba de conectividad por la interfaz configurada
-```
-# ping -c 2 -I ens192 192.168.101.19
-PING 192.168.101.19 (192.168.101.19) from 192.168.101.19 ens192: 56(84) bytes of data.
-64 bytes from 192.168.101.19: icmp_seq=1 ttl=64 time=0.092 ms
-64 bytes from 192.168.101.19: icmp_seq=2 ttl=64 time=0.088 ms
-
---- 192.168.101.19 ping statistics ---
-2 packets transmitted, 2 received, 0% packet loss, time 1029ms
-rtt min/avg/max/mdev = 0.088/0.090/0.092/0.002 ms
-```
-
-**Nota: Para apoyo visual refierase a la seccion de Configuracion de redes con NetworkManager - nmtui. (Teoria - Demostracion).**
 
 
 <p><br><a href="rhel">volver</a></p>
