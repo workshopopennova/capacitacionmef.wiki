@@ -814,8 +814,7 @@ En la mayoria de los casos la alerta de SELinux nos da sugerencias de como soluc
 # Laboratorio: Controlando servicios con SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Configurar su sistema para que SElinux inicie en modo enforcing de manera persistente. Edite el archivo /etc/selinux/config y modifique la directiva SELINUX=enforcing, luego de esto grabar y reiniciar el sistema. Al iniciar validar que el modo de ejecucion de SELinux es Enforcing.
-2. Identifique los contextos de seguridad tipo (_t) correspondientes al servicio httpd y guarde una copia de ellos en /root/SelinuxContextHttpd.txt.
-3. Instale el servicio httpd y configurelo para utilizar SELinux, esta configuracion tendra los siguientes pasos:
+2. Instale el servicio httpd y configurelo para utilizar SELinux, esta configuracion tendra los siguientes pasos:
 * Instalar el servicio httpd y los paquetes setroubleshoot policycoreutils policycoreutils-python-utils.
 * Configurar el servicio de http en el firewall local de manera persistente.
 * Crear el directorio /webapp, el cual debera tener los permisos 755.
@@ -827,8 +826,9 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 * Revise los logs en /var/log/messages para identificar la alerta y ejecutela para inspeccionar.
 * Configure los contextos de seguridad para que /webapp  y /webapp/index.html tengan el contexto httpd_sys_content_t
 * Con el comando curl o via web intente acceder a https://192.168.100.1X/index.html donde X es el numero de su servidor que va del 1 al 5. Debe funcionar. 
-4.
-5.
+3. Identifique los contextos de seguridad tipo (_t) correspondientes al servicio httpd y guarde una copia de ellos en /root/SelinuxContextHttpd.txt.
+4. Identifique los SELinux booleans que corresponden al servicio httpd y guarde una copia de ellos en /root/SelinuxBooleansHttpd.txt. Esta informacion debe contener el estado por defecto y el estado actual de los booleans.
+5. Habilitar los booleans httpd_enable_homedirs y httpd_enable_ftp_server de manera persistente.
 
 **Solucion:**
 
@@ -871,30 +871,7 @@ Reconectar la sesion despues del reinicio y validar el modo de SELinux
 Enforcing
 ```
 
-2. Identifique los contextos de seguridad tipo (_t) correspondientes al servicio httpd y guarde una copia de ellos en /root/SelinuxContextHttpd.txt.
-
-Con el comando semanage fcontext podremos listar y filtrar el servicio httpd
-```
-# semanage fcontext -l | grep httpd > /root/SelinuxContextHttpd.txt
-```
-
-Validar que en el archivo solo existan contextos de httpd
-```
-# cat /root/SelinuxContextHttpd.txt
-/etc/WebCalendar(/.*)?                             all files          system_u:object_r:httpd_sys_rw_content_t:s0 
-/etc/apache(2)?(/.*)?                              all files          system_u:object_r:httpd_config_t:s0 
-/etc/apache-ssl(2)?(/.*)?                          all files          system_u:object_r:httpd_config_t:s0 
-/etc/cherokee(/.*)?                                all files          system_u:object_r:httpd_config_t:s0 
-/etc/drupal.*                                      all files          system_u:object_r:httpd_sys_rw_content_t:s0 
-/etc/glpi(/.*)?                                    all files          system_u:object_r:httpd_sys_rw_content_t:s0 
-/etc/horde(/.*)?                                   all files          system_u:object_r:httpd_sys_rw_content_t:s0 
-/etc/htdig(/.*)?                                   all files          system_u:object_r:httpd_sys_content_t:s0 
-/etc/httpd(/.*)?                                   all files          system_u:object_r:httpd_config_t:s0 
-/etc/httpd/.*                                      symbolic link      system_u:object_r:etc_t:s0
-...
-```
-
-3. Instale el servicio httpd y configurelo para utilizar SELinux, esta configuracion tendra los siguientes pasos:
+2. Instale el servicio httpd y configurelo para utilizar SELinux, esta configuracion tendra los siguientes pasos:
 
 Instalar el servicio httpd y los paquetes setroubleshoot policycoreutils policycoreutils-python-utils.
 ```
@@ -1005,6 +982,76 @@ Content-Type: text/html; charset=UTF-8
 SELinux Web Access
 ```
 
+3. Identifique los contextos de seguridad tipo (_t) correspondientes al servicio httpd y guarde una copia de ellos en /root/SelinuxContextHttpd.txt.
 
+Con el comando semanage fcontext podremos listar y filtrar el servicio httpd
+```
+# semanage fcontext -l | grep httpd > /root/SelinuxContextHttpd.txt
+```
+
+Validar que en el archivo solo existan contextos de httpd
+```
+# cat /root/SelinuxContextHttpd.txt
+/etc/WebCalendar(/.*)?                             all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/apache(2)?(/.*)?                              all files          system_u:object_r:httpd_config_t:s0 
+/etc/apache-ssl(2)?(/.*)?                          all files          system_u:object_r:httpd_config_t:s0 
+/etc/cherokee(/.*)?                                all files          system_u:object_r:httpd_config_t:s0 
+/etc/drupal.*                                      all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/glpi(/.*)?                                    all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/horde(/.*)?                                   all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/htdig(/.*)?                                   all files          system_u:object_r:httpd_sys_content_t:s0 
+/etc/httpd(/.*)?                                   all files          system_u:object_r:httpd_config_t:s0 
+/etc/httpd/.*                                      symbolic link      system_u:object_r:etc_t:s0
+...
+```
+
+4. Identifique los SELinux booleans que corresponden al servicio httpd y guarde una copia de ellos en /root/SelinuxBooleansHttpd.txt. Esta informacion debe contener el estado por defecto y el estado actual de los booleans.
+
+Con el comando semanage bollean podremos listar y filtrar el servicio httpd
+```
+# semanage boolean -l | grep httpd > /root/SelinuxBooleanHttp.txt
+```
+
+Validar que en el archivo solo existan boolens de httpd
+```
+# cat /root/SelinuxBooleanHttp.txt | head
+httpd_anon_write               (off  ,  off)  Allow httpd to anon write
+httpd_builtin_scripting        (on   ,   on)  Allow httpd to builtin scripting
+httpd_can_check_spam           (off  ,  off)  Allow httpd to can check spam
+httpd_can_connect_ftp          (off  ,  off)  Allow httpd to can connect ftp
+httpd_can_connect_ldap         (off  ,  off)  Allow httpd to can connect ldap
+httpd_can_connect_mythtv       (off  ,  off)  Allow httpd to can connect mythtv
+httpd_can_connect_zabbix       (off  ,  off)  Allow httpd to can connect zabbix
+httpd_can_manage_courier_spool (off  ,  off)  Allow httpd to can manage courier spool
+httpd_can_network_connect      (off  ,  off)  Allow httpd to can network connect
+httpd_can_network_connect_cobbler (off  ,  off)  Allow httpd to can network connect cobbler
+...
+```
+
+5. Habilitar los booleans httpd_enable_homedirs y httpd_enable_ftp_server de manera persistente.
+
+Verificar el estado por defecto
+```
+# getsebool -a | grep -E 'httpd_enable_homedirs|httpd_enable_ftp_server'
+httpd_enable_ftp_server --> off
+httpd_enable_homedirs --> off
+```
+
+Habilitar el SELinux boolean httpd_enable_homedirs
+```
+# setsebool -P httpd_enable_homedirs on
+```
+
+Habilitar el SELinux boolean httpd_enable_ftp_server
+```
+# setsebool -P httpd_enable_ftp_server on
+```
+
+Verificar el cambio de estado
+```
+# getsebool -a | grep -E 'httpd_enable_homedirs|httpd_enable_ftp_server'
+httpd_enable_ftp_server --> on
+httpd_enable_homedirs --> on
+```
 
 <p><br><a href="rhel">volver</a></p>
