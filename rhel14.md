@@ -1,6 +1,6 @@
 <h1>Gestión de Seguridad de Redes</h1>
 
-![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel021.png)
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel022.png)
 
 **Meta:**
   * Entender los conceptos necesarios para la administración de redes con Firewalld y SELinux.
