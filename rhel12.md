@@ -311,7 +311,7 @@ Para filtrar los contextos del servicio httpd, ejecutar:
 /etc/httpd(/.*)?                                   all files          system_u:object_r:httpd_config_t:s0 
 ```
 
-Si queremos aplicar un contexto de seguridad al ejemplo anterior del directorio /virtual podemos hacer lo siguiente:
+Si queremos aplicar un contexto de seguridad al ejemplo anterior en el  directorio /virtual podemos hacer lo siguiente:
 
 ```
 # touch /virtual/index.html
@@ -533,7 +533,7 @@ Content-Type: text/html; charset=UTF-8
 SELinux httpd test
 ```
 
-Si queremos visualizar nuestros  cambios de etiquetas aplicados con el comando semanage fcontext podemos ejecutar:
+Si queremos visualizar nuestros cambios con respecto a los contextos de seguridad, ejecutamos:
 ```
 # semanage fcontext -l -C
 SELinux fcontext                                   type               Context
@@ -811,9 +811,48 @@ Hash: httpd,httpd_t,admin_home_t,file,getattr
 
 En la mayoria de los casos la alerta de SELinux nos da sugerencias de como solucionar los problemas de seguridad reportados. 
 
-# Laboratorio: Controlando servicios del sistema.
+# Laboratorio: Controlando servicios con SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
+1. Configurar su sistema para que SElinux inicie en modo enforcing de manera persistente. Edite el archivo /etc/selinux/config y modifique la directiva SELINUX=enforcing, luego de esto grabar y reiniciar el sistema. Al iniciar validar que el modo de ejecucion de SELinux es Enforcing.
+2.
+3.
+4.
+5.
+
+**Solucion:**
+
+1. Configurar su sistema para que SElinux inicie en modo enforcing de manera persistente. Edite el archivo /etc/selinux/config y modifique la directiva SELINUX=enforcing, luego de esto grabar y reiniciar el sistema. Al iniciar validar que el modo de ejecucion de SELinux es Enforcing.
+
+Inspeccionar el modo de SELinux en la sesion:
+```
+# getenforce 
+Permissive
+```
+
+Inspeccionar el archivo /etc/selinux/config para ver el modo de funcionamiento por defecto.
+```
+# grep ^SELINUX= /etc/selinux/config 
+SELINUX=permissive
+```
+
+Modifique el parametro del archivo de configuacion /etc/selinux/config a SELINUX=enforcing
+```
+# vi /etc/selinux/config
+...
+SELINUX=enforcing
+...
+```
+
+Verifique que ahora el archivo tiene el parametro SELINUX=encforcing
+```
+# grep ^SELINUX= /etc/selinux/config 
+SELINUX=enforcing
+```
+
+Para aplicar los cambios reinicie el sistema
+```
+# reboot
+```
 
 
 
