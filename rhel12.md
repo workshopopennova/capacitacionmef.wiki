@@ -815,7 +815,18 @@ En la mayoria de los casos la alerta de SELinux nos da sugerencias de como soluc
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Configurar su sistema para que SElinux inicie en modo enforcing de manera persistente. Edite el archivo /etc/selinux/config y modifique la directiva SELINUX=enforcing, luego de esto grabar y reiniciar el sistema. Al iniciar validar que el modo de ejecucion de SELinux es Enforcing.
 2. Identifique los contextos de seguridad tipo (_t) correspondientes al servicio httpd y guarde una copia de ellos en /root/SelinuxContextHttpd.txt.
-3.
+3. Instale el servicio httpd y configurelo para utilizar SELinux, esta configuracion tendra los siguientes pasos:
+* Instalar el servicio httpd y el paquete setroubleshoot.
+* Configurar el servicio de http en el firewall local de manera persistente.
+* Crear el directorio /webapp, el cual debera tener los permisos 660
+* Crear el archivo /webapp/index.html con el contenido "SELinux Web Access"
+* Modificar las directivas DocumentRoot y Directory del archivo /etc/httpd/conf/httpd.conf.
+* Iniciar y habilitar el servicio httpd de manera persistente.
+* Con el comando curl o via web intente acceder a http://192.168.100.1X donde X es el numero de su servidor que va del 1 al 5. La conexion debe fallar con el mensaje de Forbiden.
+* Revise los contextos de seguridad de /webapp y /webapp/index.html
+* Revise los logs en /var/log/messages para identificar la alerta y ejecutela para inspeccionar.
+* Configure los contextos de seguridad para que /webapp  y /webapp/index.html tengan el contexto httpd_sys_content_t
+* Con el comando curl o via web intente acceder a https://192.168.100.1X donde X es el numero de su servidor que va del 1 al 5. Debe funcionar. 
 4.
 5.
 
