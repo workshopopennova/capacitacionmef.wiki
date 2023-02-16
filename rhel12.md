@@ -814,7 +814,7 @@ En la mayoria de los casos la alerta de SELinux nos da sugerencias de como soluc
 # Laboratorio: Controlando servicios con SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Configurar su sistema para que SElinux inicie en modo enforcing de manera persistente. Edite el archivo /etc/selinux/config y modifique la directiva SELINUX=enforcing, luego de esto grabar y reiniciar el sistema. Al iniciar validar que el modo de ejecucion de SELinux es Enforcing.
-2.
+2. Identifique los contextos de seguridad tipo (_t) correspondientes al servicio httpd y guarde una copia de ellos en /root/SelinuxContextHttpd.txt.
 3.
 4.
 5.
@@ -852,6 +852,35 @@ SELINUX=enforcing
 Para aplicar los cambios reinicie el sistema
 ```
 # reboot
+```
+
+Reconectar la sesion despues del reinicio y validar el modo de SELinux
+```
+# getenforce 
+Enforcing
+```
+
+2. Identifique los contextos de seguridad tipo (_t) correspondientes al servicio httpd y guarde una copia de ellos en /root/SelinuxContextHttpd.txt.
+
+Con el comando semanage fcontext podremos listar y filtrar el servicio httpd
+```
+# semanage fcontext -l | grep httpd > /root/SelinuxContextHttpd.txt
+```
+
+Validar que en el archivo solo existan contextos de httpd
+```
+# cat /root/SelinuxContextHttpd.txt
+/etc/WebCalendar(/.*)?                             all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/apache(2)?(/.*)?                              all files          system_u:object_r:httpd_config_t:s0 
+/etc/apache-ssl(2)?(/.*)?                          all files          system_u:object_r:httpd_config_t:s0 
+/etc/cherokee(/.*)?                                all files          system_u:object_r:httpd_config_t:s0 
+/etc/drupal.*                                      all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/glpi(/.*)?                                    all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/horde(/.*)?                                   all files          system_u:object_r:httpd_sys_rw_content_t:s0 
+/etc/htdig(/.*)?                                   all files          system_u:object_r:httpd_sys_content_t:s0 
+/etc/httpd(/.*)?                                   all files          system_u:object_r:httpd_config_t:s0 
+/etc/httpd/.*                                      symbolic link      system_u:object_r:etc_t:s0
+...
 ```
 
 
