@@ -1,4 +1,4 @@
-<h1>Gestión de Seguridad de Redes</h1>
+<h1>Gestión de almacenamiento avanzado</h1>
 
 ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel023.png)
 
