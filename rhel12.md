@@ -816,17 +816,17 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Configurar su sistema para que SElinux inicie en modo enforcing de manera persistente. Edite el archivo /etc/selinux/config y modifique la directiva SELINUX=enforcing, luego de esto grabar y reiniciar el sistema. Al iniciar validar que el modo de ejecucion de SELinux es Enforcing.
 2. Identifique los contextos de seguridad tipo (_t) correspondientes al servicio httpd y guarde una copia de ellos en /root/SelinuxContextHttpd.txt.
 3. Instale el servicio httpd y configurelo para utilizar SELinux, esta configuracion tendra los siguientes pasos:
-* Instalar el servicio httpd y el paquete setroubleshoot.
+* Instalar el servicio httpd y los paquetes setroubleshoot policycoreutils policycoreutils-python-utils.
 * Configurar el servicio de http en el firewall local de manera persistente.
-* Crear el directorio /webapp, el cual debera tener los permisos 660
-* Crear el archivo /webapp/index.html con el contenido "SELinux Web Access"
+* Crear el directorio /webapp, el cual debera tener los permisos 755.
+* Crear el archivo /webapp/index.html con el contenido "SELinux Web Access".
 * Modificar las directivas DocumentRoot y Directory del archivo /etc/httpd/conf/httpd.conf.
 * Iniciar y habilitar el servicio httpd de manera persistente.
-* Con el comando curl o via web intente acceder a http://192.168.100.1X donde X es el numero de su servidor que va del 1 al 5. La conexion debe fallar con el mensaje de Forbiden.
+* Con el comando curl o via web intente acceder a http://192.168.100.1X/index.html donde X es el numero de su servidor que va del 1 al 5. La conexion debe fallar con el mensaje de Forbidden.
 * Revise los contextos de seguridad de /webapp y /webapp/index.html
 * Revise los logs en /var/log/messages para identificar la alerta y ejecutela para inspeccionar.
 * Configure los contextos de seguridad para que /webapp  y /webapp/index.html tengan el contexto httpd_sys_content_t
-* Con el comando curl o via web intente acceder a https://192.168.100.1X donde X es el numero de su servidor que va del 1 al 5. Debe funcionar. 
+* Con el comando curl o via web intente acceder a https://192.168.100.1X/index.html donde X es el numero de su servidor que va del 1 al 5. Debe funcionar. 
 4.
 5.
 
@@ -892,6 +892,117 @@ Validar que en el archivo solo existan contextos de httpd
 /etc/httpd(/.*)?                                   all files          system_u:object_r:httpd_config_t:s0 
 /etc/httpd/.*                                      symbolic link      system_u:object_r:etc_t:s0
 ...
+```
+
+3. Instale el servicio httpd y configurelo para utilizar SELinux, esta configuracion tendra los siguientes pasos:
+
+Instalar el servicio httpd y los paquetes setroubleshoot policycoreutils policycoreutils-python-utils.
+```
+# dnf install httpd setroubleshoot policycoreutils policycoreutils-python-utils -y
+```
+
+Configurar el servicio de http en el firewall local de manera persistente.
+```
+# firewall-cmd --permanent --add-service=http
+```
+```
+# firewall-cmd --reload
+success
+```
+
+Crear el directorio /webapp, el cual debera tener los permisos 755
+```
+# mkdir -pv --mode 755 /webapp
+mkdir: created directory '/webapp'
+```
+
+Crear el archivo /webapp/index.html con el contenido "SELinux Web Access"
+```
+# echo "SELinux Web Access" > /webapp/index.html
+```
+
+Modificar las directivas DocumentRoot y Directory del archivo /etc/httpd/conf/httpd.conf. Lineas a modificar 124 y 136 como referencia.
+```
+vi /etc/httpd/conf/httpd.conf
+...
+124 DocumentRoot "/webapp"
+...
+136 <Directory "/webapp">
+```
+
+Iniciar y habilitar el servicio httpd de manera persistente.
+```
+# systemctl enable --now httpd.service
+```
+```
+# systemctl status httpd.service
+```
+
+Con el comando curl o via web intente acceder a http://192.168.100.1X/index.html donde X es el numero de su servidor que va del 1 al 5. La conexion debe fallar con el mensaje de Forbidden.
+```
+# curl -siw "\n" http://192.168.100.19/index.html
+HTTP/1.1 403 Forbidden
+Date: Thu, 16 Feb 2023 04:14:17 GMT
+Server: Apache/2.4.53 (Red Hat Enterprise Linux)
+Content-Length: 199
+Content-Type: text/html; charset=iso-8859-1
+
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>403 Forbidden</title>
+</head><body>
+<h1>Forbidden</h1>
+<p>You don't have permission to access this resource.</p>
+</body></html>
+```
+
+Revise los contextos de seguridad de /webapp y /webapp/index.html
+```
+# ls -Zd /webapp/
+unconfined_u:object_r:default_t:s0 /webapp/
+```
+
+```
+# ls -Z /webapp/index.html 
+unconfined_u:object_r:default_t:s0 /webapp/index.html
+```
+
+Revise los logs en /var/log/messages para identificar la alerta y ejecutela para inspeccionar.
+```
+# grep -i .*sealer /var/log/messages
+...
+Feb 15 23:14:21 server09 setroubleshoot[3457]: SELinux is preventing /usr/sbin/httpd from getattr access on the file /webapp/index.html. For complete SELinux messages run: sealert -l aa3843d3-3b4e-4490-9203-29e5eb1e319b
+```
+```
+# sealert -l aa3843d3-3b4e-4490-9203-29e5eb1e319b
+```
+
+**Nota: Aqui debera utilizar la alerta que le reporta su sistema.**
+
+
+Configure los contextos de seguridad para que /webapp  y /webapp/index.html tengan el contexto httpd_sys_content_t
+```
+# semanage fcontext -a -t httpd_sys_content_t '/webapp(/.*)?'
+```
+```
+# restorecon -RFvv /webapp/
+Relabeled /webapp from unconfined_u:object_r:default_t:s0 to system_u:object_r:httpd_sys_content_t:s0
+Relabeled /webapp/index.html from unconfined_u:object_r:default_t:s0 to system_u:object_r:httpd_sys_content_t:s0
+```
+
+Con el comando curl o via web intente acceder a https://192.168.100.1X/index.html donde X es el numero de su servidor que va del 1 al 5. Debe funcionar. 
+```
+# curl -siw "\n" http://192.168.100.19/index.html
+HTTP/1.1 200 OK
+Date: Thu, 16 Feb 2023 04:19:34 GMT
+Server: Apache/2.4.53 (Red Hat Enterprise Linux)
+Last-Modified: Thu, 16 Feb 2023 03:55:25 GMT
+ETag: "13-5f4c92ab4fd3f"
+Accept-Ranges: bytes
+Content-Length: 19
+Content-Type: text/html; charset=UTF-8
+
+SELinux Web Access
 ```
 
 
