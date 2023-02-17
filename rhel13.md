@@ -242,10 +242,6 @@ Para borrar una nueva zona, ejecutar:
 # firewall-cmd --get-zones
 ```
 
-
-
-
-
 **Comandos para gestionar servicios**
 
 Para listar los servicios de la zona por defecto, ejecutar:
@@ -437,11 +433,110 @@ public (active)
   Después de completar esta sección el estudiante estará preparado para:
 * Verificar y Realizar configuraciones de SELinux port mediante el uso de la linea de comandos.
 
-## Configuración de  redes con NetworkManager - nmcli. (Teoría - Demostración).
+## Administracion de puertos con SELinux. (Teoría - Demostración).
+SELinux tambien puede controlar los puertos de red mediante el uso de contextos de seguridad que estan asociados a los puertos de los servicios. De esta manera puede permitir o denegar el uso de algun puerto de servicio particular.
+
+### Listado de etiquetas de puertos
+El archivo /etc/services nos brinda informacion de los puertos que usan diferentes servicios
+```
+# cat /etc/services
+...
+ftp-data        20/tcp
+ftp-data        20/udp
+# 21 is registered to ftp, but also used by fsp
+ftp             21/tcp
+ftp             21/udp          fsp fspd
+ssh             22/tcp                          # The Secure Shell (SSH) Protocol
+ssh             22/udp                          # The Secure Shell (SSH) Protocol
+telnet          23/tcp
+telnet          23/udp
+...
+``` 
+
+El comando **semanage port -l** nos listara los contextos de seguridad asociados a los puertos.
+```
+# semanage port -l | head
+SELinux Port Type              Proto    Port Number
+
+afs3_callback_port_t           tcp      7001
+afs3_callback_port_t           udp      7001
+afs_bos_port_t                 udp      7007
+afs_fs_port_t                  tcp      2040
+afs_fs_port_t                  udp      7000, 7005
+afs_ka_port_t                  udp      7004
+afs_pt_port_t                  tcp      7002
+afs_pt_port_t                  udp      7002
+```
+
+Tambien puede filtar por algun servicio en particular como http, en el cual se podra apreciar todos los puertos que estan permitidos para ese servicio. Si configuramos un puerto en el servicio diferente al de la lista SELinux prevendra que el servicio pueda iniciar hasta que no se le indique explicitamente el puerto.
+```
+# semanage port -l | grep http
+http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
+http_cache_port_t              udp      3130
+http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000
+pegasus_http_port_t            tcp      5988
+pegasus_https_port_t           tcp      5989
+```
+
+Para agrear un puerto nuevo a los contextos de seguridad de puerto puede ejecutar:
+```
+# semanage port -a -t <port_label> -p tcp|udp <port_number>
+```
+
+Por ejemplo si queremos agregar el puerto 82 al contexto de puerto http_port_t, ejecutariamos:
+```
+# semanage port -a -t http_port_t -p tcp 82
+```
+
+Volvemos a consultar y debemos visualizar el puerto 82 en el contexto de puerto http_port_t
+```
+# semanage port -l | grep http
+http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
+http_cache_port_t              udp      3130
+http_port_t                    tcp      82, 80, 81, 443, 488, 8008, 8009, 8443, 9000
+pegasus_http_port_t            tcp      5988
+pegasus_https_port_t           tcp      5989
+```
+
+Para consultar por los contextos de puertos modificados, ejecutar:
+```
+# semanage port -l -C
+SELinux Port Type              Proto    Port Number
+
+http_port_t                    tcp      82
+```
+
+Para eliminar un puerto de un contexto de puerto, ejecutar:
+```
+# semanage port -d -t http_port_t -p tcp 82
+```
 
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. 
+1. Configurar sus interfacez de tal manera que utilizen zonas independientes, como se indica a continuacion:
+* public sera la zona por defecto
+* ens160 zona public
+* ens192 zona internal
+* ens224 zona home
+* ens256 zona work
+* Toda configuracion debe ser persistente.
+2. Permitir la siguiente lista de servicios por zonas:
+* En la zona public permitir los servicios http, https
+* En la zona internal permitir los servicios ftp, tftp
+* En la zona home permitir los puertos 9090/tcp, 9091/tcp
+* En la zona work permitir los puertos 9092/udp, 9093/udp
+* Toda configuracion debe ser persistente.
+3. Crear un servicio nuevo llamado CustomWeb, el cual tendra los puertos 8080/tcp, 8081/tcp y 8082/tcp, este servicio debe permitirse en la zona public de forma predeterminada.
+4. Configurar el servicio de apache con las siguientes consideraciones:
+* Sino tiene el servicio web, instale, inicie y habilite. Caso contrario puede pasar al punto siguiente.
+* Modificar la directiva LISTEN=80 a LISTEN=82 al archivo /etc/httpd/conf/httpd.conf
+* Valide que SELinux este en modo Enforcing.
+* Intente reiniciar el servicio httpd. (Este debe fallar)
+* Inspeccione la alerta de seguridad en /var/log/messages generada.
+* Configure SELinux para permitir el uso del puerto 82/tcp
+* Reinicie nuevamente el servicio. (Este debe funcionar)
+* En la zona public permita el puerto 82/tcp
+* Utilize curl o el navegador para consultar http://192.168.100.1X:82/index.html, donde X es el numero de su servidor que va del 1 al 5, y debe poder ver el contenido del archivo index.
 
 <br>
 
