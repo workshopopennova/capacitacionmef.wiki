@@ -15,9 +15,9 @@
 
 | Nombre | Correo | Estación| IP |
 | --- | --- | --- | --- |
-| Alumno01| arequejo@migraciones.gob.pe |  server01 | 192.168.100.11 |
-| Alumno02 | rsonco@migraciones.gob.pe | server02 | 192.168.100.12 | 
-| Alumno03 | mrimac@migraciones.gob.pe | server03 | 192.168.100.13 | 
-| Alumno04 | crodriguezp@migraciones.gob.pe | server04 | 192.168.100.14 | 
-| Alumno05 | jvillanueval@migraciones.gob.pe | server05 | 192.168.100.15 | 
+| Alumno01| --- |  server01 | 192.168.100.11 |
+| Alumno02 | --- | server02 | 192.168.100.12 | 
+| Alumno03 | --- | server03 | 192.168.100.13 | 
+| Alumno04 | --- | server04 | 192.168.100.14 | 
+| Alumno05 | --- | server05 | 192.168.100.15 | 
 
