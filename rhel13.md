@@ -514,8 +514,7 @@ Para eliminar un puerto de un contexto de puerto, ejecutar:
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Configurar sus interfacez de tal manera que utilizen zonas independientes, como se indica a continuacion:
-* public sera la zona por defecto
-* ens160 zona public
+* ens161 zona public (zona default)
 * ens192 zona internal
 * ens224 zona home
 * ens256 zona work
@@ -541,6 +540,143 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 <br>
 
 **Solución:**
+
+1. Configurar sus interfacez de tal manera que utilizen zonas independientes, como se indica a continuacion:
+
+ens161 zona public (zona default)
+
+Por defecto todas las interfaces estan en la zona public, por lo que ens161 ya esta configurada
+```
+# firewall-cmd --get-active-zones 
+public
+  interfaces: ens224 ens256 ens161 ens192
+```
+
+Solo por tema didactivo configurar la zona public como la zona default.
+```
+# firewall-cmd --set-default-zone=public
+Warning: ZONE_ALREADY_SET: public
+success
+```
+```
+
+* ens192 zona internal
+```
+# firewall-cmd --permanent --change-interface=ens192 --zone=internal
+The interface is under control of NetworkManager, setting zone to 'internal'.
+success
+```
+
+Recargar las reglas de firewalld
+```
+# firewall-cmd --reload
+success
+```
+
+Verificar la configuracion de zonas:
+```
+# firewall-cmd --get-active-zones 
+internal
+  interfaces: ens192
+public
+  interfaces: ens224 ens256 ens161
+```
+
+* ens224 zona home
+```
+# firewall-cmd --permanent --change-interface=ens224 --zone=home 
+The interface is under control of NetworkManager, setting zone to 'home'.
+success
+```
+
+Recargar las reglas de firewalld
+```
+# firewall-cmd --reload
+success
+```
+
+Verificar la configuracion de zonas:
+```
+# firewall-cmd --get-active-zones 
+home
+  interfaces: ens224
+internal
+  interfaces: ens192
+public
+  interfaces: ens256 ens161
+```
+
+* ens256 zona work
+```
+# firewall-cmd --permanent --change-interface=ens256 --zone=work
+The interface is under control of NetworkManager, setting zone to 'work'.
+success
+```
+
+Recargar las reglas de firewalld
+```
+# firewall-cmd --reload
+success
+```
+
+Verificar la configuracion de zonas:
+```
+# firewall-cmd --get-active-zones 
+home
+  interfaces: ens224
+internal
+  interfaces: ens192
+public
+  interfaces: ens161
+work
+  interfaces: ens256
+```
+
+* Toda configuracion debe ser persistente.
+Toda la configuracion es persistente.
+
+2. Permitir la siguiente lista de servicios por zonas:
+
+En la zona public permitir los servicios http, https
+```
+# firewall-cmd --add-service={http,https} --zone=public 
+success
+```
+
+Regargar las reglas del firewall de forma persistente
+```
+# firewall-cmd --runtime-to-permanent
+success
+```
+
+Verificar que los servicios se listen en la zona correcta
+```
+# firewall-cmd --list-all --zone=public 
+public
+  target: default
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: CustomWeb dhcpv6-client http https ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+```
+
+En la zona internal permitir los servicios ftp, tftp
+
+En la zona home permitir los puertos 9090/tcp, 9091/tcp
+
+En la zona work permitir los puertos 9092/udp, 9093/udp
+
+* Toda configuracion debe ser persistente.
+Toda la configuracion es persistente.
+
 
 
 <p><br><a href="rhel">volver</a></p>
