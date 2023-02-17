@@ -137,6 +137,12 @@ Feb 15 22:10:54 server09.opennova.pe systemd[1]: Starting firewalld - dynamic fi
 
 **Comandos de administacion firewalld**
 
+Para listar todas las zonas, ejecutar:
+```
+# firewall-cmd --get-zones
+block dmz drop external home internal nm-shared public trusted work
+```
+
 Para listar informacion relevante de la zona por defecto, ejecutar:
 ```
 # firewall-cmd --list-all
@@ -179,6 +185,66 @@ internal
   icmp-blocks: 
   rich rules:
 ```
+
+Para ver cual es la zona por defecto, ejecutar:
+```
+# firewall-cmd --get-default-zone 
+public
+```
+
+Para cambiar la zona por defecto, ejecutar:
+```
+# firewall-cmd --set-default-zone=internal 
+success
+```
+
+Para listar las zonas y sus interfaces asignadas ejecutar:
+```
+# firewall-cmd --get-active-zones 
+public
+  interfaces: ens161 ens256 ens224 ens192
+```
+
+Para asignar una interfaz a una zona especifica, ejecutar:
+```
+# firewall-cmd --permanent --change-interface=ens192 --zone=internal
+The interface is under control of NetworkManager, setting zone to 'internal'.
+success
+```
+
+Tambien puede hacer esta configuracion utilizando nmcli:
+```
+# nmcli connection modify profile connection.zone zone_name
+```
+```
+# nmcli connection up profile
+```
+
+Para crear una nueva zona, ejecutar:
+```
+# firewall-cmd --permanent --new-zone=secured
+```
+```
+# firewall-cmd --reload
+```
+```
+# firewall-cmd --get-zones
+```
+
+Para borrar una nueva zona, ejecutar:
+```
+# firewall-cmd --permanent --delete-zone=secured
+```
+```
+# firewall-cmd --reload
+```
+```
+# firewall-cmd --get-zones
+```
+
+
+
+
 
 **Comandos para gestionar servicios**
 
@@ -230,8 +296,22 @@ Tambien puede ejecutar la opcion de permanent y la opcion de reload para recarga
 # firewall-cmd --reload
 ```
 
+Nota: Puede tambien crear reglas para permitir o denegar un servicio en una zona especifica
+
+```
+firewall-cmd --add-service=<service-name> --zone=<zone>
+``` 
+
+```
+firewall-cmd --remove-service=<service-name> --zone=<zone>
+```
 
 **Comandos para gestionar puertos**
+
+Para listar los puertos de la zona por defecto, ejecutar:
+```
+# firewall-cmd --list-ports
+```
 
 Para permitir un puerto en la zona por defecto, ejecutar:
 ```
@@ -278,18 +358,78 @@ Tambien puede ejecutar la opcion de permanent y la opcion de reload para recarga
 # firewall-cmd --reload
 ```
 
+Nota: Puede tambien crear reglas para permitir o denegar un puerto en una zona especifica
 
-
-
-
-
-
-Para listar los puertos de la zona por defecto, ejecutar:
 ```
-# firewall-cmd --list-ports
+firewall-cmd --add-port=port-number/port-type --zone=<zone>
+``` 
+
+```
+firewall-cmd --remove-port=port-number/port-type --zone=<zone>
 ```
 
+### Agregando nuevos servicios
+Para agregar un nuevo servicio puede copiar un ejemplo de /usr/lib/firewalld/services a /etc/firewalld/services y personalizar el archivo con los datos de su preferencia.
 
+Ejemplo:
+Para crear un nuevo servicio de nombre CustomWeb que abra los puertos 8080/tcp, 80801/tcp, 8082/tcp debera seguir los siguientes pasos:
+
+```
+# cp /usr/lib/firewalld/services/http.xml /etc/firewalld/services/CustomWeb.xml
+```
+
+La informacion modificada en el archivo debera ser similar a:
+```
+# cat /etc/firewalld/services/CustomWeb.xml 
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>CustomWeb</short>
+  <description>CustomWeb service open ports 8080/tcp, 8081/tcp, 8082/tcp. </description>
+  <port protocol="tcp" port="8080"/>
+  <port protocol="tcp" port="8081"/>
+  <port protocol="tcp" port="8082"/>
+</service>
+```
+
+Recargar el firewall para visualizar el nuevo servicio.
+```
+# firewall-cmd --reload
+```
+
+Validar si se puede visualizar el servicio.
+```
+# firewall-cmd --get-services
+```
+
+Permitir el servicio en la zona por defecto.
+```
+# firewall-cmd --permanent --add-service=CustomWeb 
+success
+```
+
+Recargar firewalld
+```
+# firewall-cmd --reload
+```
+
+Listar informacion de la zona por defecto:
+```
+# firewall-cmd --list-all
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens161 ens224 ens256
+  sources: 
+  services: CustomWeb dhcpv6-client http ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+```
 
 # Configuración Servicios y Puertos con SELinux. (Teoría - Demostración)
 
