@@ -669,13 +669,102 @@ public
 ```
 
 En la zona internal permitir los servicios ftp, tftp
+```
+# firewall-cmd --add-service={ftp,tftp} --zone=internal 
+success
+```
 
-En la zona home permitir los puertos 9090/tcp, 9091/tcp
+Regargar las reglas del firewall de forma persistente
+```
+# firewall-cmd --runtime-to-permanent
+success
+```
+
+Verificar que los servicios se listen en la zona correcta
+```
+# firewall-cmd --list-all --zone=internal
+internal
+  target: default
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: cockpit dhcpv6-client ftp mdns samba-client ssh tftp
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+```
+
+En la zona home permitir los puertos 9092/tcp, 9093/tcp
+```
+# firewall-cmd --add-port={9092/tcp,9093/tcp} --zone=home 
+success
+```
+
+Regargar las reglas del firewall de forma persistente
+```
+# firewall-cmd --runtime-to-permanent
+success
+```
+
+Verificar que los puertos se listen en la zona correcta
+```
+# firewall-cmd --list-all --zone=home 
+home
+  target: default
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: cockpit dhcpv6-client mdns samba-client ssh
+  ports: 9092/tcp 9093/tcp
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+```
 
 En la zona work permitir los puertos 9092/udp, 9093/udp
+```
+# firewall-cmd --add-port={9092/udp,9093/udp} --zone=work 
+success
+```
+
+Regargar las reglas del firewall de forma persistente
+```
+# firewall-cmd --runtime-to-permanent
+success
+```
+
+Verificar que los puertos se listen en la zona correcta
+```
+# firewall-cmd --list-all --zone=work
+work
+  target: default
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: cockpit dhcpv6-client ssh
+  ports: 9092/udp 9093/udp
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+```
 
 * Toda configuracion debe ser persistente.
 Toda la configuracion es persistente.
+
+3. Crear un servicio nuevo llamado CustomWeb, el cual tendra los puertos 8080/tcp, 8081/tcp y 8082/tcp, este servicio debe permitirse en la zona public de forma predeterminada.
 
 
 
