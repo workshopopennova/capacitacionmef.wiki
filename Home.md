@@ -8,7 +8,6 @@
 
 <h3><a href="wiki/rhel">Sistema Operativo Red Hat Enterprise Linux</a></h3>
 
-<h3><a href="wiki/gestion">Sistema de Gestión Red Hat</a></h3>
 <br>
 
 
