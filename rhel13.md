@@ -40,19 +40,63 @@ El servicio firewalld usa zonas predefinidas, que puede personalizar.
 | trusted | Permite todo el tráfico entrante.|
 | home | Rechaza el tráfico entrante, a menos que esté relacionado con tráfico saliente o que relacione los servicios predefinidos ssh, mdns, ipp- client, samba-client o dhcpv6-client.|
 | internal | Rechaza el tráfico entrante, a menos que esté relacionado con tráfico saliente o que relacione los servicios predefinidos ssh, mdns, ipp- client, samba-client o dhcpv6-client (lo mismo que la zona home para empezar).|
-| trusted | Permite todo el tráfico entrante.|
-| trusted | Permite todo el tráfico entrante.|
+| work | Rechaza el tráfico entrante, a menos que esté relacionado con tráfico saliente o que relacione los servicios predefinidos ssh, ipp-client o dhcpv6-client.|
+| public | Rechaza el tráfico entrante, a menos que esté relacionado con tráfico saliente o que relacione los servicios predefinidos ssh o dhcpv6- client. La zona predeterminada para las interfaces de red recién agregadas.|
+| external | Rechaza el tráfico entrante a menos que esté relacionado con tráfico saliente o que relacione el servicio predefinido ssh. El tráfico IPv4 saliente reenviado a través de esta zona es enmascarado para que luzca como si se hubiera originado desde la dirección IPv4 de la interfaz de red saliente.|
+| dmz | Rechaza el tráfico entrante a menos que esté relacionado con tráfico saliente o que relacione el servicio predefinido ssh.|
+| block | Rechaza todo el tráfico entrante, a menos que esté relacionado con tráfico saliente.|
+| drop| Deja caer todo el tráfico entrante, a menos que esté relacionado con tráfico saliente (ni siquiera responde con errores ICMP).|
 
+En el manual **man 5 firewalld.zones**, encontrara información de las zonas predefinidas.
 
+En **/usr/lib/firewalld/zones**, podrá encontrar la lista de zonas configuradas por defecto. También existe una ruta en /etc/firewalld/services, en la cual podrá poner configuraciones que tengan un mayor nivel de precedencia y persistencia.
 
+### Servicios predefinidos
+El servicio firewalld incluye una serie de configuraciones predefinidas para servicios comunes, para simplificar la configuración de reglas de firewall. En **/usr/lib/firewalld/services** podrá encontrar la lista de servicios disponibles.
 
+**Servicios firewalld predefinidos seleccionados**
+| Servicio | Configuración |
+| --- | --- |
+| ssh | Servidor SSH local. Tráfico a 22/tcp.|
+| dhcpv6-client | Cliente DHCPv6 local. Tráfico a 546/udp en la red fe80::/64 IPv6.|
+| ipp-client | Impresión IPP local. Tráfico a 631/udp.|
+| samba-client | Archivo Windows local y cliente de intercambio de impresión. Tráfico a 137/udp y 138/udp.|
+| mdns | Resolución del nombre del enlace local DNS (mDNS) multidifusión (multicast). Tráfico a 5353/udp a las direcciones de multidifusión (multicast) 224.0.0.251 (IPv4) o ff02::fb (IPv6).|
 
+### Firewalld desde la linea de comandos
 
+Para inciar firewalld, ejecutar:
+```
+# systemctl unmask firewalld
+```
+```
+# systemctl start firewalld
+```
 
+Para habilitar firewalld, ejecutar:
+```
+# systemctl enable firewalld
+```
 
+También puede ejecutar el domando para inicar y habilitar firewalld
+```
+# systemctl enable --now firewalld
+```
 
+Para detener firewalld, ejecutar:
+```
+# systemctl stop firewalld
+```
 
+Para desabilitar firewalld, ejecutar:
+```
+# systemctl disable firewalld
+```
 
+Para asegurarse que firewalld no pueda iniciarse, ejecutar:
+```
+# systemctl mask firewalld
+```
 
 # Configuración Servicios y Puertos con SELinux. (Teoría - Demostración)
 
