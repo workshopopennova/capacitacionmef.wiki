@@ -766,6 +766,155 @@ Toda la configuracion es persistente.
 
 3. Crear un servicio nuevo llamado CustomWeb, el cual tendra los puertos 8080/tcp, 8081/tcp y 8082/tcp, este servicio debe permitirse en la zona public de forma predeterminada.
 
+Copiar una plantilla de configuracion por defecto a /etc/firewalld/services/CustomWeb.xml
+```
+# cp /usr/lib/firewalld/services/http.xml /etc/firewalld/services/CustomWeb.xml
+```
+
+Debera ajustar el contenido como se muestra:
+```
+# cat CustomWeb.xml 
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>CustomWeb</short>
+  <description>CustomWeb service open ports 8080/tcp, 8081/tcp, 8082/tcp. </description>
+  <port protocol="tcp" port="8080"/>
+  <port protocol="tcp" port="8081"/>
+  <port protocol="tcp" port="8082"/>
+</service>
+```
+
+Recargar el firewall para que reconozca el nuevo servicio.
+```
+# firewall-cmd --reload
+success
+```
+
+Verificar
+```
+# firewall-cmd --get-services | grep CustomWeb
+CustomWeb RH-Satellite-6 RH-Satellite-6-capsule afp amanda-client amanda-k5-client amqp amqps apcupsd audit bacula bacula-client bb bgp bitcoin bitcoin-rpc bitcoin-testnet bitcoin-testnet-rpc bittorrent-lsd ceph ceph-mon cfengine cockpit collectd condor-collector ctdb dhcp dhcpv6 dhcpv6-client distcc dns dns-over-tls docker-registry docker-swarm dropbox-lansync elasticsearch etcd-client etcd-server finger foreman foreman-proxy freeipa-4 freeipa-ldap freeipa-ldaps freeipa-replication freeipa-trust ftp galera ganglia-client ganglia-master git grafana gre high-availability http http3 https imap imaps ipp ipp-client ipsec irc ircs iscsi-target isns jellyfin jenkins kadmin kdeconnect kerberos kibana klogin kpasswd kprop kshell kube-api kube-apiserver kube-control-plane kube-controller-manager kube-scheduler kubelet-worker ldap ldaps libvirt libvirt-tls lightning-network llmnr llmnr-tcp llmnr-udp managesieve matrix mdns memcache minidlna mongodb mosh mountd mqtt mqtt-tls ms-wbt mssql murmur mysql nbd netbios-ns nfs nfs3 nmea-0183 nrpe ntp nut openvpn ovirt-imageio ovirt-storageconsole ovirt-vmconsole plex pmcd pmproxy pmwebapi pmwebapis pop3 pop3s postgresql privoxy prometheus proxy-dhcp ptp pulseaudio puppetmaster quassel radius rdp redis redis-sentinel rpc-bind rquotad rsh rsyncd rtsp salt-master samba samba-client samba-dc sane sip sips slp smtp smtp-submission smtps snmp snmptrap spideroak-lansync spotify-sync squid ssdp ssh steam-streaming svdrp svn syncthing syncthing-gui synergy syslog syslog-tls telnet tentacle tftp tile38 tinc tor-socks transmission-client upnp-client vdsm vnc-server wbem-http wbem-https wireguard ws-discovery ws-discovery-client ws-discovery-tcp ws-discovery-udp wsman wsmans xdmcp xmpp-bosh xmpp-client xmpp-local xmpp-server zabbix-agent zabbix-server zerotier
+```
+
+Agregar el servicio a la zona public
+```
+# firewall-cmd --add-service=CustomWeb --zone=public 
+success
+```
+
+Recargar las reglas del firewalld de forma persitente
+```
+# firewall-cmd --runtime-to-permanent
+success
+```
+
+Verificar
+```
+# firewall-cmd --list-all --zone=public 
+public
+  target: default
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: CustomWeb dhcpv6-client http https ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+```
+
+4. Configurar el servicio de apache con las siguientes consideraciones:
+Sino tiene el servicio web, instale, inicie y habilite. Caso contrario puede pasar al punto siguiente.
+```
+# # dnf install httpd -y ; systemctl enable --now httpd.service ; systemctl status httpd.service 
+```
+* Modificar la directiva LISTEN=80 a LISTEN=82 al archivo /etc/httpd/conf/httpd.conf
+```
+# vi /etc/httpd/conf/httpd.conf
+```
+
+Buscar la linea 47 referencial y cambiar la directiva Listen por 82
+```
+...
+45 #
+46 #Listen 12.34.56.78:80
+47 Listen 82
+...
+```
+
+Verificar que el Listen este en el puerto 82
+```
+# grep ^Listen /etc/httpd/conf/httpd.conf
+Listen 82
+```
+
+* Valide que SELinux este en modo Enforcing.
+```
+# getenforce 
+Enforcing
+```
+
+* Intente reiniciar el servicio httpd. (Este debe fallar)
+```
+# systemctl restart httpd.service
+Job for httpd.service failed because the control process exited with error code.
+See "systemctl status httpd.service" and "journalctl -xeu httpd.service" for details
+```
+* Inspeccione la alerta de seguridad en /var/log/messages generada.
+Feb 17 15:58:17 server09 setroubleshoot[10643]: SELinux is preventing /usr/sbin/httpd from name_bind access on the tcp_socket port 82. For complete SELinux messages run: sealert -l d45f94cb-766d-47e9-b454-f381c4219842
+```
+# grep .*sealer /var/log/messages
+```
+
+La alerta nos dara sugerencias sobre como corregir el problema
+```
+# sealert -l d45f94cb-766d-47e9-b454-f381c4219842
+SELinux is preventing /usr/sbin/httpd from name_bind access on the tcp_socket port 82.
+
+*****  Plugin bind_ports (99.5 confidence) suggests   ************************
+
+If you want to allow /usr/sbin/httpd to bind to network port 82
+Then you need to modify the port type.
+Do
+# semanage port -a -t PORT_TYPE -p tcp 82
+    where PORT_TYPE is one of the following: certmaster_port_t, cluster_port_t, ephemeral_port_t, ftp_port_t, hadoop_datanode_port_t, hplip_port_t, http_cache_port_t, http_port_t, isns_port_t, jboss_management_port_t, jboss_messaging_port_t, ntop_port_t, postgrey_port_t, puppet_port_t.
+...
+```
+
+* Configure SELinux para permitir el uso del puerto 82/tcp
+
+Consultar las etiquetas de los puertos del servicio, e identificar la etiqueta httpd_port_t que se utiliza para publicar.
+```
+# semanage port -l | grep http
+http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
+http_cache_port_t              udp      3130
+http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000
+pegasus_http_port_t            tcp      5988
+pegasus_https_port_t           tcp      5989
+```
+
+Configurar el puerto 82
+```
+# semanage port -a -t http_port_t -p tcp 82
+```
+
+* Reinicie nuevamente el servicio. (Este debe funcionar)
+```
+# systemctl restart httpd.service
+```
+
+* En la zona public permita el puerto 82/tcp
+```
+# firewall-cmd --permanent --add-port=82/tcp --zone=public
+```
+
+* Utilize curl o el navegador para consultar http://192.168.100.1X:82/index.html, donde X es el numero de su servidor que va del 1 al 5, y debe poder ver el contenido del archivo index.
+
+
 
 
 <p><br><a href="rhel">volver</a></p>
