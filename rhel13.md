@@ -63,7 +63,15 @@ El servicio firewalld incluye una serie de configuraciones predefinidas para ser
 | samba-client | Archivo Windows local y cliente de intercambio de impresión. Tráfico a 137/udp y 138/udp.|
 | mdns | Resolución del nombre del enlace local DNS (mDNS) multidifusión (multicast). Tráfico a 5353/udp a las direcciones de multidifusión (multicast) 224.0.0.251 (IPv4) o ff02::fb (IPv6).|
 
+Para ver la lista de servicios configurados, ejecutar:
+```
+# firewall-cmd --get-services 
+RH-Satellite-6 RH-Satellite-6-capsule afp amanda-client amanda-k5-client amqp amqps apcupsd audit bacula bacula-client bb bgp bitcoin bitcoin-rpc bitcoin-testnet bitcoin-testnet-rpc bittorrent-lsd ceph ceph-mon cfengine cockpit collectd condor-collector ctdb dhcp dhcpv6 dhcpv6-client distcc dns dns-over-tls docker-registry docker-swarm dropbox-lansync elasticsearch etcd-client etcd-server finger foreman foreman-proxy freeipa-4 freeipa-ldap freeipa-ldaps freeipa-replication freeipa-trust ftp galera ganglia-client ganglia-master git grafana gre high-availability http http3 https imap imaps ipp ipp-client ipsec irc ircs iscsi-target isns jellyfin jenkins kadmin kdeconnect kerberos kibana klogin kpasswd kprop kshell kube-api kube-apiserver kube-control-plane kube-controller-manager kube-scheduler kubelet-worker ldap ldaps libvirt libvirt-tls lightning-network llmnr llmnr-tcp llmnr-udp managesieve matrix mdns memcache minidlna mongodb mosh mountd mqtt mqtt-tls ms-wbt mssql murmur mysql nbd netbios-ns nfs nfs3 nmea-0183 nrpe ntp nut openvpn ovirt-imageio ovirt-storageconsole ovirt-vmconsole plex pmcd pmproxy pmwebapi pmwebapis pop3 pop3s postgresql privoxy prometheus proxy-dhcp ptp pulseaudio puppetmaster quassel radius rdp redis redis-sentinel rpc-bind rquotad rsh rsyncd rtsp salt-master samba samba-client samba-dc sane sip sips slp smtp smtp-submission smtps snmp snmptrap spideroak-lansync spotify-sync squid ssdp ssh steam-streaming svdrp svn syncthing syncthing-gui synergy syslog syslog-tls telnet tentacle tftp tile38 tinc tor-socks transmission-client upnp-client vdsm vnc-server wbem-http wbem-https wireguard ws-discovery ws-discovery-client ws-discovery-tcp ws-discovery-udp wsman wsmans xdmcp xmpp-bosh xmpp-client xmpp-local xmpp-server zabbix-agent zabbix-server zerotier
+```
+
 ### Firewalld desde la linea de comandos
+
+**Comandos para Iniciar y Habilitar**
 
 Para inciar firewalld, ejecutar:
 ```
@@ -83,6 +91,8 @@ También puede ejecutar el domando para inicar y habilitar firewalld
 # systemctl enable --now firewalld
 ```
 
+**Comandos para detener y deshabilitar**
+
 Para detener firewalld, ejecutar:
 ```
 # systemctl stop firewalld
@@ -97,6 +107,189 @@ Para asegurarse que firewalld no pueda iniciarse, ejecutar:
 ```
 # systemctl mask firewalld
 ```
+
+**Comandos para ver estado**
+
+Para ver el estado del servicio podemos ejecutar:
+```
+# firewall-cmd --check-config
+success
+```
+```
+# firewall-cmd --state 
+running
+```
+```
+# systemctl status firewalld
+● firewalld.service - firewalld - dynamic firewall daemon
+     Loaded: loaded (/usr/lib/systemd/system/firewalld.service; enabled; vendor preset: enabled)
+     Active: active (running) since Wed 2023-02-15 22:12:12 -05; 24h ago
+       Docs: man:firewalld(1)
+   Main PID: 840 (firewalld)
+      Tasks: 4 (limit: 23116)
+     Memory: 49.9M
+        CPU: 1.066s
+     CGroup: /system.slice/firewalld.service
+             └─840 /usr/bin/python3 -s /usr/sbin/firewalld --nofork --nopid
+
+Feb 15 22:10:54 server09.opennova.pe systemd[1]: Starting firewalld - dynamic firewall daemon...
+```
+
+**Comandos de administacion firewalld**
+
+Para listar informacion relevante de la zona por defecto, ejecutar:
+```
+# firewall-cmd --list-all
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens161 ens256
+  sources: 
+  services: dhcpv6-client ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+```
+
+Para listar informacion de todas las zonas, ejecutar:
+```
+# firewall-cmd --list-all-zones
+```
+
+Para listar informacion de una zona especifica, ejecutar:
+```
+# firewall-cmd --list-all --zone=internal
+internal
+  target: default
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: dhcpv6-client mdns samba-client ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+```
+
+**Comandos para gestionar servicios**
+
+Para listar los servicios de la zona por defecto, ejecutar:
+```
+# firewall-cmd --list-services 
+```
+
+Para permitir un servicio en la zona por defecto, ejecutar:
+```
+# firewall-cmd --add-service=<service-name>
+```
+
+Para permitir un mas de un servicio en la zona por defecto, ejecutar:
+```
+# firewall-cmd --add-service={service-name1,server-name2}
+```
+
+Para hacer las configuraciones persistentes, ejecutar:
+```
+# firewall-cmd --runtime-to-permanent
+```
+
+Tambien puede ejecutar la opcion de permanent y la opcion de reload para recargar la configuracion
+```
+# firewall-cmd --permanent --add-service=<service-name>
+```
+
+```
+# firewall-cmd --reload
+```
+
+Para remover el permiso de un servicio en la zona por defecto, ejecutar:
+```
+# firewall-cmd --remove-service=<service-name>
+```
+
+Para hacer las configuraciones persistentes, ejecutar:
+```
+# firewall-cmd --runtime-to-permanent
+```
+
+Tambien puede ejecutar la opcion de permanent y la opcion de reload para recargar la configuracion
+```
+# firewall-cmd --permanent --remove-service=<service-name>
+```
+
+```
+# firewall-cmd --reload
+```
+
+
+**Comandos para gestionar puertos**
+
+Para permitir un puerto en la zona por defecto, ejecutar:
+```
+# firewall-cmd --add-port=port-number/port-type
+```
+
+Nota: El tipo de puerto puede ser **tcp, udp, sctp, dccp**
+
+Para permitir un mas de un servicio en la zona por defecto, ejecutar:
+```
+# firewall-cmd --add-port={port-number1/port-type,port-number2/port-type}
+```
+
+Para hacer las configuraciones persistentes, ejecutar:
+```
+# firewall-cmd --runtime-to-permanent
+```
+
+Tambien puede ejecutar la opcion de permanent y la opcion de reload para recargar la configuracion
+```
+# firewall-cmd --permanent --add-port=port-number/port-type
+```
+
+```
+# firewall-cmd --reload
+```
+
+Para remover el permiso de un puerto en la zona por defecto, ejecutar:
+```
+# firewall-cmd --remove-port=port-number/port-type
+```
+
+Para hacer las configuraciones persistentes, ejecutar:
+```
+# firewall-cmd --runtime-to-permanent
+```
+
+Tambien puede ejecutar la opcion de permanent y la opcion de reload para recargar la configuracion
+```
+# firewall-cmd --permanent --remove-port=port-number/port-type
+```
+
+```
+# firewall-cmd --reload
+```
+
+
+
+
+
+
+
+Para listar los puertos de la zona por defecto, ejecutar:
+```
+# firewall-cmd --list-ports
+```
+
+
 
 # Configuración Servicios y Puertos con SELinux. (Teoría - Demostración)
 
