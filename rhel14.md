@@ -1220,7 +1220,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 * El punto de montaje  sera **fdata02**
 * Debe iniciar de forma persistente
 * Crear la **particion logica /dev/sdb5** con **1G** de espacio
-* El formato de archivos sera **swap**
+* El formato de archivos sera **swap** , label fswap01
 * La **prioridad** sera **2**
 * Debe iniciar de forma persistente
 2. Utilizando **gdisk** y **GPT** crear particiones en el disco **/dev/sdc** conforme a lo siguiente:
@@ -1233,7 +1233,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 * El punto de montaje  sera **gdata02**
 * Debe iniciar de forma persistente
 * Crear la **particion primaria /dev/sdc3** con **1G** de espacio
-* El formato de archivos sera **swap**
+* El formato de archivos sera **swap** , label gswap01
 * La **prioridad** sera **4**
 * Debe iniciar de forma persistente
 3. Utilizando **parted** y **GPT** crear particiones en el disco **/dev/sdd** conforme a lo siguiente:
@@ -1246,7 +1246,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 * El punto de montaje  sera **pdata02**
 * Debe iniciar de forma persistente
 * Crear la **particion primaria /dev/sdd3** con **1G** de espacio
-* El formato de archivos sera **swap**
+* El formato de archivos sera **swap** , label pswap01
 * La prioridad sera **8**
 * Debe iniciar de forma persistente
 
@@ -1258,6 +1258,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 <br>
 
 **Solución:**
+
 1. Utilizando **fdisk** y **MBR** crear particiones en el disco **/dev/sdb** conforme a lo siguiente:
 
 * Crear 2 particiones primarias (/dev/sdb1, /dev/sdb2) y 1 logica (/dev/sdb5)
@@ -1394,6 +1395,11 @@ UUID=6c6cdce3-c195-4500-860b-e8431974e4f2 /fdata02 xfs defaults 0 0
 UUID=5515c83f-2ffa-4c0b-b96d-8781d5fa530e swap swap pri=2 0 0 
 ```
 
+* Recargar los daemons de systemd
+```
+# systemctl daemon-reload
+```
+
 * Habilitar particones y swap
 
 Para las particiones Linux, ejecutar:
@@ -1419,7 +1425,150 @@ Filename                                Type            Size            Used    
 
 2. Utilizando **gdisk** y **GPT** crear particiones en el disco **/dev/sdc** conforme a lo siguiente:
 
+* Crear 2 particiones primarias (/dev/sdc1, /dev/sdc2, /dev/sdc3)
+```
+# gdisk /dev/sdc 
+GPT fdisk (gdisk) version 1.0.7
 
+Partition table scan:
+  MBR: not present
+  BSD: not present
+  APM: not present
+  GPT: not present
+
+Creating new GPT entries in memory.
+
+Command (? for help): n
+Partition number (1-128, default 1): 1
+First sector (34-10485726, default = 2048) or {+-}size{KMGTP}: 
+Last sector (2048-10485726, default = 10485726) or {+-}size{KMGTP}: +1G
+Current type is 8300 (Linux filesystem)
+Hex code or GUID (L to show codes, Enter = 8300): 
+Changed type of partition to 'Linux filesystem'
+
+Command (? for help): n
+Partition number (2-128, default 2): 2
+First sector (34-10485726, default = 2099200) or {+-}size{KMGTP}: 
+Last sector (2099200-10485726, default = 10485726) or {+-}size{KMGTP}: +1G
+Current type is 8300 (Linux filesystem)
+Hex code or GUID (L to show codes, Enter = 8300): 
+Changed type of partition to 'Linux filesystem'
+
+Command (? for help): n
+Partition number (3-128, default 3): 3
+First sector (34-10485726, default = 4196352) or {+-}size{KMGTP}: 
+Last sector (4196352-10485726, default = 10485726) or {+-}size{KMGTP}: +1G
+Current type is 8300 (Linux filesystem)
+Hex code or GUID (L to show codes, Enter = 8300): 8200
+Changed type of partition to 'Linux swap'
+```
+
+* Revisar la tabla de parciones y validar
+```
+Command (? for help): p
+Disk /dev/sdc: 10485760 sectors, 5.0 GiB
+Model: Virtual disk    
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 1E3924B3-2FEE-48F9-A59C-814C9163A983
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 10485726
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 4194237 sectors (2.0 GiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048         2099199   1024.0 MiB  8300  Linux filesystem
+   2         2099200         4196351   1024.0 MiB  8300  Linux filesystem
+   3         4196352         6293503   1024.0 MiB  8200  Linux swap
+```
+
+* Grabar, actualizar informacion al kernel y consultar particiones
+```
+Command (? for help): w
+
+Final checks complete. About to write GPT data. THIS WILL OVERWRITE EXISTING
+PARTITIONS!!
+
+Do you want to proceed? (Y/N): Y
+OK; writing new GUID partition table (GPT) to /dev/sdc.
+The operation has completed successfully.
+```
+```
+# udevadm settle
+```
+```
+# cat /proc/partitions | grep sdc
+   8       32    5242880 sdc
+   8       33    1048576 sdc1
+   8       34    1048576 sdc2
+   8       35    1048576 sdc3
+```
+
+* Particionar particones primarias con ext4 y xfs. La logica sera para swap.
+```
+# mkfs.ext4 /dev/sdc1 -L gdata01
+```
+```
+# mkfs.xfs /dev/sdc2 -L gdata02
+```
+```
+# mkswap /dev/sdc3 -L gswap01
+```
+
+* Crear los puntos de montaje
+```
+# mkdir -pv /gdata0{1..2}
+mkdir: created directory '/gdata01'
+mkdir: created directory '/gdata02'
+```
+
+* Configurar el archivo /etc/fstab
+
+Consultar particiones
+```
+# blkid | sort | grep sdc
+/dev/sdc1: LABEL="gdata01" UUID="72e90a77-6fde-49cd-8bd4-54ef6b3ccc83" TYPE="ext4" PARTLABEL="Linux filesystem" PARTUUID="679682a8-caf2-436f-ba17-d98b61bafb53"
+/dev/sdc2: LABEL="gdata02" UUID="15f41327-aa81-4c27-a4c5-898ceee7039a" TYPE="xfs" PARTLABEL="Linux filesystem" PARTUUID="492c9186-726e-4750-92b5-0b837f958e0a"
+/dev/sdc3: LABEL="gswap01" UUID="210a141f-b545-4b42-ade0-3c750295f3f6" TYPE="swap" PARTLABEL="Linux swap" PARTUUID="c6727bdc-fda1-419e-8675-132ade056564"
+```
+
+Al final del archivo /etc/fstab colocar:
+```
+...
+# PARTICIONES CREADAS CON GDISK
+UUID=72e90a77-6fde-49cd-8bd4-54ef6b3ccc83 /gdata01 ext4 defaults 0 0
+UUID=15f41327-aa81-4c27-a4c5-898ceee7039a /gdata02 xfs defaults 0 0
+UUID=210a141f-b545-4b42-ade0-3c750295f3f6 swap swap pri=4 0 0
+```
+
+* Recargar los daemons de systemd
+```
+# systemctl daemon-reload
+```
+
+* Habilitar particones y swap
+
+Para las particiones Linux, ejecutar:
+```
+# mount -a
+```
+```
+# df -h | grep gdata*
+/dev/sdc1              974M   24K  907M   1% /gdata01
+/dev/sdc2             1014M   40M  975M   4% /gdata02
+```
+
+Para las particiones swap, ejecutar:
+```
+# swapon -a
+```
+```
+# swapon -s
+Filename                                Type            Size            Used            Priority
+/dev/dm-1                               partition       2097148         0               -2
+/dev/sdb5                               partition       1048572         0               2
+/dev/sdc3                               partition       1048572         0               4
+```
 
 
 
