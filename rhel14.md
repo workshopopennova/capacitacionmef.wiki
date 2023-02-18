@@ -1677,5 +1677,9 @@ Filename                                Type            Size            Used    
 /dev/sdd3                               partition       976892          0               8
 ```
 
+Reiniciar y validar
+```
+# reboot
+```
 
 <p><br><a href="rhel">volver</a></p>
