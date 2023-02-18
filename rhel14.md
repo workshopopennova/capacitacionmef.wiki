@@ -354,6 +354,11 @@ UUID=994cc94a-94f7-4a30-a1e4-c53b198b884f /fdata01 ext4 defaults 0 0
 UUID=c0682719-a2ba-4222-b0cf-911685f15ae8 /fdata02 xfs defaults 0 0
 ```
 
+* Refresque systemd para que registre la nueva configuracion.
+```
+# systemctl daemon-reload
+```
+
 * Validar el archivo /etc/fstab
 ```
 # grep .*fdata* /etc/fstab 
@@ -560,6 +565,11 @@ UUID=e4c9e24c-8449-453f-a790-a88e2063dc30 /gdata01 ext4 defaults 0 0
 UUID=7eb5f2ca-31da-4be7-a19d-67b308ad20e7 /gdata02 xfs defaults 0 0
 ```
 
+* Refresque systemd para que registre la nueva configuracion.
+```
+# systemctl daemon-reload
+```
+
 * Validar el archivo /etc/fstab
 ```
 # grep .*gdata* /etc/fstab 
@@ -713,6 +723,11 @@ UUID=9dbd73c7-5297-46ef-88f4-3e23ac7107b9 /pdata01 ext4 defaults 0 0
 UUID=f9c63b15-b527-4cb4-8379-7df39cefb6d1 /pdata02 xfs defaults 0 0
 ```
 
+* Refresque systemd para que registre la nueva configuracion.
+```
+# systemctl daemon-reload
+```
+
 * Validar el archivo /etc/fstab
 ```
 # grep .*pdata /etc/fstab 
@@ -744,13 +759,191 @@ tmpfs                  366M  8.0K  366M   1% /run/user/0
 /dev/sdd2              948M   39M  909M   5% /pdata02
 ```
 
+Al final de todas estas operaciones reiniciar el servidor para validar que inicie correctamente.
+```
+# reboot
+```
+
 # Configuración de particionamiento Swap. (Teoría - Demostración)
 
 **Objetivos**:
   Después de completar esta sección el estudiante estará preparado para:
 * Verificar y Realizar configuraciones de particionamiento Swap mediante el uso de la linea de comandos.
 
-## Configuración de  redes con NetworkManager - nmcli. (Teoría - Demostración).
+## Administración de memoria swap. (Teoría - Demostración).
+La memoria swap es un área del disco bajo el control del subsistema de administración de memoria del kernel Linux. El kernel usa espacio de intercambio (swap) para complementar la memoria RAM del sistema al contener páginas inactivas en la memoria. La memoria virtual de un sistema abarca la memoria RAM del sistema y el espacio de intercambio (swap) combinados.
+
+Dado que las áreas de intercambio (swap) residen en el disco, el intercambio es lento cuando se lo compara con la memoria RAM. Si bien el espacio de intercambio (swap) aumenta la memoria RAM del sistema, no debe considerar el espacio de intercambio como una solución sostenible para una RAM insuficiente para su carga de trabajo.
+
+**Recomendaciones de memoria RAM y espacio de intercambio (swap)**
+| Memoria RAM | SWAP |
+| --- | --- |
+| 2 GB o menos | Dos veces la memoria RAM|
+| Entre 2 GB y 8 GB| Igual que la memoria RAM |
+| Entre 8 GB y 64 GB| Al menos 4 GB|
+| Más de 64 GB| Al menos 4 GB|
+
+### Comandos para ver memoria
+Puede consultar la memoria del sistema con los siguientes comandos:
+```
+# free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3654         523        3130          12         233        3130
+Swap:           2047           0        2047
+```
+
+```
+# cat /proc/meminfo 
+MemTotal:        3742216 kB
+MemFree:         3205344 kB
+MemAvailable:    3205424 kB
+Buffers:           13788 kB
+Cached:           181608 kB
+SwapCached:            0 kB
+...
+```
+
+Para activar la memoria swap utilizar
+```
+# swapon <device>
+```
+
+Para desactivar la memoria swap utilizar
+```
+# swapoff <device>
+```
+
+Para listar la memoria swap utilizar
+```
+# swapon -s
+```
+
+### Configurando memoria Swap con fdisk y MBR (Demostración)
+Para adicionar memoria swap a su sistema debe primero tener una partición creada, para esta demostración utilizaremos la partición lógica creada en la sección anterior.
+
+Nota: Si reinicio su sistema verifique cual es su disco particionado con fdisk, los discos pueden cambiar de orden al reinicio por lo que tiene que inspeccionar como lo ha reconocido el sistema. En el caso de esta demostración el disco /dev/sdb paso a ser /dev/sdc, por eso es muy importante utilizar los identificadores únicos de disco al momento de registrarlos en el archivo /etc/fstab.
+
+* Verificar cual es el disco que fue particionado con fdisk
+```
+# blkid | grep fdata*
+/dev/sdc2: LABEL="fdata02" UUID="c0682719-a2ba-4222-b0cf-911685f15ae8" TYPE="xfs" PARTUUID="d5037329-02"
+/dev/sdc1: LABEL="fdata01" UUID="994cc94a-94f7-4a30-a1e4-c53b198b884f" TYPE="ext4" PARTUUID="d5037329-01"
+```
+
+* Verificar que este disco tenga la partición lógica  configurada en la sección anterior
+```
+# fdisk /dev/sdc
+
+Welcome to fdisk (util-linux 2.37.4).
+Changes will remain in memory only, until you decide to write them.
+Be careful before using the write command.
+
+This disk is currently in use - repartitioning is probably a bad idea.
+It's recommended to umount all file systems, and swapoff all swap
+partitions on this disk.
+
+
+Command (m for help): p
+
+Disk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors
+Disk model: Virtual disk    
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0xd5037329
+
+Device     Boot   Start      End Sectors Size Id Type
+/dev/sdc1          2048  2099199 2097152   1G 83 Linux
+/dev/sdc2       2099200  4196351 2097152   1G 83 Linux
+/dev/sdc3       4196352 10485759 6289408   3G  5 Extended
+/dev/sdc5       4198400  6295551 2097152   1G 83 Linux
+```
+
+* Configurar el id 82 a la partición /dev/sdc5
+```
+Command (m for help): t
+Partition number (1-3,5, default 5): 5
+Hex code or alias (type L to list all): L
+
+00 Empty            24 NEC DOS          81 Minix / old Lin  bf Solaris        
+01 FAT12            27 Hidden NTFS Win  82 Linux swap / So  c1 DRDOS/sec (FAT-
+02 XENIX root       39 Plan 9           83 Linux            c4 DRDOS/sec (FAT-
+03 XENIX usr        3c PartitionMagic   84 OS/2 hidden or   c6 DRDOS/sec (FAT-
+04 FAT16 <32M       40 Venix 80286      85 Linux extended   c7 Syrinx         
+05 Extended         41 PPC PReP Boot    86 NTFS volume set  da Non-FS data    
+06 FAT16            42 SFS              87 NTFS volume set  db CP/M / CTOS / .
+07 HPFS/NTFS/exFAT  4d QNX4.x           88 Linux plaintext  de Dell Utility   
+08 AIX              4e QNX4.x 2nd part  8e Linux LVM        df BootIt         
+09 AIX bootable     4f QNX4.x 3rd part  93 Amoeba           e1 DOS access     
+0a OS/2 Boot Manag  50 OnTrack DM       94 Amoeba BBT       e3 DOS R/O        
+0b W95 FAT32        51 OnTrack DM6 Aux  9f BSD/OS           e4 SpeedStor      
+0c W95 FAT32 (LBA)  52 CP/M             a0 IBM Thinkpad hi  ea Linux extended 
+0e W95 FAT16 (LBA)  53 OnTrack DM6 Aux  a5 FreeBSD          eb BeOS fs        
+0f W95 Ext'd (LBA)  54 OnTrackDM6       a6 OpenBSD          ee GPT            
+10 OPUS             55 EZ-Drive         a7 NeXTSTEP         ef EFI (FAT-12/16/
+11 Hidden FAT12     56 Golden Bow       a8 Darwin UFS       f0 Linux/PA-RISC b
+12 Compaq diagnost  5c Priam Edisk      a9 NetBSD           f1 SpeedStor      
+14 Hidden FAT16 <3  61 SpeedStor        ab Darwin boot      f4 SpeedStor      
+16 Hidden FAT16     63 GNU HURD or Sys  af HFS / HFS+       f2 DOS secondary  
+17 Hidden HPFS/NTF  64 Novell Netware   b7 BSDI fs          fb VMware VMFS    
+18 AST SmartSleep   65 Novell Netware   b8 BSDI swap        fc VMware VMKCORE 
+1b Hidden W95 FAT3  70 DiskSecure Mult  bb Boot Wizard hid  fd Linux raid auto
+1c Hidden W95 FAT3  75 PC/IX            bc Acronis FAT32 L  fe LANstep        
+1e Hidden W95 FAT1  80 Old Minix        be Solaris boot     ff BBT            
+
+Aliases:
+   linux          - 83
+   swap           - 82
+   extended       - 05
+   uefi           - EF
+   raid           - FD
+   lvm            - 8E
+   linuxex        - 85
+Hex code or alias (type L to list all): 82
+
+Changed type of partition 'Linux' to 'Linux swap / Solaris'.
+```
+
+* Verificar que la partición lógica /dev/sdc5 tenga el id 82
+```
+Command (m for help): p
+Disk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors
+Disk model: Virtual disk    
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0xd5037329
+
+Device     Boot   Start      End Sectors Size Id Type
+/dev/sdc1          2048  2099199 2097152   1G 83 Linux
+/dev/sdc2       2099200  4196351 2097152   1G 83 Linux
+/dev/sdc3       4196352 10485759 6289408   3G  5 Extended
+/dev/sdc5       4198400  6295551 2097152   1G 82 Linux swap / Solaris
+```
+
+**Nota: Esta configuración es netamente administrativa para mantener un orden como buenas practicas.**
+
+* Formatear la partición lógica /dev/sdc5 y darle formato para swap. Adicionalmente dele una etiqueta de fswap01.
+```
+# mkswap /dev/sdc5 -L fswap01
+Setting up swapspace version 1, size = 1024 MiB (1073737728 bytes)
+LABEL=fswap01, UUID=61f790bb-b3f8-4ca4-b606-6f8882e5be11
+```
+
+* Configurar el archivo /etc/fstab para que el montaje de esta partición sea persistente al reinicio.
+
+Al final del archivo agregar
+```
+# SWAP CREADA CON FDISK
+UUID=61f790bb-b3f8-4ca4-b606-6f8882e5be11 swap swap defaults 0 0
+```
+
+
+
+
+
 
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
