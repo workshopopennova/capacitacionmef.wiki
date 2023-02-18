@@ -585,73 +585,34 @@ tmpfs                  366M  8.0K  366M   1% /run/user/0
 ### Particionando discos con GPT (Demostración)
 La herramienta parted nos permite particionar tablas de particiones MBR y GPT, en esta demostración la utilizaremos para crear una tabla de particionamiento de tipo GPT.
 
-* Crear 3 particiones primarias de 1GB cada una en el disco /dev/sdd, con tabla de particiones GPT.
+* Indicar que el disco /dev/sdd sera tratado como GPT
 ```
-# gdisk /dev/sdc 
-GPT fdisk (gdisk) version 1.0.7
+# parted /dev/sdd mklabel GPT
+Information: You may need to update /etc/fstab.
+```
 
-Partition table scan:
-  MBR: not present
-  BSD: not present
-  APM: not present
-  GPT: not present
-
-Creating new GPT entries in memory.
-
-Command (? for help): n
-Partition number (1-128, default 1): 
-First sector (34-10485726, default = 2048) or {+-}size{KMGTP}: 
-Last sector (2048-10485726, default = 10485726) or {+-}size{KMGTP}: +1G
-Current type is 8300 (Linux filesystem)
-Hex code or GUID (L to show codes, Enter = 8300): 
-Changed type of partition to 'Linux filesystem'
-
-Command (? for help): n
-Partition number (2-128, default 2): 
-First sector (34-10485726, default = 2099200) or {+-}size{KMGTP}: 
-Last sector (2099200-10485726, default = 10485726) or {+-}size{KMGTP}: +1G
-Current type is 8300 (Linux filesystem)
-Hex code or GUID (L to show codes, Enter = 8300): 
-Changed type of partition to 'Linux filesystem'
-
-Command (? for help): n
-Partition number (3-128, default 3): 
-First sector (34-10485726, default = 4196352) or {+-}size{KMGTP}: 
-Last sector (4196352-10485726, default = 10485726) or {+-}size{KMGTP}: +1G
-Current type is 8300 (Linux filesystem)
-Hex code or GUID (L to show codes, Enter = 8300): 
-Changed type of partition to 'Linux filesystem'
+* Crear 2 particiones primarias de 1GB cada una en el disco /dev/sdd, con tabla de particiones GPT.
+```
+# parted /dev/sdd mkpart pdata01 ext4 2048s 1001MB
+Information: You may need to update /etc/fstab.
+```
+```
+# parted /dev/sdd mkpart pdata02 xfs 1001MB 2002MB
+Information: You may need to update /etc/fstab.
 ```
 
 * Imprimir las particiones creadas con la herramienta gdisk
 ```
-Command (? for help): p
-Disk /dev/sdc: 10485760 sectors, 5.0 GiB
-Model: Virtual disk    
-Sector size (logical/physical): 512/512 bytes
-Disk identifier (GUID): BEF38075-6BA9-4A26-900A-5C14029D3AB9
-Partition table holds up to 128 entries
-Main partition table begins at sector 2 and ends at sector 33
-First usable sector is 34, last usable sector is 10485726
-Partitions will be aligned on 2048-sector boundaries
-Total free space is 4194237 sectors (2.0 GiB)
+# parted -l | grep -A9 /dev/sdd
+Error: /dev/sde: unrecognised disk label
+Disk /dev/sdd: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags: 
 
-Number  Start (sector)    End (sector)  Size       Code  Name
-   1            2048         2099199   1024.0 MiB  8300  Linux filesystem
-   2         2099200         4196351   1024.0 MiB  8300  Linux filesystem
-   3         4196352         6293503   1024.0 MiB  8300  Linux filesystem
-```
-
-Para grabar los cambios presionamos w de write, sino esta seguro de sus cambios puede presionar q de quit para salir sin guardar cambios.
-```
-Command (? for help): w
-
-Final checks complete. About to write GPT data. THIS WILL OVERWRITE EXISTING
-PARTITIONS!!
-
-Do you want to proceed? (Y/N): Y
-OK; writing new GUID partition table (GPT) to /dev/sdc.
-The operation has completed successfully.
+Number  Start   End     Size    File system  Name     Flags
+ 1      1049kB  1001MB  1000MB               pdata01
+ 2      1001MB  2002MB  1000MB               pdata02
 ```
 
 * Ejecutar el comando partprobe o udevadm settle para informar al kernel que hay una nueva partición
@@ -678,51 +639,53 @@ major minor  #blocks  name
    8       19          0 sdb3
    8       21    1048576 sdb5
    8       48    5242880 sdd
+   8       49     976896 sdd1
+   8       50     976896 sdd2
    8       64    5242880 sde
   11        0    1048575 sr0
  253        0   17207296 dm-0
  253        1    2097152 dm-1
 ```
 
-* Formatear las 2 particiones primarias /dev/sdc1 y /dev/sdc2 con los formatos de archivos ext4 y xfs y con las etiquetas de gdata01 y gdata02 respectivamente.
+* Formatear las 2 particiones primarias /dev/sdd1 y /dev/sdd2 con los formatos de archivos ext4 y xfs y con las etiquetas de pdata01 y pdata02 respectivamente.
 
-Formateando /dev/sdc1
+Formateando /dev/sdd1
 ```
-# mkfs.ext4 /dev/sdc1 -L gdata01
+# mkfs.ext4 /dev/sdd1 -L pdata01
 mke2fs 1.46.5 (30-Dec-2021)
 Discarding device blocks: done                            
-Creating filesystem with 262144 4k blocks and 65536 inodes
-Filesystem UUID: e4c9e24c-8449-453f-a790-a88e2063dc30
+Creating filesystem with 244224 4k blocks and 61056 inodes
+Filesystem UUID: 9dbd73c7-5297-46ef-88f4-3e23ac7107b9
 Superblock backups stored on blocks: 
         32768, 98304, 163840, 229376
 
 Allocating group tables: done                            
 Writing inode tables: done                            
-Creating journal (8192 blocks): done
+Creating journal (4096 blocks): done
 Writing superblocks and filesystem accounting information: done
 ```
 
-Formateando /dev/sdc2
+Formateando /dev/sdd2
 ```
-# mkfs.xfs /dev/sdc2 -L gdata02
-meta-data=/dev/sdc2              isize=512    agcount=4, agsize=65536 blks
+# mkfs.xfs /dev/sdd2 -L pdata02
+meta-data=/dev/sdd2              isize=512    agcount=4, agsize=61056 blks
          =                       sectsz=512   attr=2, projid32bit=1
          =                       crc=1        finobt=1, sparse=1, rmapbt=0
          =                       reflink=1    bigtime=1 inobtcount=1
-data     =                       bsize=4096   blocks=262144, imaxpct=25
+data     =                       bsize=4096   blocks=244224, imaxpct=25
          =                       sunit=0      swidth=0 blks
 naming   =version 2              bsize=4096   ascii-ci=0, ftype=1
-log      =internal log           bsize=4096   blocks=2560, version=2
+log      =internal log           bsize=4096   blocks=1566, version=2
          =                       sectsz=512   sunit=0 blks, lazy-count=1
 realtime =none                   extsz=4096   blocks=0, rtextents=0
 Discarding blocks...Done.
 ```
 
-* Crear los puntos de montaje /gdata01 y /gdata02
+* Crear los puntos de montaje /pdata01 y /pdata02
 ```
-# mkdir -pv /gdata01 /gdata02
-mkdir: created directory '/gdata01'
-mkdir: created directory '/gdata02'
+# mkdir -pv /pdata01 /pdata02
+mkdir: created directory '/pdata01'
+mkdir: created directory '/pdata02'
 ```
 
 * Configurar el archivo /etc/fstab para que el montaje de estas particiones sea persistente al reinicio.
@@ -730,16 +693,16 @@ mkdir: created directory '/gdata02'
 Al final del archivo agregar
 ```
 ...
-# PARTICIONES CREADAS CON GDISK
-UUID=e4c9e24c-8449-453f-a790-a88e2063dc30 /gdata01 ext4 defaults 0 0 
-UUID=7eb5f2ca-31da-4be7-a19d-67b308ad20e7 /gdata02 xfs defaults 0 0
+# PARTICIONES CREADAS CON PARTED
+UUID=9dbd73c7-5297-46ef-88f4-3e23ac7107b9 /pdata01 ext4 defaults 0 0
+UUID=f9c63b15-b527-4cb4-8379-7df39cefb6d1 /pdata02 xfs defaults 0 0
 ```
 
 * Validar el archivo /etc/fstab
 ```
-# grep .*gdata* /etc/fstab 
-UUID=e4c9e24c-8449-453f-a790-a88e2063dc30 /gdata01 ext4 defaults 0 0 
-UUID=7eb5f2ca-31da-4be7-a19d-67b308ad20e7 /gdata02 xfs defaults 0 0
+# grep .*pdata /etc/fstab 
+UUID=9dbd73c7-5297-46ef-88f4-3e23ac7107b9 /pdata01 ext4 defaults 0 0
+UUID=f9c63b15-b527-4cb4-8379-7df39cefb6d1 /pdata02 xfs defaults 0 0
 ```
 
 * Ejecutar el comando mount para que lea el archivo /etc/fstab, en esta oportunidad las particiones configuradas deben montarse de forma predeterminada.
@@ -762,20 +725,9 @@ tmpfs                  366M  8.0K  366M   1% /run/user/0
 /dev/sdb2             1014M   40M  975M   4% /fdata02
 /dev/sdc1              974M   24K  907M   1% /gdata01
 /dev/sdc2             1014M   40M  975M   4% /gdata02
+/dev/sdd1              921M   24K  857M   1% /pdata01
+/dev/sdd2              948M   39M  909M   5% /pdata02
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 # Configuración de particionamiento Swap. (Teoría - Demostración)
 
