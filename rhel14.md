@@ -128,7 +128,7 @@ major minor  #blocks  name
  253        1    2097152 dm-1
 ```
 
-### Particionando discos con MBR (Demostración)
+### Particionando discos con fdisk y MBR (Demostración)
 La herramienta fdisk en sus ultimas versiones nos permite particionar tanto tablas de particiones MBR como GPT, en esta demostración la utilizaremos para crear una tabla de particionamiento de tipo MBR.
 
 * Crear 2 particiones primarias de 1GB cada una en el disco /dev/sdb, con tabla de particiones MBR.
@@ -399,7 +399,7 @@ tmpfs                  366M  8.0K  366M   1% /run/user/0
 /dev/sdb2             1014M   40M  975M   4% /fdata02
 ```
 
-### Particionando discos con GPT (Demostración)
+### Particionando discos gdisk con GPT (Demostración)
 La herramienta gdisk nos permite particionar tablas de particiones GPT, en esta demostración la utilizaremos para crear una tabla de particionamiento de tipo GPT.
 
 * Crear 3 particiones primarias de 1GB cada una en el disco /dev/sdc, con tabla de particiones GPT.
@@ -533,6 +533,14 @@ log      =internal log           bsize=4096   blocks=2560, version=2
          =                       sectsz=512   sunit=0 blks, lazy-count=1
 realtime =none                   extsz=4096   blocks=0, rtextents=0
 Discarding blocks...Done.
+```
+
+* Ejecutar el comando blkid para obtener la información de las particiones.
+```
+# blkid | sort | grep ^/dev/sdc
+/dev/sdc1: LABEL="gdata01" UUID="e4c9e24c-8449-453f-a790-a88e2063dc30" TYPE="ext4" PARTLABEL="Linux filesystem" PARTUUID="72e4148d-0ca5-418b-a5dc-c632218015d7"
+/dev/sdc2: LABEL="gdata02" UUID="7eb5f2ca-31da-4be7-a19d-67b308ad20e7" TYPE="xfs" PARTLABEL="Linux filesystem" PARTUUID="e7412174-7490-434a-b829-ce03b37b0219"
+/dev/sdc3: PARTLABEL="Linux filesystem" PARTUUID="d4c507b0-1a9f-4d15-881a-f0510b189840"
 ```
 
 * Crear los puntos de montaje /gdata01 y /gdata02
@@ -679,6 +687,13 @@ log      =internal log           bsize=4096   blocks=1566, version=2
          =                       sectsz=512   sunit=0 blks, lazy-count=1
 realtime =none                   extsz=4096   blocks=0, rtextents=0
 Discarding blocks...Done.
+```
+
+* Ejecutar el comando blkid para obtener la información de las particiones.
+```
+# blkid | sort | grep ^/dev/sdd
+/dev/sdd1: LABEL="pdata01" UUID="9dbd73c7-5297-46ef-88f4-3e23ac7107b9" TYPE="ext4" PARTLABEL="pdata01" PARTUUID="d89ff14a-b78e-47c5-b668-0869adab668f"
+/dev/sdd2: LABEL="pdata02" UUID="f9c63b15-b527-4cb4-8379-7df39cefb6d1" TYPE="xfs" PARTLABEL="pdata02" PARTUUID="0f7f9892-3620-4033-b598-aa4002cb0ef4"
 ```
 
 * Crear los puntos de montaje /pdata01 y /pdata02
