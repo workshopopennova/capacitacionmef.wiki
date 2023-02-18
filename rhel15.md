@@ -614,14 +614,14 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 * Los puntos de montaje son **/lvdata01** y **/lvdata02** respectivamente
 * Configurar de manera persistente en el archivo **/etc/fstab** y montar los volumenes en el sistema
 * Hacer una copia de **/etc/** hacia **/lvdata01** y **/lvdata02** respectivamente.
-4. Extender el volumen de grupo vgdata adicionando el volumen fisico con el disco /dev/sdf
-5. Reducir el volumen de grupo vgdata de tal forma que los volumenes fisicos /dev/sde1 y /dev/sde2 sean removidos y solamente quede /dev/sdf
-6. Extender el volumen logico lvdata01 de tipo ext4 de 224M a 512M
-7. Extender el volumen logico lvdata02 de tipo xfs de 224M a 512M
+4. Extender el volumen de grupo **vgdata** adicionando el volumen físico con el disco **/dev/sdf**
+5. Reducir el volumen de grupo **vgdata** de tal forma que los volúmenes físicos **/dev/sde1** y **/dev/sde2** sean removidos y solamente quede **/dev/sdf**
+6. Extender el volumen lógico **lvdata01** de tipo **ext4** de **224M** a **512M**
+7. Extender el volumen lógico **lvdata02** de tipo **xfs** de **224M** a **512M**
 
 **Nota:**
-* Para este laboratorio puede utilizar como referencia la seccion de demostraciones de la sesion.
-* El solucionario estara en un formato simplificado.
+* Para este laboratorio puede utilizar como referencia la sección de demostraciones de la sesión.
+* El solucionario estará en un formato simplificado.
 * Solo si formateado las particiones durante las explicacion para reutilizarlas ejecutar wipefs -a
 
 <br>
