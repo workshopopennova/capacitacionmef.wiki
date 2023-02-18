@@ -56,6 +56,8 @@ La creación de un volumen lógico implica la creación de particiones de dispos
 
 **Preparación de dispositivos físicos**
 <br>La partición es opcional cuando ya está presente. Use el comando parted, fdisk o gdisk para crear una nueva partición en el dispositivo físico. Establezca el dispositivo físico en el tipo de partición Linux LVM. Este tipo de código por lo general es 8e para fdisk, 8e00 para gdisk y lvm para parted.
+
+* Con parted
 ```
 # parted /dev/sde mklabel gpt
 ```
@@ -82,6 +84,88 @@ Number  Start   End     Size    File system  Name      Flags
  1      1049kB  1001MB  1000MB               lvdata01  lvm
  2      1001MB  2002MB  1000MB               lvdata02  lvm
 ```
+
+* Con fdisk 
+<br>El procedimiento es como se indica en el capitulo anterior, solamente el tipo cambia
+```
+# fdisk /dev/sdb
+Command (m for help): n
+All space for primary partitions is in use.
+Adding logical partition 6
+First sector (6297600-10485759, default 6297600): 
+Last sector, +/-sectors or +/-size{K,M,G,T,P} (6297600-10485759, default 10485759): +1G
+
+Created a new partition 6 of type 'Linux' and of size 1 GiB.
+
+Command (m for help): t
+Partition number (1-3,5,6, default 6): 6
+Hex code or alias (type L to list all): 8e
+
+Changed type of partition 'Linux' to 'Linux LVM'.
+```
+```
+Command (m for help): p
+Disk /dev/sdb: 5 GiB, 5368709120 bytes, 10485760 sectors
+Disk model: Virtual disk    
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0xd47933dc
+
+Device     Boot   Start      End Sectors Size Id Type
+/dev/sdb1          2048  2099199 2097152   1G  0 Empty
+/dev/sdb2       2099200  4196351 2097152   1G 83 Linux
+/dev/sdb3       4196352 10485759 6289408   3G  5 Extended
+/dev/sdb5       4198400  6295551 2097152   1G 82 Linux swap / Solaris
+/dev/sdb6       6297600  8394751 2097152   1G 8e Linux LVM
+```
+
+* Con gdisk 
+<br>El procedimiento es como se indica en el capitulo anterior, solamente el tipo cambia
+```
+[root@server09 ~]# gdisk /dev/sdc
+GPT fdisk (gdisk) version 1.0.7
+
+Partition table scan:
+  MBR: protective
+  BSD: not present
+  APM: not present
+  GPT: present
+
+Found valid GPT with protective MBR; using GPT.
+
+Command (? for help): n
+Partition number (4-128, default 4): 4
+First sector (34-10485726, default = 6293504) or {+-}size{KMGTP}: 
+Last sector (6293504-10485726, default = 10485726) or {+-}size{KMGTP}: +1G
+Current type is 8300 (Linux filesystem)
+Hex code or GUID (L to show codes, Enter = 8300): 8e00
+Changed type of partition to 'Linux LVM'
+```
+```
+Command (? for help): p
+Disk /dev/sdc: 10485760 sectors, 5.0 GiB
+Model: Virtual disk    
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 1E3924B3-2FEE-48F9-A59C-814C9163A983
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 10485726
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 2097085 sectors (1024.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048         2099199   1024.0 MiB  8300  Linux filesystem
+   2         2099200         4196351   1024.0 MiB  8300  Linux filesystem
+   3         4196352         6293503   1024.0 MiB  8200  Linux swap
+   4         6293504         8390655   1024.0 MiB  8E00  Linux LVM
+```
+
+
+
+
+
 
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
