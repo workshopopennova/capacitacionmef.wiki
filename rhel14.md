@@ -1208,7 +1208,7 @@ Filename                                Type            Size            Used    
 Puede configurar prioridades al momento de asignar memoria swap al sistema, el nivel de prioridad se respeta de mayor a menor.
 
 
-# Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
+# Controlando particiones Linux y Swap.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Crear particiones utilizando fdisk y mbr 2 particiones primarias y 1 logica para swap 
 2. Crear particiones utilizando gdisk y gpt 3 particiones primarias, 2 para particiones 1 para swap
