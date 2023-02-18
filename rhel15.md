@@ -51,12 +51,37 @@ Cada volumen lógico se divide en fragmentos de datos, conocidos como extensione
 **Relación entre Physical Extent y Logical Extent**
 <p align="left"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel023-1.png?raw=true"width="800" height="400"></p>
 
-## Creación de almacenamiento LVM
+## Creación de almacenamiento LVM (Teoría - Demostración)
 La creación de un volumen lógico implica la creación de particiones de dispositivos físicos, volúmenes físicos y grupos de volúmenes. Después de crear un LV, formatee el volumen y móntelo para acceder a él como almacenamiento.
 
-### Preparación de dispositivos físicos
-La partición es opcional cuando ya está presente. Use el comando parted, fdisk o gdisk para crear una nueva partición en el dispositivo físico. Establezca el dispositivo físico en el tipo de partición Linux LVM. Este tipo de código por lo general es 8e para fdisk, 8e00 para gdisk y lvm para parted.
+**Preparación de dispositivos físicos**
+<br>La partición es opcional cuando ya está presente. Use el comando parted, fdisk o gdisk para crear una nueva partición en el dispositivo físico. Establezca el dispositivo físico en el tipo de partición Linux LVM. Este tipo de código por lo general es 8e para fdisk, 8e00 para gdisk y lvm para parted.
+```
+# parted /dev/sde mklabel gpt
+```
+```
+# parted /dev/sde mkpart lvdata01 ext4 1M 1001M
+```
+```
+# parted /dev/sde mkpart lvdata01 xfs 1001M 2002M
+```
+```
+# parted /dev/sde set 1 lvm on
+```
+```
+# parted /dev/sde set 2 lvm on
+```
+```
+# parted -l | grep -A 9 /dev/sde
+Disk /dev/sde: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags: 
 
+Number  Start   End     Size    File system  Name      Flags
+ 1      1049kB  1001MB  1000MB               lvdata01  lvm
+ 2      1001MB  2002MB  1000MB               lvdata02  lvm
+```
 
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
