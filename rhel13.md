@@ -514,10 +514,10 @@ Para eliminar un puerto de un contexto de puerto, ejecutar:
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Configurar sus interfacez de tal manera que utilizen zonas independientes, como se indica a continuacion:
-* ens161 zona public (zona default)
-* ens192 zona internal
-* ens224 zona home
-* ens256 zona work
+* La interfaz ens161 usara la zona public (zona default)
+* La interfaz ens192 usara la zona internal
+* La interfaz ens224 usara la zona home
+* La interfaz ens256 usara la zona work
 * Toda configuracion debe ser persistente.
 2. Permitir la siguiente lista de servicios por zonas:
 * En la zona public permitir los servicios http, https
@@ -543,7 +543,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 
 1. Configurar sus interfacez de tal manera que utilizen zonas independientes, como se indica a continuacion:
 
-ens161 zona public (zona default)
+* La interfaz ens161 usara la zona public (zona default)
 
 Por defecto todas las interfaces estan en la zona public, por lo que ens161 ya esta configurada
 ```
@@ -559,7 +559,7 @@ Warning: ZONE_ALREADY_SET: public
 success
 ```
 
-* ens192 zona internal
+* La interfaz ens192 usara la zona internal
 ```
 # firewall-cmd --permanent --change-interface=ens192 --zone=internal
 The interface is under control of NetworkManager, setting zone to 'internal'.
@@ -581,7 +581,7 @@ public
   interfaces: ens224 ens256 ens161
 ```
 
-* ens224 zona home
+* La interfaz ens224 usara la zona home
 ```
 # firewall-cmd --permanent --change-interface=ens224 --zone=home 
 The interface is under control of NetworkManager, setting zone to 'home'.
@@ -605,7 +605,7 @@ public
   interfaces: ens256 ens161
 ```
 
-* ens256 zona work
+* La interfaz ens256 usara la zona work
 ```
 # firewall-cmd --permanent --change-interface=ens256 --zone=work
 The interface is under control of NetworkManager, setting zone to 'work'.
