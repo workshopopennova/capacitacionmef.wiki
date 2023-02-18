@@ -805,6 +805,9 @@ SwapCached:            0 kB
 
 Para activar la memoria swap utilizar
 ```
+# swapon -a 
+```
+```
 # swapon <device>
 ```
 
@@ -925,6 +928,14 @@ Device     Boot   Start      End Sectors Size Id Type
 
 **Nota: Esta configuración es netamente administrativa para mantener un orden como buenas practicas.**
 
+* Grabar los cambios
+```
+Command (m for help): w
+The partition table has been altered.
+Calling ioctl() to re-read partition table.
+Syncing disks.
+```
+
 * Formatear la partición lógica /dev/sdc5 y darle formato para swap. Adicionalmente dele una etiqueta de fswap01.
 ```
 # mkswap /dev/sdc5 -L fswap01
@@ -940,14 +951,268 @@ Al final del archivo agregar
 UUID=61f790bb-b3f8-4ca4-b606-6f8882e5be11 swap swap defaults 0 0
 ```
 
+* Refresque systemd para que registre la nueva configuracion.
+```
+# systemctl daemon-reload
+```
+
+* Inspeccione el estado de la swap de su sistema
+```
+# swapon -s
+Filename                                Type            Size            Used            Priority
+/dev/dm-1                               partition       2097148         0               -2
+```
+
+* Active la swap configurada
+```
+# swapon -a
+```
+
+* Verifique que pueda visualizar la swap configurada en /dev/sdc5
+```
+# swapon -s
+Filename                                Type            Size            Used            Priority
+/dev/dm-1                               partition       2097148         0               -2
+/dev/sdc5                               partition       1048572         0               -3
+```
 
 
+### Configurando memoria Swap con gdisk y GPT (Demostración)
+Para adicionar memoria swap a su sistema debe primero tener una partición creada, para esta demostración utilizaremos la partición primaria creada en la sección anterior.
 
+Nota: Si reinicio su sistema verifique cual es su disco particionado con gdisk, los discos pueden cambiar de orden al reinicio por lo que tiene que inspeccionar como lo ha reconocido el sistema. En el caso de esta demostración el disco /dev/sdc paso a ser /dev/sdb, por eso es muy importante utilizar los identificadores únicos de disco al momento de registrarlos en el archivo /etc/fstab.
+
+* Verificar cual es el disco que fue particionado con fdisk
+```
+# blkid | grep gdata
+/dev/sdb2: LABEL="gdata02" UUID="7eb5f2ca-31da-4be7-a19d-67b308ad20e7" TYPE="xfs" PARTLABEL="Linux filesystem" PARTUUID="e7412174-7490-434a-b829-ce03b37b0219"
+/dev/sdb1: LABEL="gdata01" UUID="e4c9e24c-8449-453f-a790-a88e2063dc30" TYPE="ext4" PARTLABEL="Linux filesystem" PARTUUID="72e4148d-0ca5-418b-a5dc-c632218015d7"
+```
+
+* Verificar que este disco tenga la partición primaria configurada en la sección anterior
+```
+# gdisk /dev/sdb
+GPT fdisk (gdisk) version 1.0.7
+
+Partition table scan:
+  MBR: protective
+  BSD: not present
+  APM: not present
+  GPT: present
+
+Found valid GPT with protective MBR; using GPT.
+
+Command (? for help): p
+Disk /dev/sdb: 10485760 sectors, 5.0 GiB
+Model: Virtual disk    
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): BEF38075-6BA9-4A26-900A-5C14029D3AB9
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 10485726
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 4194237 sectors (2.0 GiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048         2099199   1024.0 MiB  8300  Linux filesystem
+   2         2099200         4196351   1024.0 MiB  8300  Linux filesystem
+   3         4196352         6293503   1024.0 MiB  8300  Linux filesystem
+```
+
+* Configurar el id 82 a la partición /dev/sdb3
+```
+Command (? for help): t
+Partition number (1-3): 3
+Current type is 8300 (Linux filesystem)
+Hex code or GUID (L to show codes, Enter = 8300): L 
+Type search string, or <Enter> to show all codes: swap
+8200 Linux swap                          a502 FreeBSD swap                      
+a582 Midnight BSD swap                   a901 NetBSD swap                       
+bf02 Solaris swap                        
+Hex code or GUID (L to show codes, Enter = 8300): 8200
+Changed type of partition to 'Linux swap'
+```
+
+* Verificar que la partición lógica /dev/sdc5 tenga el id 82
+```
+Command (? for help): p
+Disk /dev/sdb: 10485760 sectors, 5.0 GiB
+Model: Virtual disk    
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): BEF38075-6BA9-4A26-900A-5C14029D3AB9
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 10485726
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 4194237 sectors (2.0 GiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048         2099199   1024.0 MiB  8300  Linux filesystem
+   2         2099200         4196351   1024.0 MiB  8300  Linux filesystem
+   3         4196352         6293503   1024.0 MiB  8200  Linux swap
+```
+
+**Nota: Esta configuración es netamente administrativa para mantener un orden como buenas practicas.**
+
+* Grabar los cambios
+```
+Command (? for help): w
+
+Final checks complete. About to write GPT data. THIS WILL OVERWRITE EXISTING
+PARTITIONS!!
+
+Do you want to proceed? (Y/N): Y
+OK; writing new GUID partition table (GPT) to /dev/sdb.
+Warning: The kernel is still using the old partition table.
+The new table will be used at the next reboot or after you
+run partprobe(8) or kpartx(8)
+The operation has completed successfully.
+```
+
+* Formatear la partición lógica /dev/sdb3 y darle formato para swap. Adicionalmente dele una etiqueta de gswap01.
+```
+# mkswap /dev/sdb3 -L gswap01
+Setting up swapspace version 1, size = 1024 MiB (1073737728 bytes)
+LABEL=gswap01, UUID=0c367ef1-9840-4141-a978-4dd9f8123b7a
+```
+
+* Configurar el archivo /etc/fstab para que el montaje de esta partición sea persistente al reinicio.
+
+Al final del archivo agregar
+```
+# SWAP CREADA CON GDISK
+UUID=0c367ef1-9840-4141-a978-4dd9f8123b7a swap swap defaults 0 0
+```
+
+* Refresque systemd para que registre la nueva configuracion.
+```
+# systemctl daemon-reload
+```
+
+* Active la swap configurada
+```
+# swapon -a
+```
+
+* Verifique que pueda visualizar la swap configurada en /dev/sdc5
+```
+# swapon -s
+Filename                                Type            Size            Used            Priority
+/dev/dm-1                               partition       2097148         0               -2
+/dev/sdc5                               partition       1048572         0               -3
+/dev/sdb3                               partition       1048572         0               -4
+```
+
+### Configurando memoria Swap con parted y GPT (Demostración)
+Para adicionar memoria swap a su sistema debe primero tener una partición creada, para esta demostración crearemos una tercera particion con parted para luego darle formato de swap y utilizarla en el sistema.
+
+Nota: En esta demo la particion /dev/sdd se ha mantenido por lo que es la misma de las demostraciones anteriores.
+
+* Verificar cual es el disco que fue particionado con fdisk
+```
+# blkid | grep pdata
+/dev/sdd2: LABEL="pdata02" UUID="f9c63b15-b527-4cb4-8379-7df39cefb6d1" TYPE="xfs" PARTLABEL="pdata02" PARTUUID="0f7f9892-3620-4033-b598-aa4002cb0ef4"
+/dev/sdd1: LABEL="pdata01" UUID="9dbd73c7-5297-46ef-88f4-3e23ac7107b9" TYPE="ext4" PARTLABEL="pdata01" PARTUUID="d89ff14a-b78e-47c5-b668-0869adab668f"
+```
+
+* Crear una particion /dev/sdd3 con 1GB de almacenamiento para Linux swap
+```
+# parted /dev/sdd mkpart pswap01 linux-swap 2002MB 3002MB
+Information: You may need to update /etc/fstab.
+```
+
+* Verificar que este disco /dev/sdd3 se haya creado de manera correcta.
+```
+# parted -l | grep -A9 /dev/sdd
+Disk /dev/sdd: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags: 
+
+Number  Start   End     Size    File system  Name     Flags
+ 1      1049kB  1001MB  1000MB  ext4         pdata01
+ 2      1001MB  2002MB  1000MB  xfs          pdata02
+ 3      2002MB  3002MB  1000MB               pswap01  swap
+```
+
+**Nota: Indicar el file system linux-swap es netamente de caracter administrativo**
+
+* Ejecutar el comando partprobe o udevadm settle para informar al kernel que hay una nueva partición
+```
+# udevadm settle
+```
+
+* Consultar el archivo /proc/partitions, debemos poder ver la partición creada, en caso que los comandos mencionados no refresquen esta información, se deberá reiniciar el sistema.
+```
+# cat /proc/partitions 
+major minor  #blocks  name
+
+   8        0   20971520 sda
+   8        1     614400 sda1
+   8        2    1048576 sda2
+   8        3   19306496 sda3
+   8       16    5242880 sdb
+   8       17    1048576 sdb1
+   8       18    1048576 sdb2
+   8       19    1048576 sdb3
+   8       32    5242880 sdc
+   8       33    1048576 sdc1
+   8       34    1048576 sdc2
+   8       35          0 sdc3
+   8       37    1048576 sdc5
+   8       48    5242880 sdd
+   8       49     976896 sdd1
+   8       50     976896 sdd2
+   8       51     976896 sdd3
+   8       64    5242880 sde
+  11        0    1048575 sr0
+ 253        0   17207296 dm-0
+ 253        1    2097152 dm-1
+```
+
+* Formatear la partición lógica /dev/sdd3 y darle formato para swap. Adicionalmente dele una etiqueta de pswap01.
+```
+# mkswap /dev/sdd3 -L pswap01
+Setting up swapspace version 1, size = 954 MiB (1000337408 bytes)
+LABEL=pswap01, UUID=33d2aa98-04ae-4912-b6ac-f5e5f10d607f
+```
+
+* Configurar el archivo /etc/fstab para que el montaje de esta partición sea persistente al reinicio.
+
+Al final del archivo agregar
+```
+# SWAP CREADA CON PARTED
+UUID=33d2aa98-04ae-4912-b6ac-f5e5f10d607f swap swap pri=10 0 0
+```
+
+* Refresque systemd para que registre la nueva configuracion.
+```
+# systemctl daemon-reload
+```
+
+* Active la swap configurada
+```
+# swapon -a
+```
+
+* Verifique que pueda visualizar la swap configurada en /dev/sdc5
+```
+# swapon -s
+Filename                                Type            Size            Used            Priority
+/dev/dm-1                               partition       2097148         0               -2
+/dev/sdc5                               partition       1048572         0               -3
+/dev/sdb3                               partition       1048572         0               -4
+/dev/sdd3                               partition       976892          0               10
+```
+
+Puede configurar prioridades al momento de asignar memoria swap al sistema, el nivel de prioridad se respeta de mayor a menor.
 
 
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. 
+1. Crear particiones utilizando fdisk y mbr 2 particiones primarias y 1 logica para swap 
+2. Crear particiones utilizando gdisk y gpt 3 particiones primarias, 2 para particiones 1 para swap
+3. Crear particiones utilizando parted y gpt 3 particiones primarias, 2 para particones 1 para swap 
 
 <br>
 
