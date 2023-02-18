@@ -51,15 +51,12 @@ Cada volumen lógico se divide en fragmentos de datos, conocidos como extensione
 **Relación entre Physical Extent y Logical Extent**
 <p align="left"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel023-1.png?raw=true"width="800" height="400"></p>
 
-## El servicio Firewalld (Teoría)
+## Creación de almacenamiento LVM
+La creación de un volumen lógico implica la creación de particiones de dispositivos físicos, volúmenes físicos y grupos de volúmenes. Después de crear un LV, formatee el volumen y móntelo para acceder a él como almacenamiento.
 
-# Configuración Servicios y Puertos con SELinux. (Teoría - Demostración)
+### Preparación de dispositivos físicos
+La partición es opcional cuando ya está presente. Use el comando parted, fdisk o gdisk para crear una nueva partición en el dispositivo físico. Establezca el dispositivo físico en el tipo de partición Linux LVM. Este tipo de código por lo general es 8e para fdisk, 8e00 para gdisk y lvm para parted.
 
-**Objetivos**:
-  Después de completar esta sección el estudiante estará preparado para:
-* Verificar y Realizar configuraciones de SELinux port mediante el uso de la linea de comandos.
-
-## Configuración de  redes con NetworkManager - nmcli. (Teoría - Demostración).
 
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
