@@ -206,10 +206,188 @@ Se habilitan los comandos pvs y pvdisplay para consultar información de volúme
   PV UUID               bezU15-hdgH-4Cc3-h96r-4W6j-M3CN-EFGKn9
 ```
 
+### Creación de un grupo de volúmenes
+El comando **vgcreate** crea uno o más volúmenes físicos en un grupo de volúmenes.
+```
+# vgcreate vgdata /dev/sde1 /dev/sde2 -s 32M
+```
 
+Se habilitan los comandos vgs y vgdisplay para consultar información de grupo de volumenes.
+```
+# vgs vgdata
+  VG     #PV #LV #SN Attr   VSize VFree
+  vgdata   2   0   0 wz--n- 1.81g 1.81g
+```
+```
+# vgdisplay vgdata
+  --- Volume group ---
+  VG Name               vgdata
+  System ID             
+  Format                lvm2
+  Metadata Areas        2
+  Metadata Sequence No  1
+  VG Access             read/write
+  VG Status             resizable
+  MAX LV                0
+  Cur LV                0
+  Open LV               0
+  Max PV                0
+  Cur PV                2
+  Act PV                2
+  VG Size               1.81 GiB
+  PE Size               32.00 MiB
+  Total PE              58
+  Alloc PE / Size       0 / 0   
+  Free  PE / Size       58 / 1.81 GiB
+  VG UUID               nq44OC-R2ob-zk2Q-1rFc-cOi7-1dlv-EeI905
+```
 
+### Creación de un volumen lógico
+El comando **lvcreate** crea un nuevo volumen lógico desde las PE disponibles en un grupo de volúmenes
+```
+# lvcreate -L 200M -n lvdata01 vgdata
+  Rounding up size to full physical extent 224.00 MiB
+  Logical volume "lvdata01" created.
+```
+```
+# lvcreate -l 7 -n lvdata02 vgdata
+  Logical volume "lvdata02" created.
+```
 
+Se habilitan los comandos lvs y lvdisplay para consultar información de volúmenes logicos.
+```
+# lvs vgdata
+  LV       VG     Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert
+  lvdata01 vgdata -wi-a----- 224.00m                                                    
+  lvdata02 vgdata -wi-a----- 224.00m
+```
+```
+# lvdisplay vgdata
+  --- Logical volume ---
+  LV Path                /dev/vgdata/lvdata01
+  LV Name                lvdata01
+  VG Name                vgdata
+  LV UUID                M7JLyF-0yBC-Uw4i-G07Y-mfSi-P7ap-hCjlLQ
+  LV Write Access        read/write
+  LV Creation host, time server09.opennova.pe, 2023-02-18 16:26:59 -0500
+  LV Status              available
+  # open                 0
+  LV Size                224.00 MiB
+  Current LE             7
+  Segments               1
+  Allocation             inherit
+  Read ahead sectors     auto
+  - currently set to     256
+  Block device           253:2
+   
+  --- Logical volume ---
+  LV Path                /dev/vgdata/lvdata02
+  LV Name                lvdata02
+  VG Name                vgdata
+  LV UUID                RZ18xb-guzj-I9Nn-sQLY-5CwC-F0i6-1fxCSH
+  LV Write Access        read/write
+  LV Creation host, time server09.opennova.pe, 2023-02-18 16:27:47 -0500
+  LV Status              available
+  # open                 0
+  LV Size                224.00 MiB
+  Current LE             7
+  Segments               1
+  Allocation             inherit
+  Read ahead sectors     auto
+  - currently set to     256
+  Block device           253:3
+```
 
+**NOTA:** Una vez creados los volúmenes lógicos se crean recursos en /dev/<volume_group>/<logical_volume> y en /dev/mapper/<voluime_group>-<logical_volume), para manipular estos volúmenes lógicos puede utilizar cualquier de las 2 rutas:
+```
+ls -l /dev/vgdata/*
+lrwxrwxrwx. 1 root root 7 Feb 18 16:26 /dev/vgdata/lvdata01 -> ../dm-2
+lrwxrwxrwx. 1 root root 7 Feb 18 16:27 /dev/vgdata/lvdata02 -> ../dm-3
+```
+```
+# ls -l /dev/mapper/vgdata-*
+lrwxrwxrwx. 1 root root 7 Feb 18 16:26 /dev/mapper/vgdata-lvdata01 -> ../dm-2
+lrwxrwxrwx. 1 root root 7 Feb 18 16:27 /dev/mapper/vgdata-lvdata02 -> ../dm-3
+```
+
+Para consultar los recursos de dm-2 y dm-3 puede utilizar:
+```
+# dmsetup info -c | grep vgdata
+vgdata-lvdata01  253   2 L--w    0    1      0 LVM-nq44OCR2obzk2Q1rFccOi71dlvEeI905M7JLyF0yBCUw4iG07YmfSiP7aphCjlLQ
+vgdata-lvdata02  253   3 L--w    0    1      0 LVM-nq44OCR2obzk2Q1rFccOi71dlvEeI905RZ18xbguzjI9NnsQLY5CwCF0i61fxCSH
+```
+
+### Formatear volúmenes lógicos
+Seleccionar el formato de archivo que necesite, en este caso utilizaremos ext4 para /dev/vgdata/lvdata01 y xfs para /dev/vgdata/lvdata02
+```
+# mkfs.ext4 /dev/vgdata/lvdata01 -L lvdata01
+mke2fs 1.46.5 (30-Dec-2021)
+Discarding device blocks: done                            
+Creating filesystem with 229376 1k blocks and 57344 inodes
+Filesystem UUID: f84a9f65-62e4-44ab-a138-98c9f34bc1d3
+Superblock backups stored on blocks: 
+        8193, 24577, 40961, 57345, 73729, 204801, 221185
+
+Allocating group tables: done                            
+Writing inode tables: done                            
+Creating journal (4096 blocks): done
+Writing superblocks and filesystem accounting information: done 
+```
+```
+# mkfs.xfs /dev/vgdata/lvdata02 -L lvdata02
+meta-data=/dev/vgdata/lvdata02   isize=512    agcount=4, agsize=14336 blks
+         =                       sectsz=512   attr=2, projid32bit=1
+         =                       crc=1        finobt=1, sparse=1, rmapbt=0
+         =                       reflink=1    bigtime=1 inobtcount=1
+data     =                       bsize=4096   blocks=57344, imaxpct=25
+         =                       sunit=0      swidth=0 blks
+naming   =version 2              bsize=4096   ascii-ci=0, ftype=1
+log      =internal log           bsize=4096   blocks=1368, version=2
+         =                       sectsz=512   sunit=0 blks, lazy-count=1
+realtime =none                   extsz=4096   blocks=0, rtextents=0
+Discarding blocks...Done.
+```
+
+Verificar que se muestren las particiones con sus formatos de archivos respectivos
+```
+# blkid | sort | grep vgdata
+/dev/mapper/vgdata-lvdata01: LABEL="lvdata01" UUID="f84a9f65-62e4-44ab-a138-98c9f34bc1d3" TYPE="ext4"
+/dev/mapper/vgdata-lvdata02: LABEL="lvdata02" UUID="8b96b063-0cde-42af-ad03-1c1b4503bdcc" TYPE="xfs"
+```
+
+### Crear puntos de montaje
+Crear los puntos de montaje que necesite.
+```
+# mkdir -pv /lvdata0{1..2}
+mkdir: created directory '/lvdata01'
+mkdir: created directory '/lvdata02'
+```
+
+### Registrarlos en /etc/fstab
+Al final de archivo colocar
+```
+...
+# PARTICIONES LVM
+UUID=f84a9f65-62e4-44ab-a138-98c9f34bc1d3 /lvdata01 ext4 defaults 0 0
+UUID=8b96b063-0cde-42af-ad03-1c1b4503bdcc /lvdata02 xfs defaults 0 0
+```
+
+```
+# systemctl daemon-reload 
+```
+
+```
+# df -h | grep vgdata
+/dev/mapper/vgdata-lvdata01  204M   14K  189M   1% /lvdata01
+/dev/mapper/vgdata-lvdata02  219M   13M  206M   6% /lvdata02
+```
+
+```
+# cp -r /etc/ /lvdata01/
+```
+```
+# cp -r /etc/ /lvdata02/
+```
 
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
