@@ -1210,50 +1210,220 @@ Puede configurar prioridades al momento de asignar memoria swap al sistema, el n
 
 # Controlando particiones Linux y Swap.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. Utilizando fdisk y MBR crear particiones en el disco /dev/sdb conforme a lo siguiente:
-* Crear la particion primaria /dev/sdb1
-* El formato de archivos sera ext4
-* El punto de montaje  sera fdata01
+1. Utilizando **fdisk** y **MBR** crear particiones en el disco **/dev/sdb** conforme a lo siguiente:
+* Crear la **particion primaria /dev/sdb1** con **1G** de espacio
+* El formato de archivos sera **ext4**
+* El punto de montaje  sera **fdata01**
 * Debe iniciar de forma persistente
-* Crear la particion primaria /dev/sdb2
-* El formato de archivos sera xfs
-* El punto de montaje  sera fdata02
+* Crear la **particion primaria /dev/sdb2** con **1G** de espacio
+* El formato de archivos sera **xfs**
+* El punto de montaje  sera **fdata02**
 * Debe iniciar de forma persistente
-* Crear la particion logica /dev/sdb5
-* El formato de archivos sera swap
-* La prioridad sera 2
+* Crear la **particion logica /dev/sdb5** con **1G** de espacio
+* El formato de archivos sera **swap**
+* La **prioridad** sera **2**
 * Debe iniciar de forma persistente
-2. Utilizando gdisk y GPT crear particiones en el disco /dev/sdc conforme a lo siguiente:
-* Crear la particion primaria /dev/sdc1
-* El formato de archivos sera ext4
-* El punto de montaje  sera gdata01
+2. Utilizando **gdisk** y **GPT** crear particiones en el disco **/dev/sdc** conforme a lo siguiente:
+* Crear la particion primaria **/dev/sdc1** con **1G** de espacio
+* El formato de archivos sera **ext4**
+* El punto de montaje  sera **gdata01**
 * Debe iniciar de forma persistente
-* Crear la particion primaria /dev/sdc2
-* El formato de archivos sera xfs
-* El punto de montaje  sera gdata02
+* Crear la **particion primaria /dev/sdc2** con **1G** de espacio
+* El formato de archivos sera **xfs**
+* El punto de montaje  sera **gdata02**
 * Debe iniciar de forma persistente
-* Crear la particion primaria /dev/sdc3
-* El formato de archivos sera swap
-* La prioridad sera 4
+* Crear la **particion primaria /dev/sdc3** con **1G** de espacio
+* El formato de archivos sera **swap**
+* La **prioridad** sera **4**
 * Debe iniciar de forma persistente
-3. Utilizando parted y GPT crear particiones en el disco /dev/sdd conforme a lo siguiente:
-* Crear la particion primaria /dev/sdd1
-* El formato de archivos sera ext4
-* El punto de montaje  sera pdata01
+3. Utilizando **parted** y **GPT** crear particiones en el disco **/dev/sdd** conforme a lo siguiente:
+* Crear la **particion primaria /dev/sdd1** con **1G** de espacio
+* El formato de archivos sera **ext4**
+* El punto de montaje  sera **pdata01**
 * Debe iniciar de forma persistente
-* Crear la particion primaria /dev/sdd2
-* El formato de archivos sera xfs
-* El punto de montaje  sera pdata02
+* Crear la **particion primaria /dev/sdd2** con **1G** de espacio
+* El formato de archivos sera **xfs**
+* El punto de montaje  sera **pdata02**
 * Debe iniciar de forma persistente
-* Crear la particion primaria /dev/sdd3
-* El formato de archivos sera swap
-* La prioridad sera 8
+* Crear la **particion primaria /dev/sdd3** con **1G** de espacio
+* El formato de archivos sera **swap**
+* La prioridad sera **8**
 * Debe iniciar de forma persistente
 
-**Nota: Para este laboratorio puede utilizar como referencia la seccion de demostraciones de la sesion.**
+**Nota: **
+* Para este laboratorio puede utilizar como referencia la seccion de demostraciones de la sesion.
+* El solucionario estara en un formato simplificado.
+* Solo si formateado las particiones durante las explicacion para reutilizarlas ejecutar wipefs -a <device>
+
 <br>
 
 **Solución:**
+1. Utilizando **fdisk** y **MBR** crear particiones en el disco **/dev/sdb** conforme a lo siguiente:
+
+* Crear 2 particiones primarias (/dev/sdb1, /dev/sdb2) y 1 logica (/dev/sdb5)
+```
+# fdisk /dev/sdb
+
+Welcome to fdisk (util-linux 2.37.4).
+Changes will remain in memory only, until you decide to write them.
+Be careful before using the write command.
+
+
+Command (m for help): n
+Partition type
+   p   primary (0 primary, 0 extended, 4 free)
+   e   extended (container for logical partitions)
+Select (default p): p
+Partition number (1-4, default 1): 1
+First sector (2048-10485759, default 2048): 
+Last sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485759, default 10485759): +1G
+
+Created a new partition 1 of type 'Linux' and of size 1 GiB.
+
+Command (m for help): n
+Partition type
+   p   primary (1 primary, 0 extended, 3 free)
+   e   extended (container for logical partitions)
+Select (default p): p
+Partition number (2-4, default 2): 2
+First sector (2099200-10485759, default 2099200): 
+Last sector, +/-sectors or +/-size{K,M,G,T,P} (2099200-10485759, default 10485759): +1G
+
+Created a new partition 2 of type 'Linux' and of size 1 GiB.
+
+Command (m for help): n
+Partition type
+   p   primary (2 primary, 0 extended, 2 free)
+   e   extended (container for logical partitions)
+Select (default p): e
+Partition number (3,4, default 3): 3
+First sector (4196352-10485759, default 4196352): 
+Last sector, +/-sectors or +/-size{K,M,G,T,P} (4196352-10485759, default 10485759): 
+
+Created a new partition 3 of type 'Extended' and of size 3 GiB.
+
+Command (m for help): n
+All space for primary partitions is in use.
+Adding logical partition 5
+First sector (4198400-10485759, default 4198400): 
+Last sector, +/-sectors or +/-size{K,M,G,T,P} (4198400-10485759, default 10485759): +1G
+
+Created a new partition 5 of type 'Linux' and of size 1 GiB.
+```
+
+Cambiar el tipo a 82 a la particion /dev/sdb5
+```
+Command (m for help): t
+Partition number (1-3,5, default 5): 5
+Hex code or alias (type L to list all): 82
+
+Changed type of partition 'Linux' to 'Linux swap / Solaris'.
+```
+
+* Revisar la tabla de parciones y validar
+```
+Command (m for help): p
+Disk /dev/sdb: 5 GiB, 5368709120 bytes, 10485760 sectors
+Disk model: Virtual disk    
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0xd47933dc
+
+Device     Boot   Start      End Sectors Size Id Type
+/dev/sdb1          2048  2099199 2097152   1G 83 Linux
+/dev/sdb2       2099200  4196351 2097152   1G 83 Linux
+/dev/sdb3       4196352 10485759 6289408   3G  5 Extended
+/dev/sdb5       4198400  6295551 2097152   1G 82 Linux swap / Solaris
+```
+
+* Grabar, actualizar informacion al kernel y consultar particiones
+```
+Command (m for help): w
+The partition table has been altered.
+Calling ioctl() to re-read partition table.
+Syncing disks.
+```
+```
+# udevadm settle
+```
+```
+# cat /proc/partitions | grep sdb
+   8       16    5242880 sdb
+   8       17    1048576 sdb1
+   8       18    1048576 sdb2
+   8       19          1 sdb3
+   8       21    1048576 sdb5
+```
+
+* Particionar particones primarias con ext4 y xfs. La logica sera para swap.
+```
+# mkfs.ext4 /dev/sdb1 -L fdata01
+```
+```
+# mkfs.xfs /dev/sdb2 -L fdata02
+```
+```
+# mkswap /dev/sdb5 -L fswap01
+```
+
+* Crear los puntos de montaje
+```
+# mkdir -pv /fdata0{1..2}
+mkdir: created directory '/fdata01'
+mkdir: created directory '/fdata02'
+```
+
+* Configurar el archivo /etc/fstab
+
+Consultar particiones
+```
+# blkid | sort | grep sdb
+/dev/sdb1: LABEL="fdata01" UUID="38d3f81d-5f6f-434e-be75-fdcfa7bfd569" TYPE="ext4" PARTUUID="d47933dc-01"
+/dev/sdb2: LABEL="fdata02" UUID="6c6cdce3-c195-4500-860b-e8431974e4f2" TYPE="xfs" PARTUUID="d47933dc-02"
+/dev/sdb5: LABEL="fswap01" UUID="5515c83f-2ffa-4c0b-b96d-8781d5fa530e" TYPE="swap" PARTUUID="d47933dc-05"
+```
+
+Al final del archivo /etc/fstab colocar:
+```
+...
+# PARTICIONES CREADAS CON FDISK
+UUID=38d3f81d-5f6f-434e-be75-fdcfa7bfd569 /fdata01 ext4 defaults 0 0
+UUID=6c6cdce3-c195-4500-860b-e8431974e4f2 /fdata02 xfs defaults 0 0
+UUID=5515c83f-2ffa-4c0b-b96d-8781d5fa530e swap swap pri=2 0 0 
+```
+
+* Habilitar particones y swap
+
+Para las particiones Linux, ejecutar:
+```
+# mount -a
+```
+```
+# df -h | grep fdata*
+/dev/sdb1              974M   24K  907M   1% /fdata01
+/dev/sdb2             1014M   40M  975M   4% /fdata02
+```
+
+Para las particiones swap, ejecutar:
+```
+# swapon -a
+```
+```
+# swapon -s
+Filename                                Type            Size            Used            Priority
+/dev/dm-1                               partition       2097148         0               -2
+/dev/sdb5                               partition       1048572         0               2
+```
+
+2. Utilizando **gdisk** y **GPT** crear particiones en el disco **/dev/sdc** conforme a lo siguiente:
+
+
+
+
+
+
 
 
 <p><br><a href="rhel">volver</a></p>
