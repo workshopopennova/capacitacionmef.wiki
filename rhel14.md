@@ -1250,7 +1250,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 * La prioridad sera **8**
 * Debe iniciar de forma persistente
 
-**Nota: **
+**Nota:**
 * Para este laboratorio puede utilizar como referencia la seccion de demostraciones de la sesion.
 * El solucionario estara en un formato simplificado.
 * Solo si formateado las particiones durante las explicacion para reutilizarlas ejecutar wipefs -a <device>
