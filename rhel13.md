@@ -912,9 +912,46 @@ Configurar el puerto 82
 # firewall-cmd --permanent --add-port=82/tcp --zone=public
 ```
 
+Recargar las reglas de firewalld
+```
+# firewall-cmd --reload
+```
+
+Verificar que el puerto 82/tcp este listado
+```
+# firewall-cmd --list-all --zone=public 
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens161
+  sources: 
+  services: CustomWeb dhcpv6-client http https ssh
+  ports: 82/tcp
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+```
+
 * Utilize curl o el navegador para consultar http://192.168.100.1X:82/index.html, donde X es el numero de su servidor que va del 1 al 5, y debe poder ver el contenido del archivo index.
 
+```
+# curl -siw "\n" http://192.168.100.19:82
+HTTP/1.1 200 OK
+Date: Sat, 18 Feb 2023 02:37:40 GMT
+Server: Apache/2.4.53 (Red Hat Enterprise Linux)
+Last-Modified: Wed, 15 Feb 2023 04:57:03 GMT
+ETag: "13-5f4b5e946f424"
+Accept-Ranges: bytes
+Content-Length: 19
+Content-Type: text/html; charset=UTF-8
 
+SELinux httpd test
+```
 
+**Nota: Si realizo el ejercicio de la seccion de SELinux le saldra este mensaje, caso contrario le cargara la pagina de bienvenida de Red Hat Enterprise Linux.**
 
 <p><br><a href="rhel">volver</a></p>
