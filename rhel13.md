@@ -829,7 +829,7 @@ public
 4. Configurar el servicio de apache con las siguientes consideraciones:
 Sino tiene el servicio web, instale, inicie y habilite. Caso contrario puede pasar al punto siguiente.
 ```
-# # dnf install httpd -y ; systemctl enable --now httpd.service ; systemctl status httpd.service 
+# dnf install httpd -y ; systemctl enable --now httpd.service ; systemctl status httpd.service 
 ```
 * Modificar la directiva LISTEN=80 a LISTEN=82 al archivo /etc/httpd/conf/httpd.conf
 ```
