@@ -553,11 +553,10 @@ public
 ```
 
 Solo por tema didactivo configurar la zona public como la zona default.
-
+```
 # firewall-cmd --set-default-zone=public
 Warning: ZONE_ALREADY_SET: public
 success
-```
 ```
 
 * ens192 zona internal
