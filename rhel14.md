@@ -1504,7 +1504,7 @@ The operation has completed successfully.
    8       35    1048576 sdc3
 ```
 
-* Particionar particones primarias con ext4 y xfs. La logica sera para swap.
+* Particionar particiones primarias con ext4 y xfs. La logica sera para swap.
 ```
 # mkfs.ext4 /dev/sdc1 -L gdata01
 ```
@@ -1570,9 +1570,112 @@ Filename                                Type            Size            Used    
 /dev/sdc3                               partition       1048572         0               4
 ```
 
+3. Utilizando **parted** y **GPT** crear particiones en el disco **/dev/sdd** conforme a lo siguiente:
 
+* Crear 3 particiones primarias (/dev/sdc1, /dev/sdc2, /dev/sdc3)
+```
+# parted /dev/sdd mkpart pdata01 ext4 2048s 1001M
+```
+```
+# parted /dev/sdd mkpart pdata02 xfs 1001M 2002M
+```
+```
+# parted /dev/sdd mkpart pswap01 linux-swap 2002M 3002M
+```
 
+* Revisar la tabla de parciones y validar
+```
+# parted -l | grep -A9 /dev/sdd
+Disk /dev/sdd: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags: 
 
+Number  Start   End     Size    File system     Name     Flags
+ 1      1049kB  1001MB  1000MB  ext4            pdata01
+ 2      1001MB  2002MB  1000MB  xfs             pdata02
+ 3      2002MB  3002MB  1000MB  linux-swap(v1)  pswap01  swap
+```
+
+* Actualizar informacion al kernel y consultar particiones
+
+```
+# udevadm settle
+```
+```
+# cat /proc/partitions | grep sdd
+   8       48    5242880 sdd
+   8       49     976896 sdd1
+   8       50     976896 sdd2
+   8       51     976896 sdd3
+```
+
+* Particionar particiones primarias con ext4 y xfs. La logica sera para swap.
+```
+# mkfs.ext4 /dev/sdd1 -L pdata01
+```
+```
+# mkfs.xfs /dev/sdd2 -L pdata02
+```
+```
+# mkswap /dev/sdd3 -L pswap01
+```
+
+* Crear los puntos de montaje
+```
+# mkdir -pv /pdata0{1..2}
+mkdir: created directory '/pdata01'
+mkdir: created directory '/pdata02'
+```
+
+* Configurar el archivo /etc/fstab
+
+Consultar particiones
+```
+# blkid | sort | grep sdd
+/dev/sdd1: LABEL="pdata01" UUID="06595ca8-d346-4b93-9e9e-87c53f2b3795" TYPE="ext4" PARTLABEL="pdata01" PARTUUID="6150bd76-19e1-4de9-b230-636df4239416"
+/dev/sdd2: LABEL="pdata02" UUID="e6009e02-30c3-4a2c-9ec4-1ac2c1f37943" TYPE="xfs" PARTLABEL="pdata02" PARTUUID="0a39f307-0d50-4805-a832-80c0a736c8a1"
+/dev/sdd3: LABEL="pswap01" UUID="ea67823a-fe1e-4680-8ba4-89d63e660de1" TYPE="swap" PARTLABEL="pswap01" PARTUUID="ca636986-6e5a-4015-8e86-de3f065330eb"
+```
+
+Al final del archivo /etc/fstab colocar:
+```
+...
+# PARTICIONES CREADAS CON PARTED
+UUID=06595ca8-d346-4b93-9e9e-87c53f2b3795 /pdata01 ext4 defaults 0 0
+UUID=e6009e02-30c3-4a2c-9ec4-1ac2c1f37943 /pdata02 xfs defaults 0 0
+UUID=ea67823a-fe1e-4680-8ba4-89d63e660de1 swap swap pri=8 0 0
+```
+
+* Recargar los daemons de systemd
+```
+# systemctl daemon-reload
+```
+
+* Habilitar particones y swap
+
+Para las particiones Linux, ejecutar:
+```
+# mount -a
+```
+```
+# df -h | grep pdata*
+/dev/sdd1              921M   24K  857M   1% /pdata01
+/dev/sdd2              948M   39M  909M   5% /pdata02
+```
+
+Para las particiones swap, ejecutar:
+```
+# swapon -a
+```
+```
+# swapon -s
+Filename                                Type            Size            Used            Priority
+/dev/dm-1                               partition       2097148         0               -2
+/dev/sdb5                               partition       1048572         0               2
+/dev/sdc3                               partition       1048572         0               4
+/dev/sdd3                               partition       976892          0               8
+```
 
 
 <p><br><a href="rhel">volver</a></p>
