@@ -1210,10 +1210,47 @@ Puede configurar prioridades al momento de asignar memoria swap al sistema, el n
 
 # Controlando particiones Linux y Swap.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. Crear particiones utilizando fdisk y mbr 2 particiones primarias y 1 logica para swap 
-2. Crear particiones utilizando gdisk y gpt 3 particiones primarias, 2 para particiones 1 para swap
-3. Crear particiones utilizando parted y gpt 3 particiones primarias, 2 para particones 1 para swap 
+1. Utilizando fdisk y MBR crear particiones en el disco /dev/sdb conforme a lo siguiente:
+* Crear la particion primaria /dev/sdb1
+* El formato de archivos sera ext4
+* El punto de montaje  sera fdata01
+* Debe iniciar de forma persistente
+* Crear la particion primaria /dev/sdb2
+* El formato de archivos sera xfs
+* El punto de montaje  sera fdata02
+* Debe iniciar de forma persistente
+* Crear la particion logica /dev/sdb5
+* El formato de archivos sera swap
+* La prioridad sera 2
+* Debe iniciar de forma persistente
+2. Utilizando gdisk y GPT crear particiones en el disco /dev/sdc conforme a lo siguiente:
+* Crear la particion primaria /dev/sdc1
+* El formato de archivos sera ext4
+* El punto de montaje  sera gdata01
+* Debe iniciar de forma persistente
+* Crear la particion primaria /dev/sdc2
+* El formato de archivos sera xfs
+* El punto de montaje  sera gdata02
+* Debe iniciar de forma persistente
+* Crear la particion primaria /dev/sdc3
+* El formato de archivos sera swap
+* La prioridad sera 4
+* Debe iniciar de forma persistente
+3. Utilizando parted y GPT crear particiones en el disco /dev/sdd conforme a lo siguiente:
+* Crear la particion primaria /dev/sdd1
+* El formato de archivos sera ext4
+* El punto de montaje  sera pdata01
+* Debe iniciar de forma persistente
+* Crear la particion primaria /dev/sdd2
+* El formato de archivos sera xfs
+* El punto de montaje  sera pdata02
+* Debe iniciar de forma persistente
+* Crear la particion primaria /dev/sdd3
+* El formato de archivos sera swap
+* La prioridad sera 8
+* Debe iniciar de forma persistente
 
+**Nota: Para este laboratorio puede utilizar como referencia la seccion de demostraciones de la sesion.**
 <br>
 
 **Solución:**
