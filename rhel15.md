@@ -54,10 +54,10 @@ Cada volumen lógico se divide en fragmentos de datos, conocidos como extensione
 ## Creación de almacenamiento LVM (Teoría - Demostración)
 La creación de un volumen lógico implica la creación de particiones de dispositivos físicos, volúmenes físicos y grupos de volúmenes. Después de crear un LV, formatee el volumen y móntelo para acceder a él como almacenamiento.
 
-**Preparación de dispositivos físicos**
-<br>La partición es opcional cuando ya está presente. Use el comando parted, fdisk o gdisk para crear una nueva partición en el dispositivo físico. Establezca el dispositivo físico en el tipo de partición Linux LVM. Este tipo de código por lo general es 8e para fdisk, 8e00 para gdisk y lvm para parted.
+### Preparación de dispositivos físicos
+La partición es opcional cuando ya está presente. Use el comando parted, fdisk o gdisk para crear una nueva partición en el dispositivo físico. Establezca el dispositivo físico en el tipo de partición Linux LVM. Este tipo de código por lo general es 8e para fdisk, 8e00 para gdisk y lvm para parted.
 
-* Con parted
+* Utilizan do la herramienta **parted**
 ```
 # parted /dev/sde mklabel gpt
 ```
@@ -85,7 +85,7 @@ Number  Start   End     Size    File system  Name      Flags
  2      1001MB  2002MB  1000MB               lvdata02  lvm
 ```
 
-* Con fdisk 
+* Utilizan do la herramienta **fdisk**
 <br>El procedimiento es como se indica en el capitulo anterior, solamente el tipo cambia
 ```
 # fdisk /dev/sdb
@@ -121,7 +121,7 @@ Device     Boot   Start      End Sectors Size Id Type
 /dev/sdb6       6297600  8394751 2097152   1G 8e Linux LVM
 ```
 
-* Con gdisk 
+* Utilizan do la herramienta **gdisk**
 <br>El procedimiento es como se indica en el capitulo anterior, solamente el tipo cambia
 ```
 [root@server09 ~]# gdisk /dev/sdc
@@ -160,6 +160,50 @@ Number  Start (sector)    End (sector)  Size       Code  Name
    2         2099200         4196351   1024.0 MiB  8300  Linux filesystem
    3         4196352         6293503   1024.0 MiB  8200  Linux swap
    4         6293504         8390655   1024.0 MiB  8E00  Linux LVM
+```
+
+### Creación de volúmenes físicos
+Use el comando **pvcreate** para etiquetar la partición física como volumen físico de LVM
+```
+# pvcreate /dev/sde1 /dev/sde2 
+  Physical volume "/dev/sde1" successfully created.
+  Physical volume "/dev/sde2" successfully created.
+```
+
+Se habilitan los comandos pvs y pvdisplay para consultar información de volúmenes físicos.
+```
+# pvs /dev/sde*
+  Cannot use /dev/sde: device is not in devices file
+  PV         VG Fmt  Attr PSize   PFree  
+  /dev/sde1     lvm2 ---  954.00m 954.00m
+  /dev/sde2     lvm2 ---  954.00m 954.00m
+```
+```
+# pvdisplay /dev/sde*
+  Cannot use /dev/sde: device is not in devices file
+  "/dev/sde1" is a new physical volume of "954.00 MiB"
+  --- NEW Physical volume ---
+  PV Name               /dev/sde1
+  VG Name               
+  PV Size               954.00 MiB
+  Allocatable           NO
+  PE Size               0   
+  Total PE              0
+  Free PE               0
+  Allocated PE          0
+  PV UUID               uzhmcX-dfiY-2rgP-h2V1-awSU-AJWj-4VAZwS
+   
+  "/dev/sde2" is a new physical volume of "954.00 MiB"
+  --- NEW Physical volume ---
+  PV Name               /dev/sde2
+  VG Name               
+  PV Size               954.00 MiB
+  Allocatable           NO
+  PE Size               0   
+  Total PE              0
+  Free PE               0
+  Allocated PE          0
+  PV UUID               bezU15-hdgH-4Cc3-h96r-4W6j-M3CN-EFGKn9
 ```
 
 
