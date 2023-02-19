@@ -604,20 +604,21 @@ Do you really want to reduce vgdata/lvdata01? [y/n]: y
 # Laboratorio: Administrando particiones LVM.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Crear **2 particiones primarias** en el disco **/dev/sde**, utilizar la herramienta parted como sugerencia o en su defecto la que le sea mas familiar.
-2. Crear un **volumen de grupo** llamado **vgdata** que tendra los v**olumenes fisicos /dev/sde1 y /dev/sde2**, el tamaño debe ser de **32M**.
-3. Crear **2 volumenes logicos** con las siguientes consideraciones:
-* Los nombres de los volumenes logicos seran **lvdata01** y **lvdata02**
-* El tamaño de los **volumenes logicos** sera de **224M** cada uno
+2. Crear un **volumen de grupo** llamado **vgdata** que tendrá los volúmenes físicos /dev/sde1 y /dev/sde2**, el tamaño debe ser de **32M**.
+3. Crear **2 volúmenes lógicos** con las siguientes consideraciones:
+* Los nombres de los volúmenes lógicos serán **lvdata01** y **lvdata02**
+* El tamaño de los **volúmenes lógicos** sera de **224M** cada uno
 * El **volumen de grupo** a utilizar es **vgdata**
 * El formato de archivos del volumen **lvdata01** es de tipo **ext4**
 * El formato de archivos del volumen **lvdata02** es de tipo **xfs**
 * Los puntos de montaje son **/lvdata01** y **/lvdata02** respectivamente
-* Configurar de manera persistente en el archivo **/etc/fstab** y montar los volumenes en el sistema
+* Configurar de manera persistente en el archivo **/etc/fstab** y montar los volúmenes en el sistema
 * Hacer una copia de **/etc/** hacia **/lvdata01** y **/lvdata02** respectivamente.
 4. Extender el volumen de grupo **vgdata** adicionando el volumen físico con el disco **/dev/sdf**
 5. Reducir el volumen de grupo **vgdata** de tal forma que los volúmenes físicos **/dev/sde1** y **/dev/sde2** sean removidos y solamente quede **/dev/sdf**
 6. Extender el volumen lógico **lvdata01** de tipo **ext4** de **224M** a **512M**
 7. Extender el volumen lógico **lvdata02** de tipo **xfs** de **224M** a **512M**
+8. Reducir el volumen lógico **lvdata01** de tipo **ext4** de **512** a **320M**
 
 **Nota:**
 * Para este laboratorio puede utilizar como referencia la sección de demostraciones de la sesión.
@@ -627,6 +628,251 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 <br>
 
 **Solución:**
+
+1. Crear **2 particiones primarias** en el disco **/dev/sde**, utilizar la herramienta parted como sugerencia o en su defecto la que le sea mas familiar.
+
+Creando las particiones con parted
+```
+# parted /dev/sde mklabel gpt mkpart lvdata01 ext4 1M 1001M
+```
+```
+# parted /dev/sde mkpart lvdata02 xfs 1001M 2002M
+```
+```
+# parted /dev/sde set 1 lvm on
+```
+```
+# parted /dev/sde set 2 lvm on
+```
+
+Verificar que las particiones se han creado de manera satisfactoria
+```
+# parted -l | grep -A 9 /dev/sde
+Error: /dev/sdf: unrecognised disk label
+Disk /dev/sde: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags: 
+
+Number  Start   End     Size    File system  Name      Flags
+ 1      1049kB  1001MB  1000MB               lvdata01  lvm
+ 2      1001MB  2002MB  1000MB               lvdata02  lvm
+```
+
+2. Crear un **volumen de grupo** llamado **vgdata** que tendrá los volúmenes físicos /dev/sde1 y /dev/sde2**, el tamaño debe ser de **32M**.
+
+```
+# pvcreate /dev/sde1 /dev/sde2 
+  Physical volume "/dev/sde1" successfully created.
+  Physical volume "/dev/sde2" successfully created.
+```
+```
+# vgcreate vgdata /dev/sde1 /dev/sde2 -s 32M
+  Volume group "vgdata" successfully created
+```
+
+3. Crear **2 volúmenes lógicos** con las siguientes consideraciones:
+
+Crear volúmenes lógicos
+```
+# lvcreate -L 224M -n lvdata01 vgdata
+```
+```
+# lvcreate -L 224M -n lvdata02 vgdata
+```
+
+Formatear volúmenes logicos
+```
+# mkfs.ext4 /dev/vgdata/lvdata01 -L lvdata01
+```
+```
+# mkfs.xfs /dev/vgdata/lvdata02 -L lvdata02
+```
+
+Crear puntos de montaje
+```
+# mkdir -pv /lvdata0{1..2}
+mkdir: created directory '/lvdata01'
+mkdir: created directory '/lvdata02'
+```
+
+Registrar las particiones en /etc/fstab
+```
+# blkid | sort | grep lvdata
+/dev/mapper/vgdata-lvdata01: LABEL="lvdata01" UUID="360c2f62-cee4-4283-a085-5e4503f4bdd7" TYPE="ext4"
+/dev/mapper/vgdata-lvdata02: LABEL="lvdata02" UUID="481549dc-26ce-498c-ad32-077ff1bfdc69" TYPE="xfs"
+```
+
+Al final del archivo agregar
+```
+...
+# PARTICIONES LVM
+UUID=360c2f62-cee4-4283-a085-5e4503f4bdd7 /lvdata01 ext4 defaults 0 0
+UUID=481549dc-26ce-498c-ad32-077ff1bfdc69 /lvdata02 xfs defaults 0 0
+```
+
+```
+# mount -a
+```
+
+```
+# df -h | grep lvdata
+/dev/mapper/vgdata-lvdata01  204M   14K  189M   1% /lvdata01
+/dev/mapper/vgdata-lvdata02  219M   13M  206M   6% /lvdata02
+```
+
+```
+# cp -r /etc/ /lvdata01
+```
+```
+# cp -r /etc/ /lvdata02
+```
+
+4. Extender el volumen de grupo **vgdata** adicionando el volumen físico con el disco **/dev/sdf**
+
+```
+# pvcreate /dev/sdf 
+  Physical volume "/dev/sdf" successfully created.
+```
+```
+# vgextend vgdata /dev/sdf 
+  Volume group "vgdata" successfully extended
+```
+
+5. Reducir el volumen de grupo **vgdata** de tal forma que los volúmenes físicos **/dev/sde1** y **/dev/sde2** sean removidos y solamente quede **/dev/sdf**
+
+Revisar si los volumenes fisicos estan libre o si tiene que mover informacion
+```
+# pvs | grep vgdata
+  /dev/sde1  vgdata lvm2 a--  928.00m 480.00m
+  /dev/sde2  vgdata lvm2 a--  928.00m 928.00m
+  /dev/sdf   vgdata lvm2 a--   <4.97g  <4.97g
+```
+
+```
+# vgreduce vgdata /dev/sde2 
+  Removed "/dev/sde2" from volume group "vgdata"
+```
+```
+# pvs | grep vgdata
+  /dev/sde1  vgdata lvm2 a--  928.00m 480.00m
+  /dev/sdf   vgdata lvm2 a--   <4.97g  <4.97g
+```
+
+```
+# pvmove /dev/sde1 /dev/sdf 
+  /dev/sde1: Moved: 21.43%
+  /dev/sde1: Moved: 50.00%
+  /dev/sde1: Moved: 100.00%
+```
+
+```
+# pvs | grep vgdata
+  /dev/sde1  vgdata lvm2 a--  928.00m 928.00m
+  /dev/sdf   vgdata lvm2 a--   <4.97g   4.53g
+```
+
+```
+# vgreduce vgdata /dev/sde1 
+  Removed "/dev/sde1" from volume group "vgdata"
+```
+
+6. Extender el volumen lógico **lvdata01** de tipo **ext4** de **224M** a **512M**
+```
+# lvextend -L 512M /dev/vgdata/lvdata01 
+  Size of logical volume vgdata/lvdata01 changed from 224.00 MiB (7 extents) to 512.00 MiB (16 extents).
+  Logical volume vgdata/lvdata01 successfully resized.
+```
+
+```
+# resize2fs -p /dev/vgdata/lvdata01 
+resize2fs 1.46.5 (30-Dec-2021)
+Filesystem at /dev/vgdata/lvdata01 is mounted on /lvdata01; on-line resizing required
+old_desc_blocks = 2, new_desc_blocks = 4
+The filesystem on /dev/vgdata/lvdata01 is now 524288 (1k) blocks long.
+```
+
+```
+# df -h | grep lvdata
+/dev/mapper/vgdata-lvdata01  474M   20M  427M   5% /lvdata01
+/dev/mapper/vgdata-lvdata02  219M   35M  185M  16% /lvdata02
+```
+
+7. Extender el volumen lógico **lvdata02** de tipo **xfs** de **224M** a **512M**
+
+```
+# lvextend -L 512M /dev/vgdata/lvdata02 
+  Size of logical volume vgdata/lvdata02 changed from 224.00 MiB (7 extents) to 512.00 MiB (16 extents).
+  Logical volume vgdata/lvdata02 successfully resized.
+```
+
+```
+# xfs_growfs /dev/vgdata/lvdata02 
+meta-data=/dev/mapper/vgdata-lvdata02 isize=512    agcount=4, agsize=14336 blks
+         =                       sectsz=512   attr=2, projid32bit=1
+         =                       crc=1        finobt=1, sparse=1, rmapbt=0
+         =                       reflink=1    bigtime=1 inobtcount=1
+data     =                       bsize=4096   blocks=57344, imaxpct=25
+         =                       sunit=0      swidth=0 blks
+naming   =version 2              bsize=4096   ascii-ci=0, ftype=1
+log      =internal log           bsize=4096   blocks=1368, version=2
+         =                       sectsz=512   sunit=0 blks, lazy-count=1
+realtime =none                   extsz=4096   blocks=0, rtextents=0
+data blocks changed from 57344 to 131072
+```
+
+```
+# df -h | grep lvdata
+/dev/mapper/vgdata-lvdata01  474M   20M  427M   5% /lvdata01
+/dev/mapper/vgdata-lvdata02  507M   37M  470M   8% /lvdata02
+```
+
+8. Reducir el volumen lógico **lvdata01** de tipo **ext4** de **512** a **320M**
+
+```
+# umount /lvdata01
+```
+
+```
+# fsck -f /dev/vgdata/lvdata01 
+fsck from util-linux 2.37.4
+e2fsck 1.46.5 (30-Dec-2021)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+lvdata01: 942/131072 files (0.2% non-contiguous), 59741/524288 blocks
+```
+
+```
+# resize2fs -p /dev/vgdata/lvdata01 320M
+resize2fs 1.46.5 (30-Dec-2021)
+Resizing the filesystem on /dev/vgdata/lvdata01 to 327680 (1k) blocks.
+Begin pass 3 (max = 64)
+Scanning inode table          XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+The filesystem on /dev/vgdata/lvdata01 is now 327680 (1k) blocks long.
+```
+
+```
+# lvreduce -L 320M /dev/vgdata/lvdata01 
+  WARNING: Reducing active logical volume to 320.00 MiB.
+  THIS MAY DESTROY YOUR DATA (filesystem etc.)
+Do you really want to reduce vgdata/lvdata01? [y/n]: y
+  Size of logical volume vgdata/lvdata01 changed from 512.00 MiB (16 extents) to 320.00 MiB (10 extents).
+  Logical volume vgdata/lvdata01 successfully resized.
+```
+
+```
+# mount -a
+```
+
+```
+# df -h | sort | grep lvdata
+/dev/mapper/vgdata-lvdata01  294M   20M  256M   8% /lvdata01
+/dev/mapper/vgdata-lvdata02  507M   37M  470M   8% /lvdata02
+```
+
 
 
 <p><br><a href="rhel">volver</a></p>
