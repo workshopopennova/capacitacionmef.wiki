@@ -441,4 +441,4 @@ Please enter the case id that you are generating this report for []: 1000203040
 
 **Nota:** Cada sosreport tiene un ID especifico reemplazar los datos por el suyo, el procedimiento es referencial.
 
-<p><br><a href="sat">Volver al Indice</a></p>
+<p><br><a href="rhel">Volver al Indice</a></p>
