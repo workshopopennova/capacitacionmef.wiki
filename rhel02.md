@@ -314,4 +314,4 @@ Modificar como sigue:
 :w /root/sshd_config_template_final
 ```
 
-<p><br><a href="sat">Volver al Indice</a></p>
+<p><br><a href="rhel">Volver al Indice</a></p>
