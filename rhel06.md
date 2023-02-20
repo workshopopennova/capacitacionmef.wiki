@@ -50,66 +50,66 @@ Ejemplos:
 <br>
 **1. Listar los permisos del archivo file001 y luego agregarle al campo de usuario el permiso de ejecución.**
 ```
-[root@nova ~]# ls -l file001
+[root@server ~]# ls -l file001
 -rw-r--r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod u+x file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chmod u+x file001
+[root@server ~]# ls -l file001
 -rwxr--r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **2. Listar los permisos del archivo file001 y luego quitarle al campo de usuario el permiso de escritura y ejecución.**
 ```
-[root@nova ~]# ls -l file001
+[root@server ~]# ls -l file001
 -rwxr--r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod u-wx file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chmod u-wx file001
+[root@server ~]# ls -l file001
 -r--r--r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **3. Listar los permisos del archivo file001 y luego agregarle al campo de grupo el permiso de escritura.**
 ```
-[root@nova ~]# ls -l file001
+[root@server ~]# ls -l file001
 -r--r--r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod g+w file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chmod g+w file001
+[root@server ~]# ls -l file001
 -r--rw-r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **4. Listar los permisos del archivo file001 y luego quitarle al campo de grupo el permiso de lectura.**
 ```
-[root@nova  ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -r--rw-r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova  ~]# chmod g-r file001
-[root@nova  ~]# ls -l  file001
+[root@server ~]# chmod g-r file001
+[root@server ~]# ls -l  file001
 -r---w-r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **5. Listar los permisos del archivo file001 y luego agregarle al campo de otros el permiso de ejecución.**
 ```
-[root@server08 ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -r---w-r--. 1 root root 0 Feb  6 14:56 file001
-[root@server08 ~]# chmod o+x file001
-[root@server08 ~]# ls -l  file001
+[root@server ~]# chmod o+x file001
+[root@server ~]# ls -l  file001
 -r---w-r-x. 1 root root 0 Feb  6 14:56 file001
 ```
 **6. Listar los permisos del archivo file001 y luego quitarle al campo de otros el permiso de lectura y ejecución.**
 ```
-[root@server08 ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -r---w-r-x. 1 root root 0 Feb  6 14:56 file001
-[root@server08 ~]# chmod o-rx file001
-[root@server08 ~]# ls -l  file001
+[root@server ~]# chmod o-rx file001
+[root@server ~]# ls -l  file001
 -r---w----. 1 root root 0 Feb  6 14:56 file001
 ```
 **7. Listar los permisos del archivo file001 y luego asignar los permisos de usuario como lectura y escritura, al grupo como lectura y escritura y a otros solo lectura.**
 ```
-[root@server08 ~]# ls -l file001
+[root@server ~]# ls -l file001
 -r---w----. 1 root root 0 Feb  6 14:56 file001
-[root@server08 ~]# chmod u=rw,g=rw,o=r file001
-[root@server08 ~]# ls -l file001
+[root@server ~]# chmod u=rw,g=rw,o=r file001
+[root@server ~]# ls -l file001
 -rw-rw-r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **8. Listar los permisos del archivo file001 y luego asignar a usuario, grupo y otros el permiso de ejecucion**
 ```
-[root@server08 ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -rw-rw-r--. 1 root root 0 Feb  6 14:56 file001
-[root@server08 ~]# chmod a+x file001
-[root@server08 ~]# ls -l file001
+[root@server ~]# chmod a+x file001
+[root@server ~]# ls -l file001
 -rwxrwxr-x. 1 root root 0 Feb  6 14:56 file001
 ```
 ## Asignación de permisos con chmod por el método numerico.
@@ -123,66 +123,66 @@ Ejemplos:
 <br>
 **1. Listar los permisos del archivo file001 y luego agregarle al campo de usuario el permiso de ejecución.**
 ```
-[root@nova ~]# ls -l file001
+[root@server ~]# ls -l file001
 -rw-r--r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod 744 file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chmod 744 file001
+[root@server ~]# ls -l file001
 -rwxr--r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **2. Listar los permisos del archivo file001 y luego quitarle al campo de usuario el permiso de escritura y ejecución.**
 ```
-[root@nova ~]# ls -l file001
+[root@server ~]# ls -l file001
 -rwxr--r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod 444 file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chmod 444 file001
+[root@server ~]# ls -l file001
 -r--r--r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **3. Listar los permisos del archivo file001 y luego agregarle al campo de grupo el permiso de escritura.**
 ```
-[root@nova ~]# ls -l file001
+[root@server ~]# ls -l file001
 -r--r--r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod 464 file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chmod 464 file001
+[root@server ~]# ls -l file001
 -r--rw-r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **4. Listar los permisos del archivo file001 y luego quitarle al campo de grupo el permiso de lectura.**
 ```
-[root@nova  ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -r--rw-r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova  ~]# chmod 424 file001
-[root@nova  ~]# ls -l  file001
+[root@server ~]# chmod 424 file001
+[root@server ~]# ls -l  file001
 -r---w-r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **5. Listar los permisos del archivo file001 y luego agregarle al campo de otros el permiso de ejecución.**
 ```
-[root@nova ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -r---w-r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod 425 file001
-[root@nova ~]# ls -l  file001
+[root@server ~]# chmod 425 file001
+[root@server ~]# ls -l  file001
 -r---w-r-x. 1 root root 0 Feb  6 14:56 file001
 ```
 **6. Listar los permisos del archivo file001 y luego quitarle al campo de otros el permiso de lectura y ejecución.**
 ```
-[root@nova ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -r---w-r-x. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod 420 file001
-[root@nova ~]# ls -l  file001
+[root@server ~]# chmod 420 file001
+[root@server ~]# ls -l  file001
 -r---w----. 1 root root 0 Feb  6 14:56 file001
 ```
 **7. Listar los permisos del archivo file001 y luego asignar los permisos de usuario como lectura y escritura, al grupo como lectura y escritura y a otros solo lectura.**
 ```
-[root@nova ~]# ls -l file001
+[root@server ~]# ls -l file001
 -r---w----. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod 664 file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chmod 664 file001
+[root@server ~]# ls -l file001
 -rw-rw-r--. 1 root root 0 Feb  6 14:56 file001
 ```
 **8. Listar los permisos del archivo file001 y luego asignar a usuario, grupo y otros el permiso de ejecucion**
 ```
-[root@nova ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -rw-rw-r--. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chmod 775 file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chmod 775 file001
+[root@server ~]# ls -l file001
 -rwxrwxr-x. 1 root root 0 Feb  6 14:56 file001
 ```
 
@@ -204,34 +204,34 @@ Ejemplos:
 <br>
 **1. Listar los permisos del archivo file001 y cambiar el propietario al usuario nova.**
 ```
-[root@nova ~]# ls -l file001
+[root@server ~]# ls -l file001
 -rwxrwxr-x. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chown nova file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chown nova file001
+[root@server ~]# ls -l file001
 -rwxrwxr-x. 1 nova root 0 Feb  6 14:56 file001
 ```
 **2. Listar los permisos del archivo file001 y cambiar el grupo propietario a nova.**
 ```
-[root@nova ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -rwxrwxr-x. 1 nova root 0 Feb  6 14:56 file001
-[root@nova ~]# chown :nova file001
-[root@nova ~]# ls -l  file001
+[root@server ~]# chown :nova file001
+[root@server ~]# ls -l  file001
 -rwxrwxr-x. 1 nova nova 0 Feb  6 14:56 file001
 ```
 **3. Listar los permisos del archivo file001 y cambiar el usuario y grupo propietario a root.**
 ```
-[root@nova ~]# ls -l  file001
+[root@server ~]# ls -l  file001
 -rwxrwxr-x. 1 nova nova 0 Feb  6 14:56 file001
-[root@nova ~]# chown root:root file001
-[root@nova ~]# ls -l  file001
+[root@server ~]# chown root:root file001
+[root@server ~]# ls -l  file001
 -rwxrwxr-x. 1 root root 0 Feb  6 14:56 file001
 ```
 **4. Listar los permisos del archivo file001 y cambiar solo el grupo propietario a nova.**
 ```
-[root@nova ~]# ls -l file001
+[root@server ~]# ls -l file001
 -rwxrwxr-x. 1 root root 0 Feb  6 14:56 file001
-[root@nova ~]# chgrp nova file001
-[root@nova ~]# ls -l file001
+[root@server ~]# chgrp nova file001
+[root@server ~]# ls -l file001
 -rwxrwxr-x. 1 root nova 0 Feb  6 14:56 file001
 ```
 
@@ -258,30 +258,30 @@ Ejemplos:
 <br>
 **1. Asignar el permiso especial de tipo suid al binario fdisk.**
 ```
-[root@nova ~]# su - nova
+[root@server ~]# su - nova
 Last login: Sun Feb  7 13:16:50 -05 2021 on pts/0
 
-[nova@nova ~]$ fdisk -l
+[student@server ~]$ fdisk -l
 fdisk: cannot open /dev/sda: Permission denied
 fdisk: cannot open /dev/sr0: Permission denied
 fdisk: cannot open /dev/mapper/rhel-root: Permission denied
 fdisk: cannot open /dev/mapper/rhel-swap: Permission denied
 
-[nova@nova ~]$ exit
+[student@server ~]$ exit
 logout
 
-[root@nova ~]# ls -l /usr/sbin/fdisk
+[root@server ~]# ls -l /usr/sbin/fdisk
 -rwxr-xr-x. 1 root root 134184 Jun 26  2020 /usr/sbin/fdisk
 
-[root@nova ~]# chmod u+s /usr/sbin/fdisk
+[root@server ~]# chmod u+s /usr/sbin/fdisk
 
-[root@nova ~]# ls -l /usr/sbin/fdisk
+[root@server ~]# ls -l /usr/sbin/fdisk
 -rwsr-xr-x. 1 root root 134184 Jun 26  2020 /usr/sbin/fdisk
 
-[root@nova ~]# su - nova
+[root@server ~]# su - nova
 Last login: Sun Feb  7 13:17:15 -05 2021 on pts/0
 
-[nova@nova ~]$ fdisk -l
+[student@server ~]$ fdisk -l
 Disk /dev/sda: 20 GiB, 21474836480 bytes, 41943040 sectors
 Units: sectors of 1 * 512 = 512 bytes
 Sector size (logical/physical): 512 bytes / 512 bytes
@@ -305,83 +305,83 @@ I/O size (minimum/optimal): 512 bytes / 512 bytes
 ```
 **2. Asignar el permiso especial de tipo sgid al /shares y configurar accesos para usuarios y grupos.**
 ```
-[root@nova ~]# groupadd prod
-[root@nova ~]# useradd pedro
-[root@nova ~]# useradd pablo
-[root@nova ~]# usermod -aG prod pedro
-[root@nova ~]# usermod -aG prod pablo
-[root@nova ~]# id pedro
+[root@server ~]# groupadd prod
+[root@server ~]# useradd pedro
+[root@server ~]# useradd pablo
+[root@server ~]# usermod -aG prod pedro
+[root@server ~]# usermod -aG prod pablo
+[root@server ~]# id pedro
 uid=1001(pedro) gid=1002(pedro) groups=1002(pedro),1001(prod)
 
-[root@nova ~]# id pablo
+[root@server ~]# id pablo
 uid=1002(pablo) gid=1003(pablo) groups=1003(pablo),1001(prod)
 
-[root@nova ~]# mkdir /shares
-[root@nova ~]# ls -ld /shares/
+[root@server ~]# mkdir /shares
+[root@server ~]# ls -ld /shares/
 drwxr-xr-x. 2 root root 6 Feb  7 13:22 /shares/
 
-[root@nova ~]# chmod 770 /shares/
-[root@nova ~]# chown :prod /shares/
-[root@nova ~]# ls -ld /shares/
+[root@server ~]# chmod 770 /shares/
+[root@server ~]# chown :prod /shares/
+[root@server ~]# ls -ld /shares/
 drwxrwx---. 2 root prod 6 Feb  7 13:22 /shares/
 
-[root@nova ~]# su - pedro
-[pedro@nova ~]$ touch /shares/pedro_file01
-[pedro@nova ~]$ exit
+[root@server ~]# su - pedro
+[pedro@server ~]$ touch /shares/pedro_file01
+[pedro@server ~]$ exit
 logout
 
-[root@nova ~]# su - pablo
-[pablo@nova ~]$ touch /shares/pablo_file01
-[pablo@nova ~]$ exit
+[root@server ~]# su - pablo
+[pablo@server ~]$ touch /shares/pablo_file01
+[pablo@server ~]$ exit
 logout
 
-[root@nova ~]# ls -l /shares/*
+[root@server ~]# ls -l /shares/*
 -rw-rw-r--. 1 pablo pablo 0 Feb  7 13:24 /shares/pablo_file01
 -rw-rw-r--. 1 pedro pedro 0 Feb  7 13:23 /shares/pedro_file01
 
-[root@nova ~]# chmod g+s /shares/
-[root@nova ~]# ls -ld /shares/
+[root@server ~]# chmod g+s /shares/
+[root@server ~]# ls -ld /shares/
 drwxrws---. 2 root prod 46 Feb  7 13:24 /shares/
 
-[root@nova ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 13:23:26 -05 2021 on pts/0
-[pedro@snova ~]$ touch /shares/pedro_file100
-[pedro@nova ~]$ exit
+[pedro@server ~]$ touch /shares/pedro_file100
+[pedro@server ~]$ exit
 logout
 
-[root@nova ~]# su - pablo
+[root@server ~]# su - pablo
 Last login: Sun Feb  7 13:23:56 -05 2021 on pts/0
-[pablo@nova ~]$ touch /shares/pablo_file100
-[pablo@nova ~]$ exit
+[pablo@server ~]$ touch /shares/pablo_file100
+[pablo@server ~]$ exit
 logout
 
-[root@nova ~]# ls -l /shares/* | grep file100
+[root@server ~]# ls -l /shares/* | grep file100
 -rw-rw-r--. 1 pablo prod  0 Feb  7 13:37 /shares/pablo_file100
 -rw-rw-r--. 1 pedro prod  0 Feb  7 13:36 /shares/pedro_file100
 ```
 **3. Asignar el permiso especial de tipo sticky bot al directorio /shares y verificar.**
 ```
-[root@nova ~]# ls -ld /shares/
+[root@server ~]# ls -ld /shares/
 drwxrws---. 2 root prod 88 Feb  7 13:37 /shares/
 
-[root@nova ~]# chmod o+t /shares/
-[root@nova ~]# ls -ld /shares/
+[root@server ~]# chmod o+t /shares/
+[root@server ~]# ls -ld /shares/
 drwxrws--T. 2 root prod 88 Feb  7 13:37 /shares/
 
-[root@nova ~]# ls -l /shares/* | grep .*100
+[root@server ~]# ls -l /shares/* | grep .*100
 -rw-rw-r--. 1 pablo prod  0 Feb  7 13:37 /shares/pablo_file100
 -rw-rw-r--. 1 pedro prod  0 Feb  7 13:36 /shares/pedro_file100
 
-[root@nova ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 13:36:31 -05 2021 on pts/0
-[pedro@nova ~]$ rm -rf /shares/pablo_file100
+[pedro@server ~]$ rm -rf /shares/pablo_file100
 rm: cannot remove '/shares/pablo_file100': Operation not permitted
-[pedro@nova ~]$ exit
+[pedro@server ~]$ exit
 logout
 
-[root@nova ~]# su - pablo
+[root@server ~]# su - pablo
 Last login: Sun Feb  7 13:36:54 -05 2021 on pts/0
-[pablo@nova ~]$ rm -rf /shares/pedro_file100
+[pablo@server ~]$ rm -rf /shares/pedro_file100
 rm: cannot remove '/shares/pedro_file100': Operation not permitted
 ```
 
@@ -401,12 +401,12 @@ Ejemplos:
 <br>
 **1. Modificar el valor de umask con el valor 0022 para el usuario pedro .**
 ```
-[root@nova ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 14:08:39 -05 2021 on pts/0
-[pedro@nova ~]$ umask
+[pedro@server ~]$ umask
 0002
-[pedro@nova ~]$ echo "umask 0022" >> ~/.bashrc
-[pedro@nova ~]$ cat ~/.bashrc
+[pedro@server ~]$ echo "umask 0022" >> ~/.bashrc
+[pedro@server ~]$ cat ~/.bashrc
 # .bashrc
 
 # Source global definitions
@@ -426,25 +426,25 @@ export PATH
 
 # User specific aliases and functions
 umask 0022
-[pedro@nova ~]$ exit
+[pedro@server ~]$ exit
 logout
 
-[root@nova ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 14:18:33 -05 2021 on pts/0
-[pedro@nova ~]$ umask
+[pedro@server ~]$ umask
 0022
 
-[pedro@nova ~]$ touch file01
-[pedro@nova ~]$ mkdir dir01
+[pedro@server ~]$ touch file01
+[pedro@server ~]$ mkdir dir01
 
-[pedro@nova ~]$ ls -l ~
+[pedro@server ~]$ ls -l ~
 total 0
 drwxr-xr-x. 2 pedro pedro 6 Feb  7 14:25 dir01
 -rw-r--r--. 1 pedro pedro 0 Feb  7 14:24 file01
 ```
 **2. Modificar el valor de umask de forma global para todos los usuarios ecepto root.**
 ```
-[root@nova ~]# cat /etc/profile.d/local-umask.sh 
+[root@server ~]# cat /etc/profile.d/local-umask.sh 
 # Overrides default umask configuration asda sda
 if [ $UID -gt 199 ] && [ "`id -gn`" = "`id -un`" ]; then
    umask 007
@@ -452,21 +452,21 @@ else
    umask 022
 fi
 
-[root@nova ~]# su - nova
+[root@server ~]# su - nova
 Last login: Sun Feb  7 14:27:29 -05 2021 on pts/0
-[nova@nova ~]$ umask
+[nova@server ~]$ umask
 0027
 
-[nova@server08 ~]$ touch file01
-[nova@server08 ~]$ mkdir dir01
-[nova@server08 ~]$ ls -l ~
+[student@server ~]$ touch file01
+[student@server ~]$ mkdir dir01
+[student@server ~]$ ls -l ~
 total 0
 drwxr-x---. 2 nova nova 6 Feb  7 14:33 dir01
 -rw-r-----. 1 nova nova 0 Feb  7 14:33 file01
 
-[root@server08 umask]# touch file01
-[root@server08 umask]# mkdir dir01
-[root@server08 umask]# ls -l ~/umask/
+[root@server umask]# touch file01
+[root@server umask]# mkdir dir01
+[root@server umask]# ls -l ~/umask/
 total 0
 drwxr-xr-x. 2 root root 6 Feb  7 14:34 dir01
 -rw-r--r--. 1 root root 0 Feb  7 14:34 file01
@@ -490,109 +490,109 @@ Solución:
 
 1. Crear el directorio /root/permisos, luego crear los archivos file001, file002, file003, file004 y crear el directorio /dir001 y /dir002 en la raíz.
 ```
-[root@server08 ~]# mkdir /root/permisos
-[root@server08 ~]# touch /root/permisos/file00{1..4}
-[root@server08 ~]# ls -l /root/permisos/
+[root@server ~]# mkdir /root/permisos
+[root@server ~]# touch /root/permisos/file00{1..4}
+[root@server ~]# ls -l /root/permisos/
 total 0
 -rw-r--r--. 1 root root 0 Feb  7 16:28 file001
 -rw-r--r--. 1 root root 0 Feb  7 16:28 file002
 -rw-r--r--. 1 root root 0 Feb  7 16:28 file003
 -rw-r--r--. 1 root root 0 Feb  7 16:28 file004
 
-[root@server08 ~]# mkdir /dir00{1..2}
-[root@server08 ~]# ls -ld /dir*
+[root@server ~]# mkdir /dir00{1..2}
+[root@server ~]# ls -ld /dir*
 drwxr-xr-x. 2 root root 6 Feb  7 16:28 /dir001
 drwxr-xr-x. 2 root root 6 Feb  7 16:28 /dir002
 ```
 
 2. Asignar los permisos básicos por el método simbólico al archivo file001 de tal manera que: el usuario tenga permisos de lectura, escritura y ejecución, el grupo tenga permisos de lectura y ejecución y otros no tenga permisos asociados.
 ```
-[root@server08 ~]# cd /root/permisos/
+[root@server ~]# cd /root/permisos/
 
-[root@server08 permisos]# ls -l file001
+[root@server permisos]# ls -l file001
 -rw-r--r--. 1 root root 0 Feb  7 16:33 file001
 
-[root@server08 permisos]# chmod u=rwx,g=rx,o=- file001
-[root@server08 permisos]# ls -l file001
+[root@server permisos]# chmod u=rwx,g=rx,o=- file001
+[root@server permisos]# ls -l file001
 -rwxr-x---. 1 root root 0 Feb  7 16:33 file001
 ```
 
 3. Asignar los permisos básicos por el método simbólico al archivo file002 de tal manera que: tanto usuario, grupo y otros tengan el permiso de ejecución.
 ```
-[root@server08 ~]# cd /root/permisos/
+[root@server ~]# cd /root/permisos/
 
-[root@server08 permisos]# ls -l file002
+[root@server permisos]# ls -l file002
 -rw-r--r--. 1 root root 0 Feb  7 16:28 file002
 
-[root@server08 permisos]# chmod a+x file002
-[root@server08 permisos]# ls -l file002
+[root@server permisos]# chmod a+x file002
+[root@server permisos]# ls -l file002
 -rwxr-xr-x. 1 root root 0 Feb  7 16:28 file002
 ```
 4. Asignar los permisos básicos por el método numérico al archivo file003 de tal manera que: el usuario tenga lectura, escritura , el grupo tenga lectura, escritura y otros solo lectura.
 ```
-[root@server08 ~]# cd /root/permisos/
+[root@server ~]# cd /root/permisos/
 
-[root@server08 permisos]# ls -l file003
+[root@server permisos]# ls -l file003
 -rw-r--r--. 1 root root 0 Feb  7 16:28 file003
 
-[root@server08 permisos]# chmod 664 file003
-[root@server08 permisos]# ls -l file003
+[root@server permisos]# chmod 664 file003
+[root@server permisos]# ls -l file003
 -rw-rw-r--. 1 root root 0 Feb  7 16:28 file003
 ```
 5. Crear el usuario pedro y el grupo produccion, pedro debe pertener al grupo produccion, posteriormente cambiar de propietario y grupo propietario al directorio /dir001 de tal forma que pedro sea el propietario y produccion el grupo propietario.
 ```
-[root@server08 permisos]# useradd pedro
-[root@server08 permisos]# echo "redhat" | passwd --stdin pedro
+[root@server permisos]# useradd pedro
+[root@server permisos]# echo "redhat" | passwd --stdin pedro
 Changing password for user pedro.
 passwd: all authentication tokens updated successfully.
 
-[root@server08 permisos]# groupadd produccion
-[root@server08 permisos]# usermod -aG produccion pedro
-[root@server08 permisos]# id pedro
+[root@server permisos]# groupadd produccion
+[root@server permisos]# usermod -aG produccion pedro
+[root@server permisos]# id pedro
 uid=1001(pedro) gid=1002(pedro) groups=1002(pedro),1003(produccion)
 
-[root@server08 ~]# ls -ld /dir001
+[root@server ~]# ls -ld /dir001
 drwxr-xr-x. 2 root root 6 Feb  7 16:28 /dir001
 
-[root@server08 ~]# chown pedro.produccion /dir001
-[root@server08 ~]# ls -ld /dir001
+[root@server ~]# chown pedro.produccion /dir001
+[root@server ~]# ls -ld /dir001
 drwxr-xr-x. 2 pedro produccion 6 Feb  7 16:28 /dir001
 ```
 6. Cambiar en el directorio /dir002 solo el propietario de grupo a produccion.
 ```
-[root@server08 ~]# ls -ld /dir002
+[root@server ~]# ls -ld /dir002
 drwxr-xr-x. 2 root root 6 Feb  7 16:28 /dir002
 
-[root@server08 ~]# chown :produccion /dir002/
-[root@server08 ~]# ls -ld /dir002
+[root@server ~]# chown :produccion /dir002/
+[root@server ~]# ls -ld /dir002
 drwxr-xr-x. 2 root produccion 6 Feb  7 16:28 /dir002
 ```
 
 7. Asignar al binario fdisk el permiso especial suid. Hint: Validar que el usuario pedro inicialmente no pueda utilizar fdisk -l , posterior a la asignación del suid el usuario pedro debe poder utilizar el fdisk -l.
 ```
-[root@server08 ~]# which fdisk
+[root@server ~]# which fdisk
 /usr/sbin/fdisk
 
-[root@server08 ~]# ls -l /usr/sbin/fdisk
+[root@server ~]# ls -l /usr/sbin/fdisk
 -rwxr-xr-x. 1 root root 134184 Jun 26  2020 /usr/sbin/fdisk
 
-[root@server08 ~]# su - pedro
-[pedro@server08 ~]$ fdisk -l
+[root@server ~]# su - pedro
+[pedro@server ~]$ fdisk -l
 fdisk: cannot open /dev/sda: Permission denied
 fdisk: cannot open /dev/sr0: Permission denied
 fdisk: cannot open /dev/mapper/rhel-root: Permission denied
 fdisk: cannot open /dev/mapper/rhel-swap: Permission denied
-[pedro@server08 ~]$ exit
+[pedro@server ~]$ exit
 logout
 
-[root@server08 ~]# chmod u+s /usr/sbin/fdisk
-[root@server08 ~]# ls -l /usr/sbin/fdisk
+[root@server ~]# chmod u+s /usr/sbin/fdisk
+[root@server ~]# ls -l /usr/sbin/fdisk
 -rwsr-xr-x. 1 root root 134184 Jun 26  2020 /usr/sbin/fdisk
 
-[root@server08 ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 16:59:27 -05 2021 on pts/0
 
-[pedro@server08 ~]$ fdisk -l
+[pedro@server ~]$ fdisk -l
 Disk /dev/sda: 20 GiB, 21474836480 bytes, 41943040 sectors
 Units: sectors of 1 * 512 = 512 bytes
 Sector size (logical/physical): 512 bytes / 512 bytes
@@ -616,78 +616,78 @@ I/O size (minimum/optimal): 512 bytes / 512 bytes
 ```
 8. Crear el recurso colaborativo /shares a nivel de la raíz, configurarlo con permisos de la siguiente forma: usuario deberá ser root y tendrá los permisos de lectura, escritura y ejecución, el grupo deberá ser produccion y tendrá los permisos de lectura, escritura y ejecución, otros no deberán tener ningún permiso asociado. El Directorio deberá tener configurado el sgid de tal manera que los archivos que se creen dentro de /shares hereden el grupo produccion definido. Hint: Para este ejercicio crear un usuario adicional llamado pablo que también pertenezca al grupo produccion, una vez configurado el recurso crear dentro de /shares tanto con el usuario pedro y pablo un archivo con el nombre de cada usuario correspondientemente.
 ```
-[root@server08 ~]# mkdir /shares
-[root@server08 ~]# chown root.produccion /shares/
-[root@server08 ~]# chmod 770 /shares/
-[root@server08 ~]# chmod g+s /shares/
-[root@server08 ~]# useradd pablo
-[root@server08 ~]# echo "redhat" | passwd --stdin pablo
+[root@server ~]# mkdir /shares
+[root@server ~]# chown root.produccion /shares/
+[root@server ~]# chmod 770 /shares/
+[root@server ~]# chmod g+s /shares/
+[root@server ~]# useradd pablo
+[root@server ~]# echo "redhat" | passwd --stdin pablo
 Changing password for user pablo.
 passwd: all authentication tokens updated successfully.
 
-[root@server08 ~]# usermod -aG produccion pablo
-[root@server08 ~]# su - pablo
+[root@server ~]# usermod -aG produccion pablo
+[root@server ~]# su - pablo
 Last login: Sun Feb  7 17:04:36 -05 2021 on pts/0
-[pablo@server08 ~]$ touch /shares/pablo
-[pablo@server08 ~]$ exit
+[pablo@server ~]$ touch /shares/pablo
+[pablo@server ~]$ exit
 logout
 
-[root@server08 ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 16:59:45 -05 2021 on pts/0
-[pedro@server08 ~]$ touch  /shares/pedro
-[pedro@server08 ~]$ exit
+[pedro@server ~]$ touch  /shares/pedro
+[pedro@server ~]$ exit
 logout
 
-[root@server08 ~]# ls -l /shares/*
+[root@server ~]# ls -l /shares/*
 -rw-r-----. 1 pablo produccion 0 Feb  7 17:04 /shares/pablo
 -rw-r-----. 1 pedro produccion 0 Feb  7 17:05 /shares/pedro
 ```
 9. Configurar el directorio /shares de tal manera que los usuario pertenecientes al grupo produccion no puedan eliminarse archivos unos de otros. Para este ejercicio crear el usuario pablo, que deberá también pertenecer al grupo produccion. Hint: para validar la configuración tanto pedro y pablo deberán crear un archivo dentro de /shares con su nombre, luego al hacer un su - pedro y ejecutar rm -rf /shares/pablo deberá salir operación no permitida, de la misma manera al hacer un su - pablo y ejecutar rm -rf /shares/pedro deberá salir el mismo mensaje.
 ```
-[root@server08 ~]# ls -ld /shares/
+[root@server ~]# ls -ld /shares/
 drwxrws---. 2 root produccion 32 Feb  7 17:05 /shares/
 
-[root@server08 ~]# chmod o+t /shares/
-[root@server08 ~]# ls -ld /shares/
+[root@server ~]# chmod o+t /shares/
+[root@server ~]# ls -ld /shares/
 drwxrws--T. 2 root produccion 32 Feb  7 17:05 /shares/
 
-[root@server08 ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 17:05:01 -05 2021 on pts/0
-[pedro@server08 ~]$ rm -rf /shares/pablo
+[pedro@server ~]$ rm -rf /shares/pablo
 rm: cannot remove '/shares/pablo': Operation not permitted
-[pedro@server08 ~]$ exit
+[pedro@server ~]$ exit
 logout
-[root@server08 ~]# su - pablo
+[root@server ~]# su - pablo
 Last login: Sun Feb  7 17:04:55 -05 2021 on pts/0
-[pablo@server08 ~]$ rm -rf /shares/pedro
+[pablo@server ~]$ rm -rf /shares/pedro
 rm: cannot remove '/shares/pedro': Operation not permitted
 ```
 10. Configurar para el usuario pedro el valor de umask 0024.
 ```
-[root@server08 ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 17:07:28 -05 2021 on pts/0
-[pedro@server08 ~]$ umask
+[pedro@server ~]$ umask
 0002
 
-[pedro@server08 ~]$ echo "umask 0024" >> ~/.bashrc
-[pedro@server08 ~]$ exit
+[pedro@server ~]$ echo "umask 0024" >> ~/.bashrc
+[pedro@server ~]$ exit
 logout
 
-[root@server08 ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 17:08:28 -05 2021 on pts/0
-[pedro@server08 ~]$ umask
+[pedro@server ~]$ umask
 0024
 
-[pedro@server08 ~]$ touch file0024
-[pedro@server08 ~]$ mkdir dir0024
-[pedro@server08 ~]$ ls -l
+[pedro@server ~]$ touch file0024
+[pedro@server ~]$ mkdir dir0024
+[pedro@server ~]$ ls -l
 total 0
 drwxr-x-wx. 2 pedro pedro 6 Feb  7 17:09 dir0024
 -rw-r---w-. 1 pedro pedro 0 Feb  7 17:09 file0024
 ```
 11. Configurar de manera global el valor de umask para usuario a 027. Hint: Al hacer un su - pablo y ejecutar el comando umask el deberá mostrar el valor de 0027, para root el valor de umask será 0022 y para pedro su - pedro el valor será 0024, crear en cada usuario un archivo y un directorio.
 ```
-[root@server08 ~]# vim /etc/profile.d/local-umask.sh 
+[root@server ~]# vim /etc/profile.d/local-umask.sh 
 # Overrides default umask configuration asda sda
 if [ $UID -gt 199 ] && [ "`id -gn`" = "`id -un`" ]; then
    umask 027
@@ -695,16 +695,16 @@ else
    umask 022
 fi
 ...
-[root@server08 ~]# su - pablo
+[root@server ~]# su - pablo
 Last login: Sun Feb  7 17:06:22 -05 2021 on pts/0
-[pablo@server08 ~]$ umask
+[pablo@server ~]$ umask
 0027
 
-[root@server08 ~]# umask
+[root@server ~]# umask
 0022
 
-[root@server08 ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Sun Feb  7 17:09:04 -05 2021 on pts/0
-[pedro@server08 ~]$ umask
+[pedro@server ~]$ umask
 0024
 ```
