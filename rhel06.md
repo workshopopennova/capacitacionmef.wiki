@@ -261,13 +261,13 @@ Ejemplos:
 [root@server ~]# su - nova
 Last login: Sun Feb  7 13:16:50 -05 2021 on pts/0
 
-[student@server ~]$ fdisk -l
+[nova@server ~]$ fdisk -l
 fdisk: cannot open /dev/sda: Permission denied
 fdisk: cannot open /dev/sr0: Permission denied
 fdisk: cannot open /dev/mapper/rhel-root: Permission denied
 fdisk: cannot open /dev/mapper/rhel-swap: Permission denied
 
-[student@server ~]$ exit
+[nova@server ~]$ exit
 logout
 
 [root@server ~]# ls -l /usr/sbin/fdisk
@@ -281,7 +281,7 @@ logout
 [root@server ~]# su - nova
 Last login: Sun Feb  7 13:17:15 -05 2021 on pts/0
 
-[student@server ~]$ fdisk -l
+[nova@server ~]$ fdisk -l
 Disk /dev/sda: 20 GiB, 21474836480 bytes, 41943040 sectors
 Units: sectors of 1 * 512 = 512 bytes
 Sector size (logical/physical): 512 bytes / 512 bytes
@@ -457,9 +457,9 @@ Last login: Sun Feb  7 14:27:29 -05 2021 on pts/0
 [nova@server ~]$ umask
 0027
 
-[student@server ~]$ touch file01
-[student@server ~]$ mkdir dir01
-[student@server ~]$ ls -l ~
+[nova@server ~]$ touch file01
+[nova@server ~]$ mkdir dir01
+[nova@server ~]$ ls -l ~
 total 0
 drwxr-x---. 2 nova nova 6 Feb  7 14:33 dir01
 -rw-r-----. 1 nova nova 0 Feb  7 14:33 file01
