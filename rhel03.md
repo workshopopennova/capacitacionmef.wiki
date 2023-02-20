@@ -84,7 +84,7 @@ Repo Name: Red Hat Enterprise Linux 9 for x86_64 - BaseOS (RPMs)
 Repo URL:  https://cdn.redhat.com/content/dist/rhel9/$releasever/x86_64/baseos/os
 Enabled:   1
 ```
-**Validar el registro automático vía yum**
+**Validar el registro automático vía dnf**
 ```
 [root@server ~]# dnf clean all
 [root@server ~]# dnf repolist
@@ -99,7 +99,7 @@ rhel-9-for-x86_64-baseos-rpms                         Red Hat Enterprise Linux 9
 [root@server ~]# subscription-manager remove --all
 [root@server ~]# subscription-manager unregister
 [root@server ~]# subscription-manager clean
-[root@server ~]# yum clean all
+[root@server ~]# dnf clean all
 ```
 # Utilizando el gestor de paquetería dnf/yum (Teórico - Demostración)
 
