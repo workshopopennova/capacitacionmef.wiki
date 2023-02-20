@@ -141,7 +141,7 @@ Solución:
 
 1. Identificar la ruta donde se encuentran los dispositivos asociados a los discos duros de la maquina virtual.
 ```
-[root@nova ~]# ls -l /dev/sda*
+[root@server ~]# ls -l /dev/sda*
 brw-rw----. 1 root disk 8, 0 Feb  5 22:48 /dev/sda
 brw-rw----. 1 root disk 8, 1 Feb  5 22:48 /dev/sda1
 brw-rw----. 1 root disk 8, 2 Feb  5 22:48 /dev/sda2
@@ -149,46 +149,46 @@ brw-rw----. 1 root disk 8, 2 Feb  5 22:48 /dev/sda2
 
 2. Identificar la ruta donde se encuentra el archivo de configuración del servicio SSH y examinarlo.
 ```
-[root@nova ~]# ls -l  /etc/ssh/sshd_config
+[root@server ~]# ls -l  /etc/ssh/sshd_config
 -rw-------. 1 root root 4269 Feb  6 14:03 /etc/ssh/sshd_config
 ```
 ```
-[root@nova ~]# cat /etc/ssh/sshd_config
+[root@server ~]# cat /etc/ssh/sshd_config
 ```
 
 3. Identificar la ruta donde se encuentran los archivos de log: messages y secure. Luego examinarlos.
 ```
-[root@nova ~]# ls -l /var/log/messages
+[root@server ~]# ls -l /var/log/messages
 -rw-------. 1 root root 722571 Feb  6 14:04 /var/log/messages
 ```
 ```
-[root@nova ~]# cat var/log/messages
+[root@server ~]# cat var/log/messages
 ```
 
 ```
-[root@nova ~]# ls -l /var/log/secure
+[root@server ~]# ls -l /var/log/secure
 -rw-------. 1 root root 6546 Feb  6 13:51 /var/log/secure
 ```
 ```
-[root@nova ~]# cat /var/log/secure
+[root@server ~]# cat /var/log/secure
 ```
 
 4. Identificar la ruta donde se encuentran los archivos de booteo: vmlinuz y initramfs.
 ```
-[root@nova /]# ls -l /boot/vmlinuz-*
+[root@server ~]# ls -l /boot/vmlinuz-*
 -rwxr-xr-x. 1 root root 9514352 Jan 16 17:46 /boot/vmlinuz-0-rescue-f8ac68383da945698bed9b8dda74937e
 -rwxr-xr-x. 1 root root 9514352 Sep 23  2020 /boot/vmlinuz-4.18.0-240.el8.x86_64
 ```
 
 ```
-[root@nova /]# ls -l /boot/initramfs-*
+[root@server ~]# ls -l /boot/initramfs-*
 -rw-------. 1 root root 77660387 Jan 16 17:46 /boot/initramfs-0-rescue-f8ac68383da945698bed9b8dda74937e.img
 -rw-------. 1 root root 34220114 Jan 16 17:48 /boot/initramfs-4.18.0-240.el8.x86_64.img
 -rw-------. 1 root root 19383799 Jan 18 14:20 /boot/initramfs-4.18.0-240.el8.x86_64kdump.img
 ```
 5. Identificar la ruta donde se encuentran los archivos de configuraciones por defecto.
 ```
-[root@nova ~]# ls -l /usr/lib
+[root@server ~]# ls -l /usr/lib
 total 40
 drwxr-xr-x.  2 root root     6 Aug 28 10:53 binfmt.d
 drwxr-xr-x.  4 root root    76 Feb  2 13:23 debug
@@ -222,7 +222,7 @@ drwxr-xr-x.  4 root root   246 Feb  2 13:24 udev
 ```
 6. Listar la información correspondiente a la memoria ram instalada.
 ```
-[root@server08 ~]# cat /proc/meminfo
+[root@server ~]# cat /proc/meminfo
 MemTotal:        1860548 kB
 MemFree:         1398908 kB
 MemAvailable:    1486680 kB
@@ -275,7 +275,7 @@ DirectMap1G:           0 kB
 ```
 7. Listar la información correspondiente al procesador instalado.
 ```
-[root@nova ~]# cat /proc/cpuinfo
+[root@server ~]# cat /proc/cpuinfo
 processor       : 0
 vendor_id       : AuthenticAMD
 cpu family      : 23
@@ -306,17 +306,17 @@ power management:
 ```
 8. Indicar a que velocidad esta negociando la interfaz de red ens192 o equivalente.
 ```
-[root@nova ]# cat /sys/class/net/ens192/speed
+[root@server ~]# cat /sys/class/net/ens192/speed
 10000
 ```
 9. Indicar en que modo de transmisión se encuentra la interfaz de red ens192 o equivalente.
 ```
-[root@nova ~]# cat /sys/class/net/ens192/duplex
+[root@server ~]# cat /sys/class/net/ens192/duplex
 full
 ```
 10. Identificar la ruta donde se encuentran la documentación del servicio ssh.
 ```
-[root@nova ~]# ls -l /usr/share/doc/openssh/
+[root@server ~]# ls -l /usr/share/doc/openssh/
 total 448
 -rw-r--r--. 1 root root 331065 Apr 17  2019 ChangeLog
 -rw-r--r--. 1 root root   5493 Apr 17  2019 CREDITS
