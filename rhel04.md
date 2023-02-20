@@ -117,9 +117,9 @@
 **Instalando sosreport para recolectar datos para soporte**
 ```
 [root@nova ~]# yum install sos -y
-[root@nova ~]# sosreport
+[root@nova ~]# sos report
 
-sosreport (version 3.8)
+sosreport (version 4.3)
 
 This command will collect diagnostic and configuration information from
 this Red Hat Enterprise Linux system and installed applications.
@@ -249,7 +249,7 @@ Con la opcion **-i** podemos ignorar el case-sensitive
 [root@nova ~]# find / -user root -group mail 2> /dev/null
 ```
 
-**Busquedas basadas en permisos**
+**Búsquedas basadas en permisos**
 <br>
 **perm**
 ```
