@@ -194,7 +194,7 @@ Modificar como sigue:
 ...
 /LoginGraceTime       
 ```
-3. Modificar la directiva #ListenAddress 0.0.0.0 a ListenAddress <ipv4_asignada> utilizando el modo de ejecución :%s/\<old\>/\<new\>/g. Reemplazar la ip asignada 192.168.100.1X, donde X es el numero de su servidor del 1 al 5 indicado en el curso.
+3. Modificar la directiva #ListenAddress 0.0.0.0 a ListenAddress <ipv4_asignada> utilizando el modo de ejecución :%s/\<old\>/\<new\>/g. Reemplazar la ip asignada 192.168.100.1X, donde X es el numero de su servidor del 1 al 6 indicado en el curso.
 ```
 [root@server ~]# vim sshd_config_template
 #Port 22
