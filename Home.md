@@ -12,12 +12,12 @@
 
 
 
-| Nombre | Correo | Estación| IP |
+| Nombre | Usuario | Estación| IP Servidor |
 | --- | --- | --- | --- |
-| Willinhton De la Cruz| --- |  server01 | 192.168.100.11 |
-| Anthony Céspedes | --- | server02 | 192.168.100.12 | 
-| Yohn Huatuco | --- | server03 | 192.168.100.13 | 
-| Rolly Villegas | --- | server04 | 192.168.100.14 | 
-| Edgar Hernández | --- | server05 | 192.168.100.15 | 
-| Jair Flores | --- | server06 | 192.168.100.16 | 
+| Willinhton De la Cruz| root |  server01 | 192.168.100.11 |
+| Anthony Céspedes | root | server02 | 192.168.100.12 | 
+| Yohn Huatuco | root | server03 | 192.168.100.13 | 
+| Rolly Villegas | root | server04 | 192.168.100.14 | 
+| Edgar Hernández | root | server05 | 192.168.100.15 | 
+| Jair Flores | root | server06 | 192.168.100.16 | 
 
