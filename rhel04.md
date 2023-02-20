@@ -45,32 +45,32 @@
 <br>
 **Crear archivo .tar**
 ```
-[root@nova ~]# tar -cvf etc.tar /etc
-[root@nova ~]# ls -l /root/etc.tar
+[root@server ~]# tar -cvf etc.tar /etc
+[root@server ~]# ls -l /root/etc.tar
 ```
 **Listar archivo .tar**
 ```
-[root@nova ~]# tar -tvf /root/etc.tar
+[root@server ~]# tar -tvf /root/etc.tar
 ```
 **Extraer archivo .tar**
 ```
-[root@nova ~]# tar -xvf etc.tar
+[root@server ~]# tar -xvf etc.tar
 ```
 **Ejemplo .tar.gz**
 <br>
 <br>
 **Crear archivo .tar.gz**
 ```
-[root@nova ~]# tar -zcvf etc.tar.gz /etc
-[root@nova ~]# ls -l /root/etc.tar.gz
+[root@server ~]# tar -zcvf etc.tar.gz /etc
+[root@server ~]# ls -l /root/etc.tar.gz
 ```
 **Listar archivo .tar.gz**
 ```
-[root@nova ~]# tar -tvf /root/etc.tar.gz
+[root@server ~]# tar -tvf /root/etc.tar.gz
 ```
 **Extraer archivo .tar.gz**
 ```
-[root@nova ~]# tar -zxvf etc.tar.gz
+[root@server ~]# tar -zxvf etc.tar.gz
 ```
 **Ejemplos .tar.bz2**
 **NOTA:Validar que el paquete bzip2 este instalado**
@@ -78,16 +78,16 @@
 <br>
 **Crear archivo .tar.bz2**
 ```
-[root@nova ~]# tar -jcvf etc.tar.bz2 /etc
-[root@nova ~]# ls -l /root/etc.tar.bz2
+[root@server ~]# tar -jcvf etc.tar.bz2 /etc
+[root@server ~]# ls -l /root/etc.tar.bz2
 ```
 **Listar archivo .tar.bz2**
 ```
-[root@nova ~]# tar -tvf /root/etc.tar.bz2
+[root@server ~]# tar -tvf /root/etc.tar.bz2
 ```
 **Extraer archivo .tar.bz2**
 ```
-[root@nova ~]# tar -jxvf etc.tar.gz
+[root@server ~]# tar -jxvf etc.tar.gz
 ```
 
 **Ejemplos .tar.xz**
@@ -95,20 +95,20 @@
 <br>
 **Crear archivo .tar.xz**
 ```
-[root@nova ~]# tar -Jcvf etc.tar.xz /etc
-[root@nova ~]# ls -l /root/etc.tar.xz
+[root@server ~]# tar -Jcvf etc.tar.xz /etc
+[root@server ~]# ls -l /root/etc.tar.xz
 ```
 **Listar archivo .tar.xz**
 ```
-[root@nova ~]# tar -tvf /root/etc.tar.xz
+[root@server ~]# tar -tvf /root/etc.tar.xz
 ```
 **Extraer archivo .tar.xz**
 ```
-[root@nova ~]# tar -Jxvf etc.tar.xz
+[root@server ~]# tar -Jxvf etc.tar.xz
 ```
 **Verificar los pesos para determinar cual tiene mejor compresion**
 ```
-[root@nova ~]# du -sh etc.*
+[root@server ~]# du -sh etc.*
 21M     etc.tar
 3.6M    etc.tar.bz2
 5.0M    etc.tar.gz
@@ -116,8 +116,8 @@
 ```
 **Instalando sosreport para recolectar datos para soporte**
 ```
-[root@nova ~]# yum install sos -y
-[root@nova ~]# sos report
+[root@server ~]# yum install sos -y
+[root@server ~]# sos report
 
 sosreport (version 4.3)
 
@@ -171,18 +171,18 @@ Please send this file to your support representative.
 **locate**, es un utilitario que permite hacer búsquedas rápidas dentro del sistema operativo.
 Para utilizar locate debemos tener instalado el paquete mlocate.
 ```
-[root@nova ~]# yum install -y mlocate
+[root@server ~]# yum install -y mlocate
 ```
 ```
-[root@nova ~]# updatedb
-[root@nova ~]# locate sshd_config
+[root@server ~]# updatedb
+[root@server ~]# locate sshd_config
 /etc/ssh/sshd_config
 /root/etc/ssh/sshd_config
 /usr/share/man/man5/sshd_config.5.gz
 ```
 Con la opcion **-i** podemos ignorar el case-sensitive
 ```
-[root@nova ~]# locate -i message
+[root@server ~]# locate -i message
 ...
 /usr/share/vim/vim80/lang/zh_TW.UTF-8/LC_MESSAGES
 /usr/share/vim/vim80/lang/zh_TW.UTF-8/LC_MESSAGES/vim.mo
@@ -198,12 +198,12 @@ Con la opcion **-i** podemos ignorar el case-sensitive
 **Ejemplos:**
 **Búsqueda en directorios específicos en tiempo real**
 ```
-[root@nova ~]# find /etc -name sshd_config
+[root@server ~]# find /etc -name sshd_config
 /etc/ssh/sshd_config
 ```
 **Ingorar case-sensitive**
 ```
-[root@nova ~]# find / -iname message
+[root@server ~]# find / -iname message
 /var/log/MESSAGE
 /usr/lib/modules/4.18.0-193.el8.x86_64/kernel/drivers/message
 /usr/share/mime/message
@@ -212,7 +212,7 @@ Con la opcion **-i** podemos ignorar el case-sensitive
 <br>
 **user**
 ```
-[root@nova ~]# find / -user nova 2> /dev/null
+[root@server ~]# find / -user nova 2> /dev/null
 /var/spool/mail/nova
 /home/nova
 /home/nova/.bash_logout
@@ -221,7 +221,7 @@ Con la opcion **-i** podemos ignorar el case-sensitive
 ```
 **group**
 ```
-[root@nova ~]# find / -group nova 2> /dev/null
+[root@server ~]# find / -group nova 2> /dev/null
 /home/nova
 /home/nova/.bash_logout
 /home/nova/.bash_profile
@@ -229,7 +229,7 @@ Con la opcion **-i** podemos ignorar el case-sensitive
 ```
 **uid**
 ```
-[root@nova ~]# find / -uid 1000 2> /dev/null
+[root@server ~]# find / -uid 1000 2> /dev/null
 /var/spool/mail/nova
 /home/nova
 /home/nova/.bash_logout
@@ -238,7 +238,7 @@ Con la opcion **-i** podemos ignorar el case-sensitive
 ```
 **gid**
 ```
-[root@nova ~]# find / -gid 1000 2> /dev/null
+[root@server ~]# find / -gid 1000 2> /dev/null
 /home/nova
 /home/nova/.bash_logout
 /home/nova/.bash_profile
@@ -246,24 +246,24 @@ Con la opcion **-i** podemos ignorar el case-sensitive
 ```
 **user and group**
 ```
-[root@nova ~]# find / -user root -group mail 2> /dev/null
+[root@server ~]# find / -user root -group mail 2> /dev/null
 ```
 
 **Búsquedas basadas en permisos**
 <br>
 **perm**
 ```
-[root@nova ~]# find /root/find -perm 600
+[root@server ~]# find /root/find -perm 600
 /root/find/file600
-[root@nova find]# ls -l /root/find/file600
+[root@server ~]# ls -l /root/find/file600
 -rw-------. 1 root root 0 Aug 24 02:16 /root/find/file600
 ```
 ```
-[root@nova ~]# find /root/find -perm -644
+[root@server ~]# find /root/find -perm -644
 /root/find
 /root/find/file644
 /root/find/file664
-[root@nova find]# ls -l
+[root@server ~]# ls -l
 total 0
 -rw-------. 1 root root 0 Aug 24 02:16 file600
 -rw-r--r--. 1 root root 0 Aug 24 02:16 file644
@@ -272,63 +272,63 @@ total 0
 drwxr-xr-x. 2 root root 51 Aug 24 02:20 /root/find/
 ```
 ```
-[root@nova ~]# find /root/find -perm /004
+[root@server ~]# find /root/find -perm /004
 /root/find
 /root/find/file644
 /root/find/file664
-[root@nova find]# ls -ld /root/find/
+[root@server ~]# ls -ld /root/find/
 drwxr-xr-x. 2 root root 51 Aug 24 02:20 /root/find/
 ```
 **Busquedas basadas en tamaño**
 <br>
 **size**
 ```
-[root@nova ~]# dd if=/dev/urandom of=/root/find/size10M bs=1M count=10
+[root@server ~]# dd if=/dev/urandom of=/root/find/size10M bs=1M count=10
 ```
 ```
-[root@nova ~]# find /root/find -size 10M
+[root@server ~]# find /root/find -size 10M
 /root/find/size10M
 ```
 ```
-[root@nova ~]# find /root/find -size -10M
+[root@server ~]# find /root/find -size -10M
 /root/find
 /root/find/file600
 /root/find/file644
 /root/find/file664
 ```
 ```
-[root@nova ~]# find /root/find -size +10M
-[root@nova ~]#
+[root@server ~]# find /root/find -size +10M
+[root@server ~]#
 ```
 **Busquedas basadas en minutos**
 <br>
 **mmin**
 ```
-[root@nova ~]# find / -mmin 60
+[root@server ~]# find / -mmin 60
 ```
 ```
-[root@nova ~]# find / -mmin -60
+[root@server ~]# find / -mmin -60
 ```
 ```
-[root@nova ~]# find / -mmin +60
+[root@server ~]# find / -mmin +60
 ```
 
 **Busquedas basadas en tipo**
 <br>
 **f - file**
 ```
-[root@nova find]# find /etc -name sshd -type f
+[root@server ~]# find /etc -name sshd -type f
 /etc/pam.d/sshd
 /etc/sysconfig/sshd
 ```
 **d - directory**
 ```
-[root@nova find]# find /etc -name ssh -type d
+[root@server ~]# find /etc -name ssh -type d
 /etc/ssh
 ```
 **b - bloque**
 ```
-[root@nova find]# find /dev -type b
+[root@server ~]# find /dev -type b
 /dev/sda2
 /dev/sda1
 /dev/sda
@@ -348,7 +348,7 @@ Solución:
 
 1. Ubicar archivos que tengan la palabra sshd en todo el sistema.
 ```
-[root@nova find]# locate sshd
+[root@server ~]# locate sshd
 /etc/pam.d/sshd
 /etc/ssh/sshd_config
 /etc/sysconfig/sshd
@@ -369,14 +369,14 @@ Solución:
 
 2. Ubicar archivos que tengan la palabra networkmanager.conf y que ignoren el case-sensitive.
 ```
-[root@nova find]# locate -i networkmanager.conf
+[root@server ~]# locate -i networkmanager.conf
 /etc/NetworkManager/NetworkManager.conf
 /etc/dbus-1/system.d/org.freedesktop.NetworkManager.conf
 /usr/share/man/man5/NetworkManager.conf.5.gz
 ```
 3. Ubicar dentro de /dev los dispositivos de tipo bloque.
 ```
-[root@nova find]# find /dev -type b
+[root@server ~]# find /dev -type b
 /dev/loop0
 /dev/dm-1
 /dev/dm-0
@@ -387,7 +387,7 @@ Solución:
 ```
 4. Ubicar los archivos que le pertenecen al usuario nova.
 ```
-[root@nova find]# find / -user nova 2> /dev/null
+[root@server ~]# find / -user nova 2> /dev/null
 /var/spool/mail/nova
 /home/nova
 /home/nova/.bash_logout
@@ -396,17 +396,17 @@ Solución:
 ```
 5. Ubicar en /etc los archivos que tengan la extensión .repo.
 ```
-[root@nova ~]# find /etc -name *.repo
+[root@server ~]# find /etc -name *.repo
 /etc/yum.repos.d/redhat.repo
 /etc/yum.repos.d/rhel82.repo
 ```
 6. Crear un respaldo con tar del directorio /etc el formato de compresión utilizado sera xz. El respaldo deberá ser guardado en /root.
 ```
-[root@nova ~]# tar -Jcvf /root/etc.tar.xz /etc
+[root@server ~]# tar -Jcvf /root/etc.tar.xz /etc
 ```
 7. Crear un sosreport para atención del caso de soporte 1000203040. Una vez creado desempaquetar e inspeccionar. La informacion mostrada puede ser diferente que en su ambiente  ya que cuenta con un cliente con nombre diferente.
 ```
-[root@nova tmp]# sos report
+[root@server ~]# sos report
 
 sosreport (version 4.3)
 
@@ -432,11 +432,13 @@ Press ENTER to continue, or CTRL-C to quit.
 
 Please enter the case id that you are generating this report for []: 1000203040
 ...
-[root@nova tmp]# cd /var/tmp
-[root@nova tmp]# ls -l sosreport-client0*
-[root@nova tmp]# tar -Jxvf sosreport-client07-1000203040-2023-01-19-xvfwwcs.tar.xz
-[root@nova tmp]# cd sosreport-client07-1000203040-2023-01-19-xvfwwcs/
-[root@nova tmp]# ls -l
+[root@server ~]# cd /var/tmp
+[root@server ~]# ls -l sosreport-client0*
+[root@server ~]# tar -Jxvf sosreport-client07-1000203040-2023-01-19-xvfwwcs.tar.xz
+[root@server ~]# cd sosreport-client07-1000203040-2023-01-19-xvfwwcs/
+[root@server ~]# ls -l
 ```
+
+**Nota:** Cada sosreport tiene un ID especifico reemplazar los datos por el suyo, el procedimiento es referencial.
 
 <p><br><a href="sat">Volver al Indice</a></p>
