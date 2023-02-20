@@ -123,8 +123,8 @@ Solución:
 
 1. Editar el archivo sshd_config_template ubicado en el home del usuario root, entre al archive y coloque el modo de numeración de linea.
 ```
-[root@nova ~]# cp /etc/ssh/sshd_config /root/sshd_config_template
-[root@nova ~]# vim sshd_config_template
+[root@server ~]# cp /etc/ssh/sshd_config /root/sshd_config_template
+[root@server ~]# vim sshd_config_template
 #       $OpenBSD: sshd_config,v 1.100 2016/08/15 12:32:04 naddy Exp $
 
 # This is the sshd server system-wide configuration file.  See
@@ -173,31 +173,30 @@ SyslogFacility AUTHPRIV
 
 2. Modificar la directiva de #LoginGraceTime 2m yes a LoginGraceTime 5m  utilizando la función de buscar (/), luego edite y grabe sin salir del archivo.
 ```
-[root@nova ~]# vim sshd_config_template
+[root@server ~]# vim sshd_config_template
  ...
- 37 #LoginGraceTime 2m
- 38 #PermitRootLogin yes
- 39 #StrictModes yes
- 40 #MaxAuthTries 6
- 41 #MaxSessions 10
- 42
- 43 #PubkeyAuthentication yes
+ 39 #LoginGraceTime 2m
+ 40 #PermitRootLogin prohibit-password
+ 41 #StrictModes yes
+ 42 #MaxAuthTries 6
+ 43 #MaxSessions 10
+...
 /LoginGraceTime       
 ```
 Modificar como sigue:
 ```
- 37 LoginGraceTime 5m
- 38 #PermitRootLogin yes
- 39 #StrictModes yes
- 40 #MaxAuthTries 6
- 41 #MaxSessions 10
- 42
- 43 #PubkeyAuthentication yes
+...
+ 39 #LoginGraceTime 2m
+ 40 #PermitRootLogin prohibit-password
+ 41 #StrictModes yes
+ 42 #MaxAuthTries 6
+ 43 #MaxSessions 10
+...
 /LoginGraceTime       
 ```
-3. Modificar la directiva #ListenAddress 0.0.0.0 a ListenAddress <ipv4_asignada> utilizando el modo de ejecución :%s/\<old\>/\<new\>/g. Reemplazar la ip asignada 192.168.100.X por el numero correspondiente indicado en el curso.
+3. Modificar la directiva #ListenAddress 0.0.0.0 a ListenAddress <ipv4_asignada> utilizando el modo de ejecución :%s/\<old\>/\<new\>/g. Reemplazar la ip asignada 192.168.100.1X, donde X es el numero de su servidor del 1 al 5 indicado en el curso.
 ```
-[root@nova ~]# vim sshd_config_template
+[root@server ~]# vim sshd_config_template
 #Port 22
 #AddressFamily any
 #ListenAddress 0.0.0.0
@@ -225,7 +224,7 @@ SyslogFacility AUTHPRIV
 #MaxSessions 10
 
 #PubkeyAuthentication yes
-:%s/#ListenAddress 0.0.0.0/ListenAddress 192.168.100.27/g
+:%s/#ListenAddress 0.0.0.0/ListenAddress 192.168.100.19/g
 ```
 Validar resultado:
 
@@ -233,7 +232,7 @@ Validar resultado:
 ...
 #Port 22
 #AddressFamily any
-ListenAddress 192.168.100.27
+ListenAddress 192.168.100.19
 #ListenAddress ::
 ...
 ```
@@ -241,7 +240,7 @@ ListenAddress 192.168.100.27
 4. Copiar las primeras 10 lineas del archivo sshd_config_template y pegarlas al final del archivo.
 En el modo normal digitar **10yy**, esto hará que al final del archivo se indique **10 lines yanked**, luego presionar **Shift + g (G)** y finalmente el caracter **p** para pegar.
 ```
-[root@nova ~]# vim sshd_config_template
+[root@server ~]# vim sshd_config_template
 #       $OpenBSD: sshd_config,v 1.100 2016/08/15 12:32:04 naddy Exp $
 
 # This is the sshd server system-wide configuration file.  See
@@ -280,38 +279,38 @@ AuthorizedKeysCommandUser nobody
 # OpenSSH is to specify options with their default value where
 # possible, but leave them commented.  Uncommented options override the
 ```
-5. Modificar la directiva #Banner none a Banner /etc/issue que se encuentra en la linea 123, utilizando el modo de ejecucion :\<number_line\> 
+5. Modificar la directiva #Banner none a Banner /etc/issue que se encuentra en la linea 120, utilizando el modo de ejecucion :\<number_line\> 
 ```
-[root@nova ~]# vim sshd_config_template
+[root@server ~]# vim sshd_config_template
 ...
-123 #Banner none
+120 #Banner none
 ...
 154 # The strategy used for options in the default sshd_config shipped with
 155 # OpenSSH is to specify options with their default value where
 156 # possible, but leave them commented.  Uncommented options override the
-:123                                                                            
+:120                                                                          
 ```
 Modificar como sigue:
 ```
 ...
 123 Banner /etc/issue
 ...
-154 # The strategy used for options in the default sshd_config shipped with
-155 # OpenSSH is to specify options with their default value where
-156 # possible, but leave them commented.  Uncommented options override the
+138 # The strategy used for options in the default sshd_config shipped with
+139 # OpenSSH is to specify options with their default value where
+140 # possible, but leave them commented.  Uncommented options override the
 ```
 6. Grabar los cambios en un nuevo archivo que se llame sshd_config_template_final.
 ```
-[root@nova ~]# vim sshd_config_template
+[root@server ~]# vim sshd_config_template
 ...
-149 # This is the sshd server system-wide configuration file.  See
-150 # sshd_config(5) for more information.
-151
-152 # This sshd was compiled with PATH=/usr/local/bin:/usr/bin
-153
-154 # The strategy used for options in the default sshd_config shipped with
-155 # OpenSSH is to specify options with their default value where
-156 # possible, but leave them commented.  Uncommented options override the
+133 # This is the sshd server system-wide configuration file.  See
+134 # sshd_config(5) for more information.
+135
+136 # This sshd was compiled with PATH=/usr/local/bin:/usr/bin
+137
+138 # The strategy used for options in the default sshd_config shipped with
+139 # OpenSSH is to specify options with their default value where
+140 # possible, but leave them commented.  Uncommented options override the
 :w /root/sshd_config_template_final
 ```
 
