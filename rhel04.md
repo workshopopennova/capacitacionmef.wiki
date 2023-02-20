@@ -406,9 +406,9 @@ Solución:
 ```
 7. Crear un sosreport para atención del caso de soporte 1000203040. Una vez creado desempaquetar e inspeccionar. La informacion mostrada puede ser diferente que en su ambiente  ya que cuenta con un cliente con nombre diferente.
 ```
-[root@nova tmp]# sosreport
+[root@nova tmp]# sos report
 
-sosreport (version 3.8)
+sosreport (version 4.3)
 
 This command will collect diagnostic and configuration information from
 this Red Hat Enterprise Linux system and installed applications.
