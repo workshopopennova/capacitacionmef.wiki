@@ -6,6 +6,7 @@
 
 **Objetivos:** 
   * Entender el proceso de registro de suscripción utilizando Red Hat Subscription Management (RHSM).
+  * Revision de paquetes de software rpm.
   * Aprender a utilizar el utilitario dnf/yum para la gestión de paquetería de software.
   * Habilitar y des-habilitar repositorios locales de software.
 
@@ -101,6 +102,192 @@ rhel-9-for-x86_64-baseos-rpms                         Red Hat Enterprise Linux 9
 [root@server ~]# subscription-manager clean
 [root@server ~]# dnf clean all
 ```
+
+# Revision de paquetes de software rpm.
+**Objetivos**:
+  Después de completar esta sección el estudiante estará preparado para:
+* Revisar paquetes de software de tipo rpm.
+
+# Inspeccionar paquetes de software de tipo rpm (Teórico - Demostración)
+El RPM Package Manager, originalmente desarrollado por Red Hat, ofrece una manera estándar de colocar software en paquetes para su distribución.Con los paquetes RPM, los administradores pueden realizar un seguimiento de los archivos que instala el paquete de software, los archivos que el paquete de
+software elimina si lo desinstala, y verifica para garantizar que los paquetes de soporte estén presentes cuando lo instala. La información sobre los paquetes instalados se almacena en una base de datos de RPM local en su sistema. Todo el software proporcionado por Red Hat para Red Hat Enterprise Linux se ofrece como un paquete RPM.
+
+**Formato de paquete rpm**
+<p align="left"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel006-1.png?raw=true"width="600" height="300"></p>
+
+<br>
+**El siguiente cuadro referencial indica en resumen la función de cada comando rpm**
+
+| Directorio | Descripción |
+| --- | --- |
+| rpm -qa| Enumera todos los paquetes instalados.|
+| rpm -qf| Determina que paquete proporciona el FILENAME.|
+| rpm -q| Detalla la version del paquete instalado actualmente.|
+| rpm -qi| Detalla información sobre el paquete. |
+| rpm -ql| Enumera los archivos instalados por el paquete.|
+| rpm -qc| Enumera los archivos de configuración instalados por el paquete.|
+| rpm -qd| Enumera los documentos de configuración instalados por el paquete.|
+| rpm -q --scripts| Enumera los scripts que instalo o elimino el paquete.|
+| rpm -q --changelog| Enumera la información de registro de cambios del paquete.|
+
+**Nota:** Si el paquete rpm aun no esta instalado puede utilizar la opción **p** con todos los comandos anteriores para inspeccionar un paquete antes de instalar.
+
+**Ejemplos:**
+
+Para listar todos los paquetes instalados:
+```
+# rpm -qa | head 
+libgcc-11.3.1-2.1.el9.x86_64
+linux-firmware-whence-20220708-127.el9.noarch
+crypto-policies-20220815-1.git0fbe86f.el9.noarch
+tzdata-2022d-1.el9_1.noarch
+hwdata-0.348-9.5.el9.noarch
+subscription-manager-rhsm-certificates-20220623-1.el9.noarch
+libreport-filesystem-2.15.2-6.el9.noarch
+dnf-data-4.12.0-4.el9.noarch
+linux-firmware-20220708-127.el9.noarch
+gawk-all-langpacks-5.1.0-6.el9.x86_64
+...
+```
+
+Para listar que paquete instala este archivo
+```
+# rpm -qf /etc/ssh/sshd_config
+openssh-server-8.7p1-24.el9_1.x86_64
+```
+
+Para listar la version de un paquete instalado
+```
+# rpm -q kernel
+kernel-5.14.0-162.6.1.el9_1.x86_64
+```
+
+Para listar información de un paquete instalado
+```
+# rpm -qi openssh-server
+Name        : openssh-server
+Version     : 8.7p1
+Release     : 24.el9_1
+Architecture: x86_64
+Install Date: Sun 19 Feb 2023 11:29:06 AM -05
+Group       : Unspecified
+Size        : 1081968
+License     : BSD
+Signature   : RSA/SHA256, Fri 23 Sep 2022 08:18:30 AM -05, Key ID 199e2f91fd431d51
+Source RPM  : openssh-8.7p1-24.el9_1.src.rpm
+Build Date  : Fri 23 Sep 2022 04:48:35 AM -05
+Build Host  : x86-64-02.build.eng.rdu2.redhat.com
+Packager    : Red Hat, Inc. <http://bugzilla.redhat.com/bugzilla>
+Vendor      : Red Hat, Inc.
+URL         : http://www.openssh.com/portable.html
+Summary     : An open source SSH server daemon
+Description :
+OpenSSH is a free version of SSH (Secure SHell), a program for logging
+into and executing commands on a remote machine. This package contains
+the secure shell daemon (sshd). The sshd daemon allows SSH clients to
+securely connect to your SSH server.
+```
+
+Para listar todos los archivos instalados por un paquete instalado.
+```
+# rpm -ql openssh-server
+/etc/pam.d/sshd
+/etc/ssh/sshd_config
+/etc/ssh/sshd_config.d
+/etc/ssh/sshd_config.d/50-redhat.conf
+/etc/sysconfig/sshd
+...
+```
+
+Para listar los archivos de configuración instalados por un paquete instalado.
+```
+# rpm -qc openssh-server
+/etc/pam.d/sshd
+/etc/ssh/sshd_config
+/etc/ssh/sshd_config.d/50-redhat.conf
+/etc/sysconfig/sshd
+```
+
+Para listar los documentos de configuración instalados por un paquete instalado.
+```
+# rpm -qd openssh-server
+/usr/share/man/man5/moduli.5.gz
+/usr/share/man/man5/sshd_config.5.gz
+/usr/share/man/man8/sftp-server.8.gz
+/usr/share/man/man8/sshd.8.gz
+```
+
+Para listar los scripts instalados por un paquete instalado.
+```
+# rpm -q --scripts openssh-server
+preinstall scriptlet (using /bin/sh):
+getent group sshd >/dev/null || groupadd -g 74 -r sshd || :
+getent passwd sshd >/dev/null || \
+  useradd -c "Privilege-separated SSH" -u 74 -g sshd \
+  -s /sbin/nologin -r -d /usr/share/empty.sshd sshd 2> /dev/null || :
+postinstall scriptlet (using /bin/sh):
+```
+
+Para listar los registros de cambios de un paquete instalado.
+```
+# rpm -q --changelog openssh-server
+* Fri Sep 23 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 8.7p1-24
+- Set minimal value of RSA key length via configuration option - support both names
+  Resolves: rhbz#2128352
+
+* Thu Sep 22 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 8.7p1-23
+- Set minimal value of RSA key length via configuration option
+  Resolves: rhbz#2128352
+
+* Tue Aug 16 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 8.7p1-22
+- Avoid spirous message on connecting to the machine with ssh-rsa keys
+  Related: rhbz#2115246
+- Set minimal value of RSA key length via configuration option
+  Related: rhbz#2066882
+...
+```
+
+En el home del usuario root **/root**, tiene un paquete **httpd-2.4.53-7.el9.x86_64.rpm**, para inspeccionar su información adicionar a los comando rpm la opción de **p** de package.
+
+Ejemplo:
+
+Para listar la información de un paquete que no esta instalado.
+```
+# rpm -qpi httpd-2.4.53-7.el9.x86_64.rpm 
+Name        : httpd
+Version     : 2.4.53
+Release     : 7.el9
+Architecture: x86_64
+Install Date: (not installed)
+Group       : Unspecified
+Size        : 60229
+License     : ASL 2.0
+Signature   : RSA/SHA256, Mon 15 Aug 2022 12:17:30 PM -05, Key ID 199e2f91fd431d51
+Source RPM  : httpd-2.4.53-7.el9.src.rpm
+Build Date  : Fri 22 Jul 2022 08:01:38 AM -05
+Build Host  : x86-64-02.build.eng.rdu2.redhat.com
+Packager    : Red Hat, Inc. <http://bugzilla.redhat.com/bugzilla>
+Vendor      : Red Hat, Inc.
+URL         : https://httpd.apache.org/
+Summary     : Apache HTTP Server
+Description :
+The Apache HTTP Server is a powerful, efficient, and extensible
+web server.
+```
+
+Para listar información de sus archivos de configuración
+```
+# rpm -qpl httpd-2.4.53-7.el9.x86_64.rpm 
+/etc/httpd/conf.modules.d/00-brotli.conf
+/etc/httpd/conf.modules.d/00-systemd.conf
+/usr/lib/.build-id
+/usr/lib/.build-id/0b
+/usr/lib/.build-id/0b/e8c9feac2a6c23cbecc479f6fec459692fe9b6
+/usr/lib/.build-id/4a
+/usr/lib/.build-id/4a/68d9c96360adc897e5d74f618531de9c7454a3
+...
+```
+
 # Utilizando el gestor de paquetería dnf/yum (Teórico - Demostración)
 
 **Objetivos**:
@@ -110,7 +297,7 @@ rhel-9-for-x86_64-baseos-rpms                         Red Hat Enterprise Linux 9
 # Administrando paquetería de software con dnf/yum (Teórico - Demostración)
 ![Linux FS](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel009.png)
 <br>
-**El siguiente cuadro referencial indica en resumen la función de cada directorio del sistema de archivos linux**
+**El siguiente cuadro referencial indica en resumen la función de cada comando dnf**
 
 | Directorio | Descripción |
 | --- | --- |
@@ -126,6 +313,195 @@ rhel-9-for-x86_64-baseos-rpms                         Red Hat Enterprise Linux 9
 | dnf group list |Lista grupo de paquetes. Si se le agrega la palabra 'hidden' mostrara la lista completa incluida ocultos.|
 | dnf group info '\<groupname>\'| Muestra la información del grupo de paquetes a instalar.|
 | dnf group install '\<groupname>\'| Instala el grupo de paquetes indicado.|
+
+**Ejemplos:**
+
+Para listar el paquete httpd
+```
+# dnf list httpd
+...
+Available Packages
+httpd.x86_64                                              2.4.53-7.el9                                              rhel91-AppStream
+```
+
+Para buscar un paquete con el nombre de httpd
+```
+# dnf search httpd
+...
+=================================================== Name Exactly Matched: httpd ====================================================httpd.x86_64 : Apache HTTP Server
+================================================== Name & Summary Matched: httpd ===================================================httpd-core.x86_64 : httpd minimal core
+keycloak-httpd-client-install.noarch : Tools to configure Apache HTTPD as Keycloak client
+python3-keycloak-httpd-client-install.noarch : Tools to configure Apache HTTPD as Keycloak client
+redhat-logos-httpd.noarch : Red Hat-related icons and pictures used by httpd
+======================================================= Name Matched: httpd ========================================================httpd-devel.x86_64 : Development interfaces for the Apache HTTP Server
+httpd-filesystem.noarch : The basic directory layout for the Apache HTTP Server
+httpd-manual.noarch : Documentation for the Apache HTTP Server
+httpd-tools.x86_64 : Tools for use with the Apache HTTP Server
+libmicrohttpd.i686 : Lightweight library for embedding a webserver in applications
+libmicrohttpd.x86_64 : Lightweight library for embedding a webserver in applications
+====================================================== Summary Matched: httpd ======================================================mod_auth_mellon.x86_64 : A SAML 2.0 authentication module for the Apache Httpd Server
+mod_dav_svn.x86_64 : Apache httpd module for Subversion server
+mod_proxy_cluster.x86_64 : JBoss mod_proxy_cluster for Apache httpd
+```
+
+Para consultar información de un paquete
+```
+# dnf info httpd
+...
+Available Packages
+Name         : httpd
+Version      : 2.4.53
+Release      : 7.el9
+Architecture : x86_64
+Size         : 54 k
+Source       : httpd-2.4.53-7.el9.src.rpm
+Repository   : rhel91-AppStream
+Summary      : Apache HTTP Server
+URL          : https://httpd.apache.org/
+License      : ASL 2.0
+Description  : The Apache HTTP Server is a powerful, efficient, and extensible
+             : web server.
+```
+
+Para instalar el paquete httpd
+```
+# dnf install httpd 
+...
+Dependencies resolved.
+==================================================================================================================================== Package                             Architecture            Version                        Repository                         Size
+====================================================================================================================================Installing:
+ httpd                               x86_64                  2.4.53-7.el9                   rhel91-AppStream                   54 k
+Installing dependencies:
+ apr                                 x86_64                  1.7.0-11.el9                   rhel91-AppStream                  127 k
+ apr-util                            x86_64                  1.6.1-20.el9                   rhel91-AppStream                   98 k
+ apr-util-bdb                        x86_64                  1.6.1-20.el9                   rhel91-AppStream                   15 k
+ httpd-core                          x86_64                  2.4.53-7.el9                   rhel91-AppStream                  1.5 M
+ httpd-filesystem                    noarch                  2.4.53-7.el9                   rhel91-AppStream                   18 k
+ httpd-tools                         x86_64                  2.4.53-7.el9                   rhel91-AppStream                   89 k
+ mailcap                             noarch                  2.1.49-5.el9                   rhel91-BaseOS                      35 k
+ redhat-logos-httpd                  noarch                  90.4-1.el9                     rhel91-AppStream                   18 k
+Installing weak dependencies:
+ apr-util-openssl                    x86_64                  1.6.1-20.el9                   rhel91-AppStream                   17 k
+ mod_http2                           x86_64                  1.15.19-2.el9                  rhel91-AppStream                  153 k
+ mod_lua                             x86_64                  2.4.53-7.el9                   rhel91-AppStream                   64 k
+
+Transaction Summary
+====================================================================================================================================Install  12 Packages
+
+Total download size: 2.2 M
+Installed size: 6.0 M
+Is this ok [y/N]: y
+```
+
+Para remover el paquete httpd
+```
+# dnf remove httpd 
+...
+Dependencies resolved.
+==================================================================================================================================== Package                            Architecture           Version                          Repository                         Size
+====================================================================================================================================Removing:
+ httpd                              x86_64                 2.4.53-7.el9                     @rhel91-AppStream                  59 k
+Removing unused dependencies:
+ apr                                x86_64                 1.7.0-11.el9                     @rhel91-AppStream                 289 k
+ apr-util                           x86_64                 1.6.1-20.el9                     @rhel91-AppStream                 213 k
+ apr-util-bdb                       x86_64                 1.6.1-20.el9                     @rhel91-AppStream                  16 k
+ apr-util-openssl                   x86_64                 1.6.1-20.el9                     @rhel91-AppStream                  24 k
+ httpd-core                         x86_64                 2.4.53-7.el9                     @rhel91-AppStream                 4.6 M
+ httpd-filesystem                   noarch                 2.4.53-7.el9                     @rhel91-AppStream                 400  
+ httpd-tools                        x86_64                 2.4.53-7.el9                     @rhel91-AppStream                 198 k
+ mailcap                            noarch                 2.1.49-5.el9                     @rhel91-BaseOS                     78 k
+ mod_http2                          x86_64                 1.15.19-2.el9                    @rhel91-AppStream                 385 k
+ mod_lua                            x86_64                 2.4.53-7.el9                     @rhel91-AppStream                 142 k
+ redhat-logos-httpd                 noarch                 90.4-1.el9                       @rhel91-AppStream                  12 k
+
+Transaction Summary
+====================================================================================================================================Remove  12 Packages
+
+Freed space: 6.0 M
+Is this ok [y/N]: 
+```
+
+Para listar los grupos disponibles para instalación
+```
+# dnf group list 
+...
+Available Environment Groups:
+   Server with GUI
+   Server
+   Workstation
+   Custom Operating System
+   Virtualization Host
+Installed Environment Groups:
+   Minimal Install
+Available Groups:
+   Legacy UNIX Compatibility
+   Console Internet Tools
+   Container Management
+   Development Tools
+   .NET Development
+...
+```
+
+Para listar los grupos incluso los ocultos disponibles para instalar
+```
+# dnf group list --hidden
+```
+
+Para instalar un grupo disponible de paquetes
+```
+# dfn group install 'Networking Tools'
+# dnf group install 'Networking Tools'
+...
+Dependencies resolved.
+==================================================================================================================================== Package                        Architecture             Version                           Repository                          Size
+====================================================================================================================================Installing group/module packages:
+ libreswan                      x86_64                   4.6-3.el9                         rhel91-AppStream                   1.3 M
+ nmap-ncat                      x86_64                   3:7.91-10.el9                     rhel91-AppStream                   230 k
+ socat                          x86_64                   1.7.4.1-5.el9                     rhel91-AppStream                   309 k
+ tcpdump                        x86_64                   14:4.99.0-6.el9                   rhel91-AppStream                   547 k
+Installing dependencies:
+ ldns                           x86_64                   1.7.1-11.el9                      rhel91-AppStream                   163 k
+ nss-tools                      x86_64                   3.79.0-14.el9_0                   rhel91-AppStream                   448 k
+ unbound-libs                   x86_64                   1.16.2-2.el9                      rhel91-AppStream                   552 k
+Installing Groups:
+ Networking Tools                                                                                                                  
+
+Transaction Summary
+====================================================================================================================================Install  7 Packages
+
+Total download size: 3.5 M
+Installed size: 11 M
+Is this ok [y/N]: 
+```
+
+Para remover un grupo disponible de paquetes
+```
+# dnf group remove 'Networking Tools'
+# dnf group remove 'Networking Tools'
+...
+Dependencies resolved.
+==================================================================================================================================== Package                       Architecture            Version                             Repository                          Size
+====================================================================================================================================Removing:
+ libreswan                     x86_64                  4.6-3.el9                           @rhel91-AppStream                  4.8 M
+ nmap-ncat                     x86_64                  3:7.91-10.el9                       @rhel91-AppStream                  470 k
+ socat                         x86_64                  1.7.4.1-5.el9                       @rhel91-AppStream                  1.1 M
+ tcpdump                       x86_64                  14:4.99.0-6.el9                     @rhel91-AppStream                  1.4 M
+Removing unused dependencies:
+ ldns                          x86_64                  1.7.1-11.el9                        @rhel91-AppStream                  426 k
+ nss-tools                     x86_64                  3.79.0-14.el9_0                     @rhel91-AppStream                  1.3 M
+ unbound-libs                  x86_64                  1.16.2-2.el9                        @rhel91-AppStream                  1.4 M
+Removing Groups:
+ Networking Tools                                                                                                                  
+
+Transaction Summary
+====================================================================================================================================Remove  7 Packages
+
+Freed space: 11 M
+Is this ok [y/N]: 
+```
+
+
+
 
 # Configurando repositorios locales con dnf/yum (Demostrativo)
 **Objetivos**:
@@ -218,7 +594,10 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 4. Instalar el servicio vsftpd.
 5. Instalar el servicio httpd
 6. Desinstalar el servicio httpd y sus dependencias
-
+7. Enumere todos los paquetes instalados en su sistema y haga una copia en /root/rpm_installed_packages.txt
+8. Enumere todos los paquetes que comiencen con la palabra kernel y haga una copia en /root/kernel_installed_packages.txt
+9. Liste la información del kernel actual y haga una copia en /root/kernel_info.txt
+10. Liste la version y todos los archivos desplegados por el demonio systemd y haga una copia en /root/systemd_installed_files.txt
 
 Solución:
 
@@ -270,4 +649,29 @@ ID     | Command line             | Date and time    | Action(s)      | Altered
 [root@server ~]# dnf history undo 4
 
 ```
+
+7. Enumere todos los paquetes instalados en su sistema y haga una copia en /root/rpm_installed_packages.txt
+```
+[root@server ~]# rpm -qa > /root/rpm_installed_packages.txt
+```
+
+8. Enumere todos los paquetes que comiencen con la palabra kernel y haga una copia en /root/kernel_installed_packages.txt
+```
+[root@server ~]# rpm -qa | grep kernel > /root/kernel_installed_packages.txt
+```
+
+9. Liste la información del kernel actual y haga una copia en /root/kernel_info.txt
+```
+[root@server ~]# rpm -qi kernel-5.14.0-162.6.1.el9_1.x86_64 > /root/kernel_info.txt
+```
+
+10. Liste la version y todos los archivos desplegados por el demonio systemd y haga una copia en /root/systemd_installed_files.txt
+```
+[root@server ~]# rpm -q systemd > /root/systemd_installed_files.txt
+```
+```
+[root@server ~]# rpm -ql systemd >> /root/systemd_installed_files.txt
+```
+
+
 <p><br><a href="sat">Volver al Indice</a></p>
