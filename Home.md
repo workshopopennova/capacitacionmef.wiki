@@ -19,5 +19,5 @@
 | Yohn Huatuco | --- | server03 | 192.168.100.13 | 
 | Rolly Villegas | --- | server04 | 192.168.100.14 | 
 | Edgar Hernández | --- | server05 | 192.168.100.15 | 
-| Jair Flores | --- | server06 | 192.168.100.15 | 
+| Jair Flores | --- | server06 | 192.168.100.16 | 
 
