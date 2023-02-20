@@ -2,7 +2,7 @@
 </p>
 <h1 align="center">Red Hat Enterprise Linux</h1>
 <p align="center">
-Workshop elaborado para el Ministerio de Economia y Finanzas  <br>
+Capacitación elaborada para el Ministerio de Economía y Finanzas  <br>
   <a href="https://www.opennova.pe/"><strong>OpenNova Training </strong></a>
   <br>
   <br>
@@ -11,7 +11,7 @@ Workshop elaborado para el Ministerio de Economia y Finanzas  <br>
 
 <h2>Alcance</h2>
 
-Manual de procedimientos del workshop de la plataforma Red Hat Enterprise Linux 9.1 - Introduccion
+Manual de procedimientos de la capacitación en la plataforma Red Hat Enterprise Linux 9.1 - Introducción
 
 <h2>Tabla de contenidos</h2>
 <h3> Sesión 01
