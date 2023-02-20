@@ -1,5 +1,5 @@
 <h1><p align="center">
-<br>Workshop elaborado para el Ministerio de Economía y Finanzas
+<br>Capacitación elaborado para el Ministerio de Economía y Finanzas
 <p align="center"><img src="https://raw.githubusercontent.com/workshopopennova/tecnologiasredhat/master/images/rh001.png" alt="IDM logo">
 <br><a href="https://www.redhat.com"><strong>Red Hat</strong></a>
 <br>
