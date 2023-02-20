@@ -85,15 +85,15 @@ El **UID 1000+** es el rango disponible para su asignación a **usuarios regular
 <br>**Ejemplos**
 <br>Crear usuario con uid 1001 y shell /bin/bash
 ```
-[root@nova ~]# useradd -u 1001 -s /bin/bash operador1001
+[root@server ~]# useradd -u 1001 -s /bin/bash operador1001
 ```
 <br>Asignar contraseña al usuario operador1001
 ```
-[root@nova ~]# echo "redhat" | passwd --stdin operador1001
+[root@server ~]# echo "redhat" | passwd --stdin operador1001
 ```
 <br>Tambien se puede asignar contraseña al usuario operador1001 de esta manera
 ```
-[root@nova ~]# passwd operador1001
+[root@server ~]# passwd operador1001
 Changing password for user operador1001.
 New password: 
 BAD PASSWORD: The password is shorter than 8 characters
@@ -103,16 +103,16 @@ passwd: all authentication tokens updated successfully.
 
 <br>Verificador los datos de uid,gid y grupos primarios y secundarios asociados a la cuenta
 ```
-[root@nova ~]# id operador1001
+[root@server ~]# id operador1001
 uid=1001(operador1001) gid=1001(operador1001) groups=1001(operador1001)
 ```
 <br>Modificar el nombre del usuario operador1001 por operador100
 ```
-[root@nova ~]# usermod -l operador100 operador1001
+[root@server ~]# usermod -l operador100 operador1001
 ```
 <br>Eliminar la cuenta operador100
 ```
-[root@nova ~]# userdel -r operador100
+[root@server ~]# userdel -r operador100
 ```
 ## Ganando acceso como superusuario
 Para poder elevarse a superusuario o cambiarse de usuario existen algunos comandos como su (switch user) y sudo
@@ -120,33 +120,33 @@ Para poder elevarse a superusuario o cambiarse de usuario existen algunos comand
 **Ejemplos con su:**
 
 ```
-[pedro@server08 ~]$ su - root
+[pedro@server ~]$ su - root
 Password:
 Last login: Tue Feb  9 12:02:11 -05 2021 from 192.168.100.1 on pts/0
-[root@server08 ~]#
+[root@server ~]#
 ```
 
 ```
-[pedro@server08 ~]$ su -
+[pedro@server ~]$ su -
 Password:
 Last login: Tue Feb  9 12:02:25 -05 2021 on pts/0
-[root@server08 ~]#
+[root@server ~]#
 ```
 ```
-[root@server08 ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Tue Feb  9 12:02:16 -05 2021 on pts/0
-[pedro@server08 ~]$
+[pedro@server ~]$
 ```
 ```
-[root@server08 var]# su pedro
-[pedro@server08 var]$ pwd
+[root@server var]# su pedro
+[pedro@server var]$ pwd
 /var
-[pedro@server08 var]$
+[pedro@server var]$
 ```
 
 **Ejemplos con sudo:**
 ```
-[nova@server08 ~]$ sudo -i
+[nova@server ~]$ sudo -i
 
 We trust you have received the usual lecture from the local System
 Administrator. It usually boils down to these three things:
@@ -157,12 +157,12 @@ Administrator. It usually boils down to these three things:
 
 [sudo] password for nova:
 
-[root@server08 ~]# id nova
+[root@server ~]# id nova
 uid=1000(nova) gid=1000(nova) groups=1000(nova),10(wheel)
 ```
 
 ```
-[nova@server08 ~]$ sudo fdisk -l
+[nova@server ~]$ sudo fdisk -l
 [sudo] password for nova:
 Disk /dev/sda: 20 GiB, 21474836480 bytes, 41943040 sectors
 Units: sectors of 1 * 512 = 512 bytes
@@ -187,7 +187,7 @@ I/O size (minimum/optimal): 512 bytes / 512 bytes
 ```
 
 ```
-[pedro@server08 ~]$ sudo -i
+[pedro@server ~]$ sudo -i
 
 We trust you have received the usual lecture from the local System
 Administrator. It usually boils down to these three things:
@@ -199,27 +199,27 @@ Administrator. It usually boils down to these three things:
 [sudo] password for pedro:
 pedro is not in the sudoers file.  This incident will be reported.
 
-[root@server08 ~]# id pedro
+[root@server ~]# id pedro
 uid=1001(pedro) gid=1002(pedro) groups=1002(pedro),1003(produccion)
 ```
 
 ```
-[pedro@server08 ~]$ sudo fdisk -l
+[pedro@server ~]$ sudo fdisk -l
 [sudo] password for pedro:
 pedro is not in the sudoers file.  This incident will be reported.
 ```
 
 ```
-[mariano@server08 ~]$ sudo -i
+[mariano@server ~]$ sudo -i
 [root@server08 ~]# cat /etc/sudoers.d/mariano
 mariano        ALL=(ALL)       NOPASSWD: ALL
 
-[root@server08 ~]# id mariano
+[root@server ~]# id mariano
 uid=1007(mariano) gid=1010(mariano) groups=1010(mariano)
 ```
 
 ```
-[mariano@server08 ~]$ sudo fdisk -l
+[mariano@server ~]$ sudo fdisk -l
 Disk /dev/sda: 20 GiB, 21474836480 bytes, 41943040 sectors
 Units: sectors of 1 * 512 = 512 bytes
 Sector size (logical/physical): 512 bytes / 512 bytes
@@ -257,10 +257,10 @@ Las contraseñas se guardan en formato de hash criptográfico sha512 en el archi
 | 7 | Periodo de inactividad.|
 | 8 | Fecha en que el password expira. Se cuenta como referencia el parámetro unix time, desde 1970-01-01 hasta la actualidad.|
 
-### Configuracion de password aging
-Para realizar la configuración de los parametros de contraseña se utiliza el comando **chage**
+### Configuración de password aging
+Para realizar la configuración de los parámetros de contraseña se utiliza el comando **chage**
 ```
-[root@server08 ~]# chage -l
+[root@server ~]# chage -l
 Usage: chage [options] LOGIN
 
 Options:
@@ -279,7 +279,7 @@ Options:
 
 ```
 ```
-[root@server08 ~]# chage -l nova
+[root@server ~]# chage -l nova
 Last password change                                    : Feb 09, 2021
 Password expires                                        : never
 Password inactive                                       : never
@@ -289,8 +289,8 @@ Maximum number of days between password change          : 99999
 Number of days of warning before password expires       : 7
 ```
 ```
-[root@server08 ~]# chage -m 1 -M 30 -W 7 -I 10 -E 2021-12-31 nova
-[root@server08 ~]# chage -l nova
+[root@server ~]# chage -m 1 -M 30 -W 7 -I 10 -E 2021-12-31 nova
+[root@server ~]# chage -l nova
 Last password change                                    : Feb 09, 2021
 Password expires                                        : Mar 11, 2021
 Password inactive                                       : Mar 21, 2021
@@ -301,8 +301,8 @@ Number of days of warning before password expires       : 7
 ```
 
 ```
-[root@server08 ~]# chage -d 0 nova
-[root@server08 ~]# ssh nova@localhost
+[root@server ~]# chage -d 0 nova
+[root@server ~]# ssh nova@localhost
 The authenticity of host 'localhost (::1)' can't be established.
 ECDSA key fingerprint is SHA256:gWAKRwzbAyxeQp6gRenN18GlfkqEzfAut5VYEDX6Dcg.
 Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
@@ -353,31 +353,31 @@ Son los grupos que sea crean con el propósito de agrupar usuarios que realizan 
 <br>**Ejemplos**
 <br>Crear grupo con gid 2000 y de nombre developers
 ```
-[root@nova ~]# groupadd -g 2000 developers
+[root@server ~]# groupadd -g 2000 developers
 ```
 <br>Verificador los datos del grupo
 ```
-[root@nova ~]# grep developers /etc/group
+[root@server ~]# grep developers /etc/group
 developers:x:2000:
 ```
 <br>Modificar el nombre del grupo developers por devops
 ```
-[root@nova ~]# groupmod -n devops developers
+[root@server ~]# groupmod -n devops developers
 ```
 <br>Eliminar el grupo devops
 ```
-[root@nova ~]# groupdel devops
+[root@server ~]# groupdel devops
 ```
 <br>Crear el usuario devops01 y agregar los grupos prod, dev y qa como grupos secundarios.
 ```
-[root@nova ~]# useradd devops
-[root@nova ~]# groupadd prod
-[root@nova ~]# groupadd dev
-[root@nova ~]# groupadd qa
-[root@nova ~]# usermod -aG prod devops
-[root@nova ~]# usermod -aG dev devops
-[root@nova ~]# usermod -aG qa devops
-[root@nova ~]# id devops
+[root@server ~]# useradd devops
+[root@server ~]# groupadd prod
+[root@server ~]# groupadd dev
+[root@server ~]# groupadd qa
+[root@server ~]# usermod -aG prod devops
+[root@server ~]# usermod -aG dev devops
+[root@server ~]# usermod -aG qa devops
+[root@server ~]# id devops
 uid=1002(devops) gid=1002(devops) groups=1002(devops),2001(prod),2002(dev),2003(qa)
 
 ```
@@ -401,52 +401,52 @@ Solución:
 
 1. Crear el grupo prod con identificador de grupo 2000
 ```
-[root@nova ~]# groupadd -g 2000 prod
+[root@server ~]# groupadd -g 2000 prod
 ```
 
 2. Crear el grupo dev con identificador de grupo 3000
 ```
-[root@nova ~]# groupadd -g 3000 dev
+[root@server ~]# groupadd -g 3000 dev
 ```
 3. Crear el grupo qa con identificador de grupo 4000
 ```
-[root@nova ~]# groupadd -g 4000 qa
+[root@server ~]# groupadd -g 4000 qa
 ```
 4. Crear los usuarios jonas, martha, claudia los cuales deberán pertenecer al grupo prod como grupo secundario
 ```
-[root@nova ~]# useradd jonas 
-[root@nova ~]# useradd martha
-[root@nova ~]# useradd claudia
-[root@nova ~]# echo "redhat" | passwd --stdin jonas
-[root@nova ~]# echo "redhat" | passwd --stdin martha
-[root@nova ~]# echo "redhat" | passwd --stdin claudia
-[root@nova ~]# usermod -aG prod jonas
-[root@nova ~]# usermod -aG prod martha
-[root@nova ~]# usermod -aG prod claudia
+[root@server ~]# useradd jonas 
+[root@server ~]# useradd martha
+[root@server ~]# useradd claudia
+[root@server ~]# echo "redhat" | passwd --stdin jonas
+[root@server ~]# echo "redhat" | passwd --stdin martha
+[root@server ~]# echo "redhat" | passwd --stdin claudia
+[root@server ~]# usermod -aG prod jonas
+[root@server ~]# usermod -aG prod martha
+[root@server ~]# usermod -aG prod claudia
 ```
 5. Crear los usuarios hannah, katharina, charlotte los cuales deberán pertenecer al grupo dev como grupo secundario.
 ```
-[root@nova ~]# useradd hannah 
-[root@nova ~]# useradd katharina
-[root@nova ~]# useradd charlotte
-[root@nova ~]# echo "redhat" | passwd --stdin hannah
-[root@nova ~]# echo "redhat" | passwd --stdin katharina
-[root@nova ~]# echo "redhat" | passwd --stdin charlotte
-[root@nova ~]# usermod -aG dev hannah
-[root@nova ~]# usermod -aG dev katharina
-[root@nova ~]# usermod -aG dev charlotte
+[root@server ~]# useradd hannah 
+[root@server ~]# useradd katharina
+[root@server ~]# useradd charlotte
+[root@server ~]# echo "redhat" | passwd --stdin hannah
+[root@server ~]# echo "redhat" | passwd --stdin katharina
+[root@server ~]# echo "redhat" | passwd --stdin charlotte
+[root@server ~]# usermod -aG dev hannah
+[root@server ~]# usermod -aG dev katharina
+[root@server ~]# usermod -aG dev charlotte
 ```
 6. Crear los usuarios noah, helge, peter los cuales deberán pertenecer al grupo qa como grupo secundario.
 ```
-[root@nova ~]# useradd noah
-[root@nova ~]# useradd helge
-[root@nova ~]# useradd peter
-[root@nova ~]# echo "redhat" | passwd --stdin noah
-[root@nova ~]# echo "redhat" | passwd --stdin helge
-[root@nova ~]# echo "redhat" | passwd --stdin peter
-[root@nova ~]# usermod -aG qa noah
-[root@nova ~]# usermod -aG qa helge
-[root@nova ~]# usermod -aG qa peter 
+[root@server ~]# useradd noah
+[root@server ~]# useradd helge
+[root@server ~]# useradd peter
+[root@server ~]# echo "redhat" | passwd --stdin noah
+[root@server ~]# echo "redhat" | passwd --stdin helge
+[root@server ~]# echo "redhat" | passwd --stdin peter
+[root@server ~]# usermod -aG qa noah
+[root@server ~]# usermod -aG qa helge
+[root@server ~]# usermod -aG qa peter 
 ```
 7. Asignas la siguiente política de contraseña para los usuarios jonas, martha y claudia.
    - Cantidad Minima de dias = 2
@@ -455,12 +455,12 @@ Solución:
    - Periodo de inactividad = 7
    - Expiración = 2021-12-31
 ```
-[root@server08 ~]# chage -m 2 -M 60 -W 10 -I 7 -E 2023-12-31 jonas
-[root@server08 ~]# chage -m 2 -M 60 -W 10 -I 7 -E 2023-12-31 martha
-[root@server08 ~]# chage -m 2 -M 60 -W 10 -I 7 -E 2023-12-31 claudia
+[root@server ~]# chage -m 2 -M 60 -W 10 -I 7 -E 2023-12-31 jonas
+[root@server ~]# chage -m 2 -M 60 -W 10 -I 7 -E 2023-12-31 martha
+[root@server ~]# chage -m 2 -M 60 -W 10 -I 7 -E 2023-12-31 claudia
 ```
 ```
-[root@server08 ~]# chage -l jonas
+[root@server ~]# chage -l jonas
 Last password change                                    : Jan 19, 2023
 Password expires                                        : Mar 20, 2023
 Password inactive                                       : Mar 27, 2023
@@ -470,7 +470,7 @@ Maximum number of days between password change          : 60
 Number of days of warning before password expires       : 10
 ```
 ```
-[root@server08 ~]# chage -l martha
+[root@server ~]# chage -l martha
 Last password change                                    : Jan 19, 2023
 Password expires                                        : Mar 20, 2023
 Password inactive                                       : Mar 27, 2023
@@ -480,7 +480,7 @@ Maximum number of days between password change          : 60
 Number of days of warning before password expires       : 10
 ```
 ```
-[root@server08 ~]# chage -l claudia
+[root@server ~]# chage -l claudia
 Last password change                                    : Jan 19, 2023
 Password expires                                        : Mar 20, 2023
 Password inactive                                       : Mar 27, 2023
