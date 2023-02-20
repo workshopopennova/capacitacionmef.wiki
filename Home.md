@@ -14,9 +14,10 @@
 
 | Nombre | Correo | Estación| IP |
 | --- | --- | --- | --- |
-| Alumno01| --- |  server01 | 192.168.100.11 |
-| Alumno02 | --- | server02 | 192.168.100.12 | 
-| Alumno03 | --- | server03 | 192.168.100.13 | 
-| Alumno04 | --- | server04 | 192.168.100.14 | 
-| Alumno05 | --- | server05 | 192.168.100.15 | 
+| Willinhton De la Cruz| --- |  server01 | 192.168.100.11 |
+| Anthony Céspedes | --- | server02 | 192.168.100.12 | 
+| Yohn Huatuco | --- | server03 | 192.168.100.13 | 
+| Rolly Villegas | --- | server04 | 192.168.100.14 | 
+| Edgar Hernández | --- | server05 | 192.168.100.15 | 
+| Jair Flores | --- | server06 | 192.168.100.15 | 
 
