@@ -214,7 +214,7 @@ rhel91-BaseOS                                             RHEL91 BaseOS Local Re
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Configurar un repositorio local con la iso y/o url proporcionada. El nombre del repositorio deberá ser rhel91.repo y deberá contener las directivas de configuración para los repositorios BaseOS y AppStream.
 2. Instalar el paquete git, sysstat.
-3. Instalar el grupo de paquetes Networking Tools.
+3. Instalar el grupo de paquetes Development Tools.
 4. Instalar el servicio vsftpd.
 5. Instalar el servicio httpd
 6. Desinstalar el servicio httpd y sus dependencias
