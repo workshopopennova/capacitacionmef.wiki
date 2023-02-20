@@ -238,7 +238,7 @@ gpgecheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
 ```
 
-2. Instalar los paquetes de bash-completion, sos.
+2. Instalar los paquetes de git, sysstat.
 ```
 [root@server ~]# dnf install -y git sysstat
 ```
