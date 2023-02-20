@@ -21,5 +21,5 @@
 | Edgar Hernández | root,student | server05 | 192.168.100.15 | 
 | Jair Flores | root,student | server06 | 192.168.100.16 | 
 
-Nota: Para conectarse a su servidor desde el terminal ejecutar ssh root@server0X, donde X es el numero de su usuario del 1 al 6.
+Nota: Para conectarse a su servidor desde el terminal ejecutar ssh root@server1X, donde X es el numero de su usuario del 1 al 6.
 
