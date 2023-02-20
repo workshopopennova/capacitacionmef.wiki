@@ -31,12 +31,12 @@ proporcionar esta función.
 ### Interpretar los permisos ACL
 Los archivos o directorios que contengan un símbolo + al final indican que hay atributos extendidos de tipo ACL que hay que visualizar con comandos particulares de acl.
 ```
-[root@server08 acl]# ls -l /acl/file001
+[root@server acl]# ls -l /acl/file001
 -rw-rwxr--+ 1 root root 0 Feb  7 17:25 /acl/file001
 ```
 Para listar el contenido de la tabla acl de un archivo o directorio se ejecuta el siguiente comando
 ```
-[root@server08 acl]# getfacl /acl/file001
+[root@server acl]# getfacl /acl/file001
 getfacl: Removing leading '/' from absolute path names
 # file: acl/file001
 # owner: root
@@ -49,12 +49,12 @@ other::r--
 ```
 Lo mismo ocurre para los directorios como se muestra a continuación. 
 ```
-[root@server08 ~]# ls -ld /dir001
+[root@server ~]# ls -ld /dir001
 drwxrwxr-x+ 2 pedro produccion 6 Feb  7 16:28 /dir001
 ```
 Los directorios tienen un permiso adicional que se denomina permiso por defecto que tiene por finalidad asignar de manera automatica un permiso acl hacia futuros archivos o directorios una vez definidos estos en un directorio principal.
 ```
-[root@server08 ~]# getfacl /dir001
+[root@server ~]# getfacl /dir001
 getfacl: Removing leading '/' from absolute path names
 # file: dir001
 # owner: pedro
@@ -88,18 +88,18 @@ setfacl -m o::--- file or directory
 
 **Ejemplo:**
 ```
-[root@server08 acl]# pwd
+[root@server acl]# pwd
 /acl
-[root@server08 acl]# ls -l
+[root@server acl]# ls -l
 total 0
 -rw-r--r--. 1 root root 0 Feb  7 19:10 file001
 -rw-r--r--. 1 root root 0 Feb  7 19:10 file002
 
-[root@server08 acl]# setfacl -m u:pedro:rwx file001
+[root@server acl]# setfacl -m u:pedro:rwx file001
 
-[root@server08 acl]# setfacl -m g:produccion:rw- file002
+[root@server acl]# setfacl -m g:produccion:rw- file002
 
-[root@server08 acl]# getfacl file001
+[root@server acl]# getfacl file001
 # file: file001
 # owner: root
 # group: root
@@ -109,7 +109,7 @@ group::r--
 mask::rwx
 other::r--
 
-[root@server08 acl]# getfacl file002
+[root@server acl]# getfacl file002
 # file: file002
 # owner: root
 # group: root
@@ -128,14 +128,14 @@ setfacl -Rm o::rwx file or directory
 ```
 **Ejemplo:**
 ```
-[root@server08 acl]# pwd
+[root@server acl]# pwd
 /acl
-[root@server08 acl]# ls -l
+[root@server acl]# ls -l
 total 0
 -rw-rwxr--+ 1 root root 0 Feb  7 19:10 file001
 -rw-rw-r--+ 1 root root 0 Feb  7 19:10 file002
-[root@server08 acl]# setfacl -Rm u:pablo:rw file*
-[root@server08 acl]# getfacl file*
+[root@server acl]# setfacl -Rm u:pablo:rw file*
+[root@server acl]# getfacl file*
 # file: file001
 # owner: root
 # group: root
@@ -169,11 +169,11 @@ setfacl -m d:o::--- directory
 ```
 **Ejemplo:**
 ```
-[root@server08 acl]# mkdir /acl/dir001
-[root@server08 acl]# setfacl -m u:pablo:rwx /acl/dir001
-[root@server08 acl]# setfacl -m d:u:pablo:rwx /acl/dir001
+[root@server acl]# mkdir /acl/dir001
+[root@server acl]# setfacl -m u:pablo:rwx /acl/dir001
+[root@server acl]# setfacl -m d:u:pablo:rwx /acl/dir001
 
-[root@server08 acl]# getfacl /acl/dir001/
+[root@server acl]# getfacl /acl/dir001/
 getfacl: Removing leading '/' from absolute path names
 # file: acl/dir001/
 # owner: root
@@ -198,7 +198,7 @@ setfactl -m m::rwx file or directory
 
 **Ejemplo:**
 ```
-[root@server08 acl]# getfacl file001
+[root@server acl]# getfacl file001
 # file: file001
 # owner: root
 # group: root
@@ -209,8 +209,8 @@ group::r--
 mask::rwx
 other::r--
 
-[root@server08 acl]# setfacl -m m::--- file001
-[root@server08 acl]# getfacl file001
+[root@server acl]# setfacl -m m::--- file001
+[root@server acl]# getfacl file001
 # file: file001
 # owner: root
 # group: root
@@ -231,7 +231,7 @@ setfacl -x o::--- file or directory or chmod o+rwx or o-rwx
 
 **Ejemplos:**
 ```
-[root@server08 acl]# getfacl file002
+[root@server acl]# getfacl file002
 # file: file002
 # owner: root
 # group: root
@@ -242,9 +242,9 @@ group:produccion:rw-
 mask::rw-
 other::r--
 
-[root@server08 acl]# setfacl -x u:pablo file002
-[root@server08 acl]# setfacl -x g:produccion file002
-[root@server08 acl]# getfacl file002
+[root@server acl]# setfacl -x u:pablo file002
+[root@server acl]# setfacl -x g:produccion file002
+[root@server acl]# getfacl file002
 # file: file002
 # owner: root
 # group: root
@@ -262,7 +262,7 @@ setfacl -x d:o::---  directory
 ```
 **Ejemplos:**
 ```
-[root@server08 acl]# getfacl dir001/
+[root@server acl]# getfacl dir001/
 # file: dir001/
 # owner: root
 # group: root
@@ -277,8 +277,8 @@ default:group::r-x
 default:mask::rwx
 default:other::r-x
 
-[root@server08 acl]# setfacl -x d:pablo dir001/
-[root@server08 acl]# getfacl dir001/
+[root@server acl]# setfacl -x d:pablo dir001/
+[root@server acl]# getfacl dir001/
 # file: dir001/
 # owner: root
 # group: root
@@ -302,7 +302,7 @@ setfacl -Rx o::--- directory
 
 **Ejemplos:**
 ```
-[root@server08 acl]# getfacl file00*
+[root@server acl]# getfacl file00*
 # file: file001
 # owner: root
 # group: root
@@ -323,9 +323,9 @@ group:produccion:rwx
 mask::rwx
 other::r--
 
-[root@server08 acl]# setfacl -Rx u:pedro file00*
-[root@server08 acl]# setfacl -Rx g:produccion file00*
-[root@server08 acl]# getfacl file00*
+[root@server acl]# setfacl -Rx u:pedro file00*
+[root@server acl]# setfacl -Rx g:produccion file00*
+[root@server acl]# getfacl file00*
 # file: file001
 # owner: root
 # group: root
@@ -349,8 +349,8 @@ setacl -b file or directory
 ```
 **Ejemplos:**
 ```
-[root@server08 acl]# setfacl -Rm u:pedro:rwx /etc/*
-[root@server08 acl]# setfacl -b /etc/*
+[root@server acl]# setfacl -Rm u:pedro:rwx /etc/*
+[root@server acl]# setfacl -b /etc/*
 ```
 **Listar los atributos de tipo ACL**
 ```
@@ -360,7 +360,7 @@ getfacl -R files or directories
 
 **Ejemplos:**
 ```
-[root@server08 acl]# getfacl dir001/
+[root@server acl]# getfacl dir001/
 # file: dir001/
 # owner: root
 # group: root
@@ -384,7 +384,7 @@ getfacl --access directory | setfacl -d -M- directory
 ```
 **Ejemplos:**
 ```
-[root@server08 acl]# getfacl dir001/
+[root@server acl]# getfacl dir001/
 # file: dir001/
 # owner: root
 # group: root
@@ -400,8 +400,8 @@ default:group:produccion:rwx
 default:mask::rwx
 default:other::r-x
 
-[root@server08 acl]# mkdir dir002
-[root@server08 acl]# getfacl dir002/
+[root@server acl]# mkdir dir002
+[root@server acl]# getfacl dir002/
 # file: dir002/
 # owner: root
 # group: root
@@ -409,8 +409,8 @@ user::rwx
 group::r-x
 other::r-x
 
-[root@server08 acl]# getfacl dir001/ | setfacl --set-file=- dir002/
-[root@server08 acl]# getfacl dir002/
+[root@server acl]# getfacl dir001/ | setfacl --set-file=- dir002/
+[root@server acl]# getfacl dir002/
 # file: dir002/
 # owner: root
 # group: root
@@ -450,9 +450,9 @@ Solución:
 
 1. Modificar el archivos de log /var/log/messages de tal manera que el usuario pedro tenga control total, sin modificar los permisos standard linux.
 ```
-[root@server08 ~]# setfacl -m u:pedro:rwx /var/log/messages
+[root@server ~]# setfacl -m u:pedro:rwx /var/log/messages
 
-[root@server08 ~]# getfacl /var/log/messages
+[root@server ~]# getfacl /var/log/messages
 getfacl: Removing leading '/' from absolute path names
 # file: var/log/messages
 # owner: root
@@ -474,44 +474,44 @@ other::---
    - Crear dentro del directorio los archivos file001 y file002
    Nota: Para todos los usuarios el password es **redhat**
 ```
-[root@server08 ~]# mkdir -pm 2770 /investigacion
-[root@server08 ~]# chown root.produccion /investigacion
-[root@server08 ~]# ls -ld /investigacion
+[root@server ~]# mkdir -pm 2770 /investigacion
+[root@server ~]# chown root.produccion /investigacion
+[root@server ~]# ls -ld /investigacion
 drwxrws---. 2 root produccion 6 Feb  7 21:26 /investigacion
 
-[root@server08 ~]# useradd betty
-[root@server08 ~]# useradd vilma
-[root@server08 ~]# useradd dino
+[root@server ~]# useradd betty
+[root@server ~]# useradd vilma
+[root@server ~]# useradd dino
 
-[root@server08 ~]# echo "redhat" | passwd --stdin betty
+[root@server ~]# echo "redhat" | passwd --stdin betty
 Changing password for user betty.
 passwd: all authentication tokens updated successfully.
-[root@server08 ~]# echo "redhat" | passwd --stdin vilma
+[root@server ~]# echo "redhat" | passwd --stdin vilma
 Changing password for user vilma.
 passwd: all authentication tokens updated successfully.
-[root@server08 ~]# echo "redhat" | passwd --stdin dino
+[root@server ~]# echo "redhat" | passwd --stdin dino
 Changing password for user dino.
 passwd: all authentication tokens updated successfully.
 
-[root@server08 ~]# groupadd desarrollo
-[root@server08 ~]# usermod -aG desarrollo betty
-[root@server08 ~]# usermod -aG desarrollo vilma
-[root@server08 ~]# id betty
+[root@server ~]# groupadd desarrollo
+[root@server ~]# usermod -aG desarrollo betty
+[root@server ~]# usermod -aG desarrollo vilma
+[root@server ~]# id betty
 uid=1003(betty) gid=1005(betty) groups=1005(betty),1008(desarrollo)
-[root@server08 ~]# id vilma
+[root@server ~]# id vilma
 uid=1004(vilma) gid=1006(vilma) groups=1006(vilma),1008(desarrollo)
 
-[root@server08 ~]# touch /investigacion/file001
-[root@server08 ~]# touch /investigacion/file002
+[root@server ~]# touch /investigacion/file001
+[root@server ~]# touch /investigacion/file002
 ```
 3. Configurar el directorio /investigacion de tal manera que el grupo desarrollo tenga acceso con los permisos de: lectura, escritura y ejecución tanto al directorio /investigacion como a los archivos file001 y file002.
 ```
-[root@server08 ~]# setfacl -Rm g:desarrollo:rwx /investigacion
-[root@server08 ~]# ls -l /investigacion/
+[root@server ~]# setfacl -Rm g:desarrollo:rwx /investigacion
+[root@server ~]# ls -l /investigacion/
 total 0
 -rw-rwxr--+ 1 root produccion 0 Feb  7 21:28 file001
 -rw-rwxr--+ 1 root produccion 0 Feb  7 21:28 file002
-[root@server08 ~]# getfacl /investigacion/
+[root@server ~]# getfacl /investigacion/
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/
 # owner: root
@@ -523,7 +523,7 @@ group:desarrollo:rwx
 mask::rwx
 other::---
 
-[root@server08 ~]# getfacl /investigacion/file00*
+[root@server ~]# getfacl /investigacion/file00*
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/file001
 # owner: root
@@ -545,9 +545,9 @@ other::r--
 ```
 4. Configurar el directorio /investigacion de tal manera que el usuario dino tenga acceso con los permisos de: lectura, escritura tanto al directorio /investigacion como a los archivos file001 y file002.
 ```
-[root@server08 ~]# setfacl -Rm u:dino:rw- /investigacion
+[root@server ~]# setfacl -Rm u:dino:rw- /investigacion
 
-[root@server08 ~]# getfacl /investigacion/
+[root@server ~]# getfacl /investigacion/
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/
 # owner: root
@@ -560,7 +560,7 @@ group:desarrollo:rwx
 mask::rwx
 other::---
 
-[root@server08 ~]# getfacl /investigacion/file00*
+[root@server ~]# getfacl /investigacion/file00*
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/file001
 # owner: root
@@ -584,8 +584,8 @@ other::r--
 ```
 5. Configurar el directorio /investigacion de tal manera que archivos y/o directorios nuevos tengan configurado los acl por defecto para el grupo desarrollo con los permisos de lectura y escritura. Crear dentro del directorio /investigacion los archivos file003 y file004 y validar que tengan el permiso acl asignado.
 ```
-[root@server08 ~]# setfacl -m d:g:desarrollo:rw- /investigacion
-[root@server08 ~]# getfacl /investigacion/
+[root@server ~]# setfacl -m d:g:desarrollo:rw- /investigacion
+[root@server ~]# getfacl /investigacion/
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/
 # owner: root
@@ -603,10 +603,10 @@ default:group:desarrollo:rw-
 default:mask::rwx
 default:other::---
 
-[root@server08 ~]# touch /investigacion/file003
-[root@server08 ~]# touch /investigacion/file004
+[root@server ~]# touch /investigacion/file003
+[root@server ~]# touch /investigacion/file004
 
-[root@server08 ~]# getfacl /investigacion/file003
+[root@server ~]# getfacl /investigacion/file003
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/file003
 # owner: root
@@ -617,7 +617,7 @@ group:desarrollo:rw-
 mask::rw-
 other::---
 
-[root@server08 ~]# getfacl /investigacion/file004
+[root@server ~]# getfacl /investigacion/file004
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/file004
 # owner: root
@@ -630,8 +630,8 @@ other::---
 ```
 6. Configurar el directorio /investigacion de tal manera que archivos y/o directorios nuevos tengan configurado los acl por defecto para el usuario dino con los permisos de lectura y escritura. Crear dentro del directorio /investigacion los archivos file005 y file006 y validar que tengan el permiso acl asignado.
 ```
-[root@server08 ~]# setfacl -m d:u:dino:rw- /investigacion
-[root@server08 ~]# getfacl /investigacion/
+[root@server ~]# setfacl -m d:u:dino:rw- /investigacion
+[root@server ~]# getfacl /investigacion/
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/
 # owner: root
@@ -650,10 +650,10 @@ default:group:desarrollo:rw-
 default:mask::rwx
 default:other::---
 
-[root@server08 ~]# touch /investigacion/file005
-[root@server08 ~]# touch /investigacion/file006
+[root@server ~]# touch /investigacion/file005
+[root@server ~]# touch /investigacion/file006
 
-[root@server08 ~]# getfacl /investigacion/file005
+[root@server ~]# getfacl /investigacion/file005
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/file005
 # owner: root
@@ -665,7 +665,7 @@ group:desarrollo:rw-
 mask::rw-
 other::---
 
-[root@server08 ~]# getfacl /investigacion/file006
+[root@server ~]# getfacl /investigacion/file006
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion/file006
 # owner: root
@@ -679,12 +679,12 @@ other::---
 ```
 7. Crear un nuevo directorio llamado /investigacion2 el cual deberá contar con los mismos acl configurados en /investigacion.
 ```
-[root@server08 ~]# mkdir /investigacion2
+[root@server ~]# mkdir /investigacion2
 
-[root@server08 ~]# getfacl /investigacion | setfacl --set-file=- /investigacion2
+[root@server ~]# getfacl /investigacion | setfacl --set-file=- /investigacion2
 getfacl: Removing leading '/' from absolute path names
 
-[root@server08 ~]# getfacl /investigacion2
+[root@server ~]# getfacl /investigacion2
 getfacl: Removing leading '/' from absolute path names
 # file: investigacion2
 # owner: root
