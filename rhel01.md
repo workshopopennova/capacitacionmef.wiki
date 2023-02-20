@@ -141,10 +141,16 @@ Solución:
 
 1. Identificar la ruta donde se encuentran los dispositivos asociados a los discos duros de la maquina virtual.
 ```
-[root@server ~]# ls -l /dev/sda*
-brw-rw----. 1 root disk 8, 0 Feb  5 22:48 /dev/sda
-brw-rw----. 1 root disk 8, 1 Feb  5 22:48 /dev/sda1
-brw-rw----. 1 root disk 8, 2 Feb  5 22:48 /dev/sda2
+[root@server ~]# ls -l /dev/sd*
+brw-rw----. 1 root disk 8,  0 Feb 19 12:11 /dev/sda
+brw-rw----. 1 root disk 8,  1 Feb 19 12:11 /dev/sda1
+brw-rw----. 1 root disk 8,  2 Feb 19 12:11 /dev/sda2
+brw-rw----. 1 root disk 8,  3 Feb 19 12:11 /dev/sda3
+brw-rw----. 1 root disk 8, 16 Feb 19 12:11 /dev/sdb
+brw-rw----. 1 root disk 8, 32 Feb 19 12:11 /dev/sdc
+brw-rw----. 1 root disk 8, 48 Feb 19 12:11 /dev/sdd
+brw-rw----. 1 root disk 8, 64 Feb 19 12:11 /dev/sde
+brw-rw----. 1 root disk 8, 80 Feb 19 12:11 /dev/sdf
 ```
 
 2. Identificar la ruta donde se encuentra el archivo de configuración del servicio SSH y examinarlo.
@@ -176,15 +182,15 @@ brw-rw----. 1 root disk 8, 2 Feb  5 22:48 /dev/sda2
 4. Identificar la ruta donde se encuentran los archivos de booteo: vmlinuz y initramfs.
 ```
 [root@server ~]# ls -l /boot/vmlinuz-*
--rwxr-xr-x. 1 root root 9514352 Jan 16 17:46 /boot/vmlinuz-0-rescue-f8ac68383da945698bed9b8dda74937e
--rwxr-xr-x. 1 root root 9514352 Sep 23  2020 /boot/vmlinuz-4.18.0-240.el8.x86_64
+-rwxr-xr-x. 1 root root 11649784 Feb 19 11:29 /boot/vmlinuz-0-rescue-a546eb06241948539f2fc8639d1d744a
+-rwxr-xr-x. 1 root root 11649784 Sep 30 06:49 /boot/vmlinuz-5.14.0-162.6.1.el9_1.x86_64
 ```
 
 ```
 [root@server ~]# ls -l /boot/initramfs-*
--rw-------. 1 root root 77660387 Jan 16 17:46 /boot/initramfs-0-rescue-f8ac68383da945698bed9b8dda74937e.img
--rw-------. 1 root root 34220114 Jan 16 17:48 /boot/initramfs-4.18.0-240.el8.x86_64.img
--rw-------. 1 root root 19383799 Jan 18 14:20 /boot/initramfs-4.18.0-240.el8.x86_64kdump.img
+-rw-------. 1 root root 76276451 Feb 19 11:30 /boot/initramfs-0-rescue-a546eb06241948539f2fc8639d1d744a.img
+-rw-------. 1 root root 36400959 Feb 19 11:32 /boot/initramfs-5.14.0-162.6.1.el9_1.x86_64.img
+-rw-------. 1 root root 35595264 Feb 19 11:34 /boot/initramfs-5.14.0-162.6.1.el9_1.x86_64kdump.img
 ```
 5. Identificar la ruta donde se encuentran los archivos de configuraciones por defecto.
 ```
@@ -223,68 +229,72 @@ drwxr-xr-x.  4 root root   246 Feb  2 13:24 udev
 6. Listar la información correspondiente a la memoria ram instalada.
 ```
 [root@server ~]# cat /proc/meminfo
-MemTotal:        1860548 kB
-MemFree:         1398908 kB
-MemAvailable:    1486680 kB
-Buffers:            3164 kB
-Cached:           215492 kB
+MemTotal:        3742436 kB
+MemFree:         3280760 kB
+MemAvailable:    3264676 kB
+Buffers:            5348 kB
+Cached:           179884 kB
 SwapCached:            0 kB
-Active:           183556 kB
-Inactive:         118632 kB
-Active(anon):      85124 kB
-Inactive(anon):    15372 kB
-Active(file):      98432 kB
-Inactive(file):   103260 kB
+Active:           115804 kB
+Inactive:         147268 kB
+Active(anon):       2268 kB
+Inactive(anon):    87924 kB
+Active(file):     113536 kB
+Inactive(file):    59344 kB
 Unevictable:           0 kB
 Mlocked:               0 kB
 SwapTotal:       2097148 kB
 SwapFree:        2097148 kB
 Dirty:                 0 kB
 Writeback:             0 kB
-AnonPages:         83560 kB
-Mapped:            86380 kB
-Shmem:             16964 kB
-KReclaimable:      34028 kB
-Slab:              91644 kB
-SReclaimable:      34028 kB
-SUnreclaim:        57616 kB
-KernelStack:        3468 kB
-PageTables:         6544 kB
+AnonPages:         77788 kB
+Mapped:            55320 kB
+Shmem:             12352 kB
+KReclaimable:      30052 kB
+Slab:              82460 kB
+SReclaimable:      30052 kB
+SUnreclaim:        52408 kB
+KernelStack:        3376 kB
+PageTables:         1740 kB
 NFS_Unstable:          0 kB
 Bounce:                0 kB
 WritebackTmp:          0 kB
-CommitLimit:     3027420 kB
-Committed_AS:     378748 kB
+CommitLimit:     3968364 kB
+Committed_AS:     283752 kB
 VmallocTotal:   34359738367 kB
-VmallocUsed:           0 kB
+VmallocUsed:       25240 kB
 VmallocChunk:          0 kB
-Percpu:              612 kB
+Percpu:              484 kB
 HardwareCorrupted:     0 kB
-AnonHugePages:     14336 kB
+AnonHugePages:     24576 kB
 ShmemHugePages:        0 kB
 ShmemPmdMapped:        0 kB
+FileHugePages:         0 kB
+FilePmdMapped:         0 kB
+CmaTotal:              0 kB
+CmaFree:               0 kB
 HugePages_Total:       0
 HugePages_Free:        0
 HugePages_Rsvd:        0
 HugePages_Surp:        0
 Hugepagesize:       2048 kB
 Hugetlb:               0 kB
-DirectMap4k:      106432 kB
-DirectMap2M:     1990656 kB
-DirectMap1G:           0 kB
+DirectMap4k:      118172 kB
+DirectMap2M:     3026944 kB
+DirectMap1G:     3145728 kB
 ```
 7. Listar la información correspondiente al procesador instalado.
 ```
-[root@server ~]# cat /proc/cpuinfo
+[root@server ~]# cat /proc/cpuinfo 
 processor       : 0
-vendor_id       : AuthenticAMD
-cpu family      : 23
-model           : 1
-model name      : AMD EPYC 7371 16-Core Processor
-stepping        : 2
-microcode       : 0x8001230
-cpu MHz         : 3094.187
-cache size      : 512 KB
+vendor_id       : GenuineIntel
+cpu family      : 6
+model           : 85
+model name      : Intel(R) Xeon(R) Silver 4214R CPU @ 2.40GHz
+stepping        : 7
+microcode       : 0x500320a
+cpu MHz         : 2399.999
+cache size      : 16896 KB
 physical id     : 0
 siblings        : 1
 core id         : 0
@@ -293,15 +303,14 @@ apicid          : 0
 initial apicid  : 0
 fpu             : yes
 fpu_exception   : yes
-cpuid level     : 13
+cpuid level     : 22
 wp              : yes
-flags           : fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ssbd ibpb vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt xsaveopt xsavec xsaves arat
-bugs            : fxsave_leak sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass
-bogomips        : 6188.37
-TLB size        : 2560 4K pages
+flags           : fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault invpcid_single ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 avx2 smep bmi2 invpcid avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat pku ospke avx512_vnni md_clear flush_l1d arch_capabilities
+bugs            : spectre_v1 spectre_v2 spec_store_bypass swapgs itlb_multihit mmio_stale_data retbleed eibrs_pbrsb
+bogomips        : 4799.99
 clflush size    : 64
 cache_alignment : 64
-address sizes   : 43 bits physical, 48 bits virtual
+address sizes   : 45 bits physical, 48 bits virtual
 power management:
 ```
 8. Indicar a que velocidad esta negociando la interfaz de red ens192 o equivalente.
