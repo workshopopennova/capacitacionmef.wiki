@@ -879,4 +879,4 @@ rtt min/avg/max/mdev = 0.088/0.090/0.092/0.002 ms
 **Nota: Para apoyo visual refierase a la seccion de Configuracion de redes con NetworkManager - nmtui. (Teoria - Demostracion).**
 
 
-<p><br><a href="rhel">volver</a></p>
+<p><br><a href="rhel">Volver al Indice</a></p>
