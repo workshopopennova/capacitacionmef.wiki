@@ -404,7 +404,7 @@ Ejemplos:
 [root@server ~]# su - pedro
 Last login: Sun Feb  7 14:08:39 -05 2021 on pts/0
 [pedro@server ~]$ umask
-0002
+0022
 [pedro@server ~]$ echo "umask 0022" >> ~/.bashrc
 [pedro@server ~]$ cat ~/.bashrc
 # .bashrc
@@ -425,24 +425,25 @@ export PATH
 # export SYSTEMD_PAGER=
 
 # User specific aliases and functions
-umask 0022
+umask 0024
+
 [pedro@server ~]$ exit
 logout
 
 [root@server ~]# su - pedro
 Last login: Sun Feb  7 14:18:33 -05 2021 on pts/0
 [pedro@server ~]$ umask
-0022
+0024
 
 [pedro@server ~]$ touch file01
 [pedro@server ~]$ mkdir dir01
 
-[pedro@server ~]$ ls -l ~
+[pedro@server ~]$ $ ls -l ~
 total 0
-drwxr-xr-x. 2 pedro pedro 6 Feb  7 14:25 dir01
--rw-r--r--. 1 pedro pedro 0 Feb  7 14:24 file01
+drwxr-x-wx. 2 pedro pedro 6 Feb 20 19:32 dir01
+-rw-r---w-. 1 pedro pedro 0 Feb 20 19:32 file01
 ```
-**2. Modificar el valor de umask de forma global para todos los usuarios ecepto root.**
+**2. Modificar el valor de umask de forma global para todos los usuarios excepto root.**
 ```
 [root@server ~]# cat /etc/profile.d/local-umask.sh 
 # Overrides default umask configuration asda sda
@@ -452,24 +453,21 @@ else
    umask 022
 fi
 
-[root@server ~]# su - nova
-Last login: Sun Feb  7 14:27:29 -05 2021 on pts/0
-[nova@server ~]$ umask
+[root@server ~]# umask
 0027
 
-[nova@server ~]$ touch file01
-[nova@server ~]$ mkdir dir01
-[nova@server ~]$ ls -l ~
-total 0
-drwxr-x---. 2 nova nova 6 Feb  7 14:33 dir01
--rw-r-----. 1 nova nova 0 Feb  7 14:33 file01
+[root@server ~]# ls -l ~
+drwxr-x---. 2 root root     6 Feb 20 19:40 dir01
+-rw-r-----. 1 root root     0 Feb 20 19:40 file01
 
-[root@server umask]# touch file01
-[root@server umask]# mkdir dir01
-[root@server umask]# ls -l ~/umask/
-total 0
-drwxr-xr-x. 2 root root 6 Feb  7 14:34 dir01
--rw-r--r--. 1 root root 0 Feb  7 14:34 file01
+[root@server ~]# su - nova
+[root@server ~]# umask
+0007
+
+[nova@server ~]$ ls -l ~
+drwxrwx---. 2 nova nova 6 Feb 20 19:43 dir01
+-rw-rw----. 1 nova nova 0 Feb 20 19:43 file01
+
 ```
 
 # Laboratorio: Asignación de permisos básicos
@@ -478,11 +476,11 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 2. Asignar los permisos básicos por el método simbólico al archivo file001 de tal manera que: el usuario tenga permisos de lectura, escritura y ejecución, el grupo tenga permisos de lectura y ejecución y otros no tenga permisos asociados.
 3. Asignar los permisos básicos por el método simbólico al archivo file002 de tal manera que: tanto usuario, grupo y otros tengan el permiso de ejecución.
 4. Asignar los permisos básicos por el método numérico al archivo file003 de tal manera que: el usuario tenga lectura, escritura , el grupo tenga lectura, escritura y otros solo lectura.
-5. Crear el usuario pedro y el grupo produccion, pedro debe pertener al grupo produccion, posteriormente cambiar de propietario y grupo propietario al directorio /dir001 de tal forma que pedro sea el propietario y produccion el grupo propietario.
-6. Cambiar en el directorio /dir002 solo el propietario de grupo a produccion.
+5. Crear el usuario pedro y el grupo producción, pedro debe pertenecer al grupo producción, posteriormente cambiar de propietario y grupo propietario al directorio /dir001 de tal forma que pedro sea el propietario y producción el grupo propietario.
+6. Cambiar en el directorio /dir002 solo el propietario de grupo a producción.
 7. Asignar al binario fdisk el permiso especial suid. Hint: Validar que el usuario pedro inicialmente no pueda utilizar fdisk -l , posterior a la asignación del suid el usuario pedro debe poder utilizar el fdisk -l.
-8. Crear el recurso colaborativo /shares a nivel de la raíz, configurarlo con permisos de la siguiente forma: usuario deberá ser root y tendrá los permisos de lectura, escritura y ejecución, el grupo deberá ser produccion y tendrá los permisos de lectura, escritura y ejecución, otros no deberán tener ningún permiso asociado. El Directorio deberá tener configurado el sgid de tal manera que los archivos que se creen dentro de /shares hereden el grupo produccion definido.
-9. Configurar el directorio /shares de tal manera que los usuario pertenecientes al grupo produccion no puedan eliminarse archivos unos de otros. Para este ejercicio crear el usuario pablo, que deberá también pertenecer al grupo produccion. Hint: para validar la configuración tanto pedro y pablo deberán crear un archivo dentro de /shares con su nombre, luego al hacer un su - pedro y ejecutar rm -rf /shares/pablo deberá salir operación no permitida, de la misma manera al hacer un su - pablo y ejecutar rm -rf /shares/pedro deberá salir el mismo mensaje.
+8. Crear el recurso colaborativo /shares a nivel de la raíz, configurar con permisos de la siguiente forma: usuario deberá ser root y tendrá los permisos de lectura, escritura y ejecución, el grupo deberá ser producción y tendrá los permisos de lectura, escritura y ejecución, otros no deberán tener ningún permiso asociado. El Directorio deberá tener configurado el sgid de tal manera que los archivos que se creen dentro de /shares hereden el grupo producción definido.
+9. Configurar el directorio /shares de tal manera que los usuario pertenecientes al grupo producción no puedan eliminarse archivos unos de otros. Para este ejercicio crear el usuario pablo, que deberá también pertenecer al grupo producción. Hint: para validar la configuración tanto pedro y pablo deberán crear un archivo dentro de /shares con su nombre, luego al hacer un su - pedro y ejecutar rm -rf /shares/pablo deberá salir operación no permitida, de la misma manera al hacer un su - pablo y ejecutar rm -rf /shares/pedro deberá salir el mismo mensaje.
 10. Configurar para el usuario pedro el valor de umask 0022.
 11. Configurar de manera global el valor de umask para usuario a 027. Hint: Al hacer un su - pablo y ejecutar el comando umask el deberá mostrar el valor de 0027, para root el valor de umask será 0022 y para pedro su - pedro el valor será 0022, crear en cada usuario un archivo y un directorio.
 
@@ -667,7 +665,7 @@ rm: cannot remove '/shares/pedro': Operation not permitted
 [root@server ~]# su - pedro
 Last login: Sun Feb  7 17:07:28 -05 2021 on pts/0
 [pedro@server ~]$ umask
-0002
+0022
 
 [pedro@server ~]$ echo "umask 0024" >> ~/.bashrc
 [pedro@server ~]$ exit
