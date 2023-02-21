@@ -380,7 +380,7 @@ default:other::r-x
 **Comandos avanzados**
 ```
 getfacl file | setfacl --set-file=- file
-getfac directory| setfacl --set-file=- dir
+getfacl directory| setfacl --set-file=- dir
 getfacl --access directory | setfacl -d -M- directory
 ```
 **Ejemplos:**
