@@ -1054,4 +1054,4 @@ httpd_enable_ftp_server --> on
 httpd_enable_homedirs --> on
 ```
 
-<p><br><a href="rhel">volver</a></p>
+<p><br><a href="rhel">Volver al Indice</a></p>
