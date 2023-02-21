@@ -350,8 +350,8 @@ setacl -b file or directory
 ```
 **Ejemplos:**
 ```
-[root@server acl]# setfacl -Rm u:pedro:rwx /etc/*
-[root@server acl]# setfacl -b /etc/*
+[root@server acl]# setfacl -Rm u:pedro:rwx /var/*
+[root@server acl]# setfacl -b /var/*
 ```
 **Listar los atributos de tipo ACL**
 ```
