@@ -953,4 +953,4 @@ SELinux httpd test
 
 **Nota: Si realizo el ejercicio de la seccion de SELinux le saldra este mensaje, caso contrario le cargara la pagina de bienvenida de Red Hat Enterprise Linux.**
 
-<p><br><a href="rhel">volver</a></p>
+<p><br><a href="rhel">Volver al Indice</a></p>
