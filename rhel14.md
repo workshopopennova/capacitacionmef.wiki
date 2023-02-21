@@ -1682,4 +1682,4 @@ Reiniciar y validar
 # reboot
 ```
 
-<p><br><a href="rhel">volver</a></p>
+<p><br><a href="rhel">Volver al Indice</a></p>
