@@ -758,4 +758,4 @@ Validar que el parametro de kernel.panic ahora tiene le valor de 30
 kernel.panic = 30
 ```
 
-<p><br><a href="rhel">volver</a></p>
+<p><br><a href="rhel">Volver al Indice</a></p>
