@@ -56,17 +56,18 @@ Los directorios tienen un permiso adicional que se denomina permiso por defecto 
 ```
 [root@server ~]# getfacl /dir001
 getfacl: Removing leading '/' from absolute path names
-# file: dir001
+# file: dir001/
 # owner: pedro
 # group: produccion
+# flags: -st
 user::rwx
 user:pedro:rwx
-group::r-x
+group::rwx
 mask::rwx
 other::r-x
 default:user::rwx
 default:user:pedro:rwx
-default:group::r-x
+default:group::rwx
 default:mask::rwx
 default:other::r-x
 ```
