@@ -706,3 +706,5 @@ Last login: Sun Feb  7 17:09:04 -05 2021 on pts/0
 [pedro@server ~]$ umask
 0024
 ```
+
+<p><br><a href="rhel">Volver al Indice</a></p>
