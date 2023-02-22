@@ -1,4 +1,4 @@
-<h1>Gestión de Servicios y Demonios</h1>
+<h1>Gestión de Redes</h1>
 
 ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019.png)
 
