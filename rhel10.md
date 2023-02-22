@@ -396,6 +396,30 @@ total 0
 -rw-r--r--. 1 root root  0 Feb  9 22:42 myprogram9
 ```
 
+### Habilitar el copiloto
+Para habilitar el copiloto debemos seguir los siguientes pasos:
+
+1. Instalar el paquete de cockpit
+```
+[root@server ~]# dnf install cockpit -y
+```
+
+2. Habilitar el socket de conexion para cockpit
+```
+[root@server ~]# systemctl enable --now cockpit.socket
+```
+
+3. Habilitar en el firewall el servicio cockpit
+```
+[root@server ~]# firewall-cmd --permanent --add-service=cockpit
+```
+```
+[root@server ~]# firewall-cmd --reload
+```
+
+4. Abrir un navegador e ingresar a su ip por ejemplo https://192.168.100.17:9090. Aceptar el certificado inseguro y logearse con las credenciales de sus usuarios como root.
+
+![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel018-0.png)
 
 
 # Laboratorio: Controlando servicios del sistema.
