@@ -118,7 +118,7 @@ Solución:
 #/bin/bash
 touch /root/file{0..9}.txt
 
-[root@server08 ~]# crontab -l
+[root@server ~]# crontab -l
 */1 18-23 * * 1-7 /usr/bin/date >> /root/my_cron_job.txt
 03 00 * * * /bin/bash /root/myscript01.sh
 
@@ -140,43 +140,43 @@ touch /root/file{0..9}.txt
 #!/bin/bash
 tar -Jcvf /root/etc.tar.xz /etc
 
-[root@server08 ~]# chmod +x myscript02.sh
-[root@server08 ~]# cp myscript02.sh /etc/cron.hourly/
-[root@server08 ~]# ls -l /etc/cron.hourly/
+[root@server ~]# chmod +x myscript02.sh
+[root@server ~]# cp myscript02.sh /etc/cron.hourly/
+[root@server ~]# ls -l /etc/cron.hourly/
 total 8
 -rwxrwxr-x+ 1 root root 575 Jun 12  2019 0anacron
 -rwxr-xr-x. 1 root root  44 Feb  8 00:12 myscript02.sh
 ```
-4. Crear los usuarios jonas, martha, claudia los cuales deberán pertenecer al grupo prod como grupo secundario
+4. Denegar el cron a los usuarios vilma y betty creados en la session anterior, sino los creo puede hacerlo con el comando useradd, el password deberá ser root. Valide que otros usuarios por ejemplo pedro sigue teniendo crontab, mientras vilma y betty no.
 ```
-[root@server08 ~]# cat /etc/cron.deny
+[root@server ~]# cat /etc/cron.deny
 vilma
 betty
 
-[root@server08 ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Mon Feb  8 00:13:24 -05 2021 on pts/1
-[pedro@server08 ~]$ crontab -l
+[pedro@server ~]$ crontab -l
 no crontab for pedro
-[pedro@server08 ~]$ exit
+[pedro@server ~]$ exit
 logout
 
-[root@server08 ~]# su - pedro
+[root@server ~]# su - pedro
 Last login: Mon Feb  8 00:13:45 -05 2021 on pts/1
-[pedro@server08 ~]$ crontab -l
+[pedro@server ~]$ crontab -l
 no crontab for pedro
-[pedro@server08 ~]$ exit
+[pedro@server ~]$ exit
 logout
 
-[root@server08 ~]# su - vilma
+[root@server ~]# su - vilma
 Last login: Mon Feb  8 00:13:36 -05 2021 on pts/1
-[vilma@server08 ~]$ crontab -l
+[vilma@server ~]$ crontab -l
 You (vilma) are not allowed to use this program (crontab)
 See crontab(1) for more information
-[vilma@server08 ~]$ exit
+[vilma@server ~]$ exit
 logout
 
-[root@server08 ~]# su - betty
-[betty@server08 ~]$ crontab -l
+[root@server ~]# su - betty
+[betty@server ~]$ crontab -l
 You (betty) are not allowed to use this program (crontab)
 See crontab(1) for more information
 ```
