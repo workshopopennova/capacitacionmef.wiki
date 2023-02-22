@@ -93,7 +93,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
    #/bin/bash
    touch /root/file{0..9}.txt
    ```
-   Este script deberá ejecutarse cara 3 minutos, para saber la hora actual ejecutar el comando date.
+   Este script deberá ejecutarse cada 3 minutos, para saber la hora actual ejecutar el comando date.
 3. Realizar un script que haga el backup del directorio /etc, el formato de compresión deberá ser .tar.xz, el nombre del backup será etc.tar.xz, el nombre del script será myscript02.sh, este deberá ser colocado en el directorio cron que se ejecuta cada hora.
 4. La configuración de seguridad indica que solo los usuarios pedro y pablo podrán programar tareas con cron, los usuarios betty y vilma no podrán programar tareas con cron.
 
