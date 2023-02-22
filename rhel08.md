@@ -3,10 +3,10 @@
 ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel016.png)
 
 **Meta:**
-  * Entender los conceptos necesarios para la programacion de tareas en linux.
+  * Entender los conceptos necesarios para la programación de tareas en linux.
 
 **Objetivos:** 
-  * Entender el procedimiento de creación y programacion de tareas en el sistema operativo linux.
+  * Entender el procedimiento de creación y programación de tareas en el sistema operativo linux.
 
 **Secciones:**
   * Administración de tareas con crontab. (Teoría - Demostración)
@@ -97,6 +97,8 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 3. Realizar un script que haga el backup del directorio /etc, el formato de compresión deberá ser .tar.xz, el nombre del backup será etc.tar.xz, el nombre del script será myscript02.sh, este deberá ser colocado en el directorio cron que se ejecuta cada hora.
 4. La configuración de seguridad indica que solo los usuarios pedro y pablo podrán programar tareas con cron, los usuarios betty y vilma no podrán programar tareas con cron.
 
+Nota: Si no hizo algún laboratorio anterior es posible que algunos usuarios y grupos no existan. Si los necesita para la practica simplemente créelos con el comando useradd y asignarles la contraseña redhat.
+
 Solución:
 
 1. Crear una tarea que capture la hora en un archivo llamado my_cron_job.txt, este deberá ejecutarse de lunes a viernes, de 6:00 pm a 11:00 pm cada minuto.
@@ -147,7 +149,7 @@ total 8
 -rwxrwxr-x+ 1 root root 575 Jun 12  2019 0anacron
 -rwxr-xr-x. 1 root root  44 Feb  8 00:12 myscript02.sh
 ```
-4. Denegar el cron a los usuarios vilma y betty creados en la session anterior, sino los creo puede hacerlo con el comando useradd, el password deberá ser root. Valide que otros usuarios por ejemplo pedro sigue teniendo crontab, mientras vilma y betty no.
+4. La configuración de seguridad indica que solo los usuarios pedro y pablo podrán programar tareas con cron, los usuarios betty y vilma no podrán programar tareas con cron.
 ```
 [root@server ~]# cat /etc/cron.deny
 vilma
