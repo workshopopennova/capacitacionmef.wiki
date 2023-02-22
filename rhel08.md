@@ -93,7 +93,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
    #/bin/bash
    touch /root/file{0..9}.txt
    ```
-   Este script deberá ejecutarse dentro de 3 minutos de la hora actual, para saber la hora actual ejecutar el comando date.
+   Este script deberá ejecutarse cara 3 minutos, para saber la hora actual ejecutar el comando date.
 3. Realizar un script que haga el backup del directorio /etc, el formato de compresión deberá ser .tar.xz, el nombre del backup será etc.tar.xz, el nombre del script será myscript02.sh, este deberá ser colocado en el directorio cron que se ejecuta cada hora.
 4. La configuración de seguridad indica que solo los usuarios pedro y pablo podrán programar tareas con cron, los usuarios betty y vilma no podrán programar tareas con cron.
 
@@ -113,7 +113,7 @@ Solución:
    #/bin/bash
    touch /root/file{0..9}.txt
    ```
-   Este script deberá ejecutarse dentro de 3 minutos de la hora actual, para saber la hora actual ejecutar el comando date.
+   Este script deberá ejecutarse dentro cada 3 minutos, para saber la hora actual ejecutar el comando date.
   
 ```
 [root@server ~]# cat /root/myscript01.sh
@@ -122,7 +122,7 @@ touch /root/file{0..9}.txt
 
 [root@server ~]# crontab -l
 */1 18-23 * * 1-7 /usr/bin/date >> /root/my_cron_job.txt
-03 00 * * * /bin/bash /root/myscript01.sh
+*/3 * * * * /bin/bash /root/myscript01.sh
 
 [root@server08 ~]# ls -l | grep file*.txt
 -rw-r--r--. 1 root root       0 Feb  8 00:03 file0.txt
