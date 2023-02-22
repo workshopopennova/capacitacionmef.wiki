@@ -72,7 +72,7 @@ El comando **ip link** o **ip link show** enumera todas las interfaces de red di
     altname enp27s0
 ```
 
-El comando **ip addr show ens160** muestra información de red de la interfaz.
+El comando **ip addr show ens161** muestra información de red de la interfaz.
 ```
 # ip addr show ens161
 2: ens161: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
@@ -84,7 +84,7 @@ El comando **ip addr show ens160** muestra información de red de la interfaz.
        valid_lft forever preferred_lft forever
 ```
 
-El comando **ip -s link show ens160**, muestra información deestadísticas de rendimiento de la red.
+El comando **ip -s link show ens161**, muestra información deestadísticas de rendimiento de la red.
 
 ```
 # ip -s link show ens161
