@@ -62,13 +62,13 @@ Procedimiento:
 
 1. Para listar todos los parámetros de kernel y sus valores, utilizar el siguiente comando:
 ```
-# sysctl -a
+[root@server ~]# sysctl -a
 ```
 **Nota:** Estos parámetros pueden ser ajustados tanto para el tiempo de ejecución en memoria como para el tiempo de reinicio de forma persistente.
 
 2. Para configurar los parámetros de kernel, ingresar la siguiente linea:
 ```
-# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
+[root@server ~]# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
 ```
 
 Este comando cambia los valores del parámetro mientras el sistema esta en ejecución. Los cambios son tomados inmediatamente sin necesidad de reinicio. Si el sistema se reinicia los cambios se perderán y volver a sus parámetros por defecto.
@@ -78,26 +78,26 @@ Este comando cambia los valores del parámetro mientras el sistema esta en ejecu
 
 * Listar los parámetros de kernel de las clases kernel y fs
 ```
-# sysctl -a |  grep -E "^kernel.*|^fs.*"
+[root@server ~]# sysctl -a |  grep -E "^kernel.*|^fs.*"
 ```
 
 * Listar los valores del parámetro de kernel kernel.panic
 ```
-# sysctl kernel.panic
+[root@server ~]# sysctl kernel.panic
 kernel.panic = 0
 ```
 
 * Modificar temporalmente el valor del parámetro kernel.panic para que reinicie en 40 segundos.
 ```
-# sysctl -w kernel.panic=40
+[root@server ~]# sysctl -w kernel.panic=40
 kernel.panic = 40
 ```
 
 * Reiniciar y validar que los paremtros vuelven a sus valores por defecto
 ```
-# reboot
+[root@server ~]# reboot
 Session was closed
-# sysctl kernel.panic
+[root@server ~]# sysctl kernel.panic
 kernel.panic = 0
 ```
 ***
@@ -109,18 +109,18 @@ Procedimiento:
 
 1. Para listar todos los parámetros de kernel y sus valores, utilizar el siguiente comando:
 ```
-# sysctl -a
+[root@server ~]# sysctl -a
 ```
 **Nota:**  Estos parámetros pueden ser ajustados tanto para el tiempo de ejecución en memoria como para el tiempo de reinicio de forma persistente.
 
 2. Para configurar parametros de kernel de forma persistente, ingresar la siguiente linea:
 
 ```
-# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE> >> /etc/sysctl.conf
+[root@server ~]# sysctl -w <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE> >> /etc/sysctl.conf
 ```
 **Nota:** También puede editar directamente el archivo **/etc/sysctl.conf**, para que los cambios tengan efecto puede reinicar el sistema o ejecutar:
 ```
-# sysctl -p /etc/sysctl.conf
+[root@server ~]# sysctl -p /etc/sysctl.conf
 ```
 
 Este cambio anula los valores por defecto de los parámetros del kernel. Los cambios de los nuevos valores en los parámetros tienen un efecto inmediato y son persistentes al reinicio.
@@ -130,17 +130,17 @@ Ejemplos:
 
 * Listar los parámetros de kernel que tengan como patrón (ipv4 icmp ignore)
 ```
-sysctl -a --pattern 'ipv4.*icmp.*ignore'
+[root@server ~]# sysctl -a --pattern 'ipv4.*icmp.*ignore'
 ```
 
 * Modificar de manera persistente el parámetro net.ipv4.icmp_echo_ignore_all=1. Esto restringirá las peticiones de tipo ICMP al servidor.
 ```
-# sysctl -w net.ipv4.icmp_echo_ignore_all=1 >> /etc/sysctl.conf 
+[root@server ~]# sysctl -w net.ipv4.icmp_echo_ignore_all=1 >> /etc/sysctl.conf 
 ```
 
 * Para aplicar los cambios sin reiniciar ejecutar el siguiente comando:
 ```
-# sysctl -p /etc/sysctl.conf 
+[root@server ~]# sysctl -p /etc/sysctl.conf 
 net.ipv4.icmp_echo_ignore_all = 1
 ```
 
@@ -158,7 +158,7 @@ Respuesta desde 172.16.1.10: Host de destino inaccesible.
 * Configure manualmente el archivo de configuración /etc/sysctl.conf y cambie el valor de net.ipv4.icmp_echo_ignore_all = 0, agregue un comentario y grabe el archivo. Su configuración debe ser similar a esta salida.
 
 ```
-# cat /etc/sysctl.conf 
+[root@server ~]# cat /etc/sysctl.conf 
 ...
 # Drop icmp packages
 net.ipv4.icmp_echo_ignore_all = 0
@@ -167,7 +167,7 @@ net.ipv4.icmp_echo_ignore_all = 0
 * Para aplicar los cambios sin reiniciar ejecutar el siguiente comando:
 
 ```
-sysctl -p /etc/sysctl.conf 
+[root@server ~]# sysctl -p /etc/sysctl.conf 
 net.ipv4.icmp_echo_ignore_all = 0
 ```
 
@@ -191,11 +191,11 @@ Procedimiento
 
 1. Cree un nuevo archivo de configuración en /etc/sysctl.d/:
 ```
-# vim /etc/sysctl.d/<some_file.conf>
+[root@server ~]# vim /etc/sysctl.d/<some_file.conf>
 ```
 **Nota:** De preferencia trate de utilizar nombres referenciales a con respecto a la configuración que desea realizar.
 
-2. Ingrese los parametros de kernel, uno por linea hasta completar su configuración:
+2. Ingrese los parámetros de kernel, uno por linea hasta completar su configuración:
 ```
 <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
 <TUNABLE_CLASS>.<PARAMETER>=<TARGET_VALUE>
@@ -208,20 +208,20 @@ Procedimiento
 
 * Alternativamente, puede aplicar los cambios sin necesidad de reiniciar utilizando:
 ```
-sysctl -p /etc/sysctl.d/<some_file.conf>
+[root@server ~]# sysctl -p /etc/sysctl.d/<some_file.conf>
 ```
 ***
 Ejemplos:
 * Cree un archivo /etc/sysctl.d/60-netipv4_sysctl.conf y deposite una regla para el parametro net.ipv4.ip_forward = 0, tambien agregar el comentario  Ensure IP forwarding is disabled para poder saber a que se refiere la configuracion. Tomar la siguiente salida como referencia. 
 ```
-# cat /etc/sysctl.d/60-netipv4_sysctl.conf 
+[root@server ~]# cat /etc/sysctl.d/60-netipv4_sysctl.conf 
 # Ensure IP forwarding is disabled
 net.ipv4.ip_forward = 0
 ```
 
 * Para aplicar los cambios sin reiniciar ejecutar el siguiente comando:
 ```
-sysctl -p /etc/sysctl.d/60-netipv4_sysctl.conf 
+[root@server ~]# sysctl -p /etc/sysctl.d/60-netipv4_sysctl.conf 
 net.ipv4.ip_forward = 0
 ```
 ***
@@ -233,19 +233,19 @@ Procedimiento:
 
 1. Identifique un parametro de kernel que desee configurar:
 ```
-# ls -l /proc/sys/<TUNABLE_CLASS>/
+[root@server ~]# ls -l /proc/sys/<TUNABLE_CLASS>/
 ```
 Los archivos con permisos de escritura devueltos por el comando pueden utilizarse para configurar el kernel. Los archivos con permisos de sólo lectura proporcionan información sobre la configuración actual.
 
 2. Asignar un valor al parámetro de kernel que desee configurar:
 ```
-# echo <TARGET_VALUE> > /proc/sys/<TUNABLE_CLASS>/<PARAMETER>
+[root@server ~]# echo <TARGET_VALUE> > /proc/sys/<TUNABLE_CLASS>/<PARAMETER>
 ```
 **Nota:** Estos cambios son temporales una vez que el sistema se reinicie se perderán.
 
 3. Para verificar el parámetro de kernel configurado ejecute el siguiente comando:
 ```
-# cat /proc/sys/<TUNABLE_CLASS>/<PARAMETER>
+[root@server ~]# cat /proc/sys/<TUNABLE_CLASS>/<PARAMETER>
 ```
 ***
 Ejemplos:
@@ -266,17 +266,17 @@ dr-xr-xr-x. 1 root root 0 Feb  6 17:15 vm
 
 *  Listar el contenido del archivo **/proc/sys/net/ipv4/ip_local_port_range**
 ```
-cat /proc/sys/net/ipv4/ip_local_port_range 
+[root@server ~]# cat /proc/sys/net/ipv4/ip_local_port_range 
 32768   60999
 ```
 * Configurar el rango de puertos de 32768 a 62000
 ```
-echo "32768 62000" > /proc/sys/net/ipv4/ip_local_port_range
+[root@server ~]# echo "32768 62000" > /proc/sys/net/ipv4/ip_local_port_range
 ```
 
 * Listar nuevamente el contenido de los puertos locales
 ```
-cat /proc/sys/net/ipv4/ip_local_port_range 
+[root@server ~]# cat /proc/sys/net/ipv4/ip_local_port_range 
 32768   62000
 ```
 ***
@@ -284,8 +284,8 @@ cat /proc/sys/net/ipv4/ip_local_port_range
 * Para información complementaria consultar la documentación de [kernel.org](https://www.kernel.org/doc/html/latest/admin-guide/sysctl/index.html)
 * Tambien puede instalar el paquete kernel-doc y consultar la documentacion en /usr/share/doc/kernel-doc-<kernel-version>/Documentation/ip-sysctl.rst
 ```
-# dnf install kernel-doc -y
-# vim /usr/share/doc/kernel-doc-5.14.0-162.12.1.el9_1/Documentation/networking/ip-sysctl.rst
+[root@server ~]# dnf install kernel-doc -y
+[root@server ~]# vim /usr/share/doc/kernel-doc-5.14.0-162.12.1.el9_1/Documentation/networking/ip-sysctl.rst
 ```
 
 # Administración de parámetros de afinamiento con TuneD. (Teoría - Demostración)
@@ -329,22 +329,22 @@ Un análisis detallado de un sistema puede llevar mucho tiempo. Tuned proporcion
 Para instalar tuned debemos seguir los siguientes pasos
 
 ```
-# dnf install tuned -y
+[root@server ~]# dnf install tuned -y
 ```
 
 Luego habiltamos el servicio tuned de forma persistente
 ```
-# systemctl enable --now tuned
+[root@server ~]# systemctl enable --now tuned
 ```
 
 Luego consultamos el estado del servicio
 ```
-# systemctl status tuned
+[root@server ~]# systemctl status tuned
 ```
 
 Una vez instalado el podremos explorar el archivo de configuracion principal en:
 ```
-# vim /etc/tuned/tuned-main.conf
+[root@server ~]# vim /etc/tuned/tuned-main.conf
 ```
 
 Los perfiles TuneD se encuentran en los siguientes directorios:
@@ -352,11 +352,11 @@ Los perfiles TuneD se encuentran en los siguientes directorios:
 * En el directorio **/usr/lib/tuned/** encontraremos la configuracion por defecto de los perfiles que maneja tuned. Cada perfil se encuentra en una carpeta con el nombre referente al mismo, la cual contiene un archivo llamado tuned.conf que contiene la configuracion del perfil.
 
 ```
-# cd /usr/lib/tuned/
+[root@server ~]# cd /usr/lib/tuned/
 ```
 
 ```
-# ls -l
+[root@server ~]# ls -l
 total 16
 drwxr-xr-x. 2 root root    24 Feb  8 17:34 accelerator-performance
 drwxr-xr-x. 2 root root    24 Feb  8 17:34 balanced
@@ -375,7 +375,7 @@ drwxr-xr-x. 2 root root    24 Feb  8 17:34 virtual-guest
 drwxr-xr-x. 2 root root    24 Feb  8 17:34 virtual-host
 ```
 ```
-# tree throughput-performance/
+[root@server ~]# tree throughput-performance/
 throughput-performance/
 └── tuned.conf
 ```
@@ -384,11 +384,11 @@ throughput-performance/
 *En el directorio **/etc/tuned/** podremos configurar y personalizar los perfiles que querramos que tengan una configuracion particular, este directorio tiene mayor presedencia sobre el directorio **/usr/lib/tuned/**. Por lo que si 2 perfiles existen en ambas rutas la de **/etc/tuned/** tendra mayor precedencia.
 
 ```
-# cd /etc/tuned/
+[root@server ~]# cd /etc/tuned/
 ```
 
 ```
-# ls -l
+[root@server ~]# ls -l
 total 16
 -rw-r--r--. 1 root root   14 Feb  8 17:35 active_profile
 -rw-r--r--. 1 root root 1111 Aug 19 13:28 bootcmdline
@@ -402,13 +402,13 @@ drwxr-xr-x. 2 root root    6 Aug 19 15:45 recommend.d
 
 Para identificar el perfil activo ejecutar:
 ```
-# tuned-adm active
+[root@server ~]# tuned-adm active
 Current active profile: virtual-guest
 ```
 
 Para listar los perfiles disponibles en tuned ejecutar:
 ```
-# tuned-adm list
+[root@server ~]# tuned-adm list
 Available profiles:
 - accelerator-performance     - Throughput performance based tuning with disabled higher latency STOP states
 - balanced                    - General non-specialized tuned profile
@@ -428,27 +428,27 @@ Current active profile: virtual-guest
 
 Para modificar el perfil actual al perfil network-throughput ejecutamos:
 ```
-# tuned-adm profile network-throughput
+[root@server ~]# tuned-adm profile network-throughput
 ```
 
 Para verificar que el perfil ha tomado el cambio ejecutamos:
 ```
-# tuned-adm active
+[root@server ~]# tuned-adm active
 Current active profile: network-throughput
 ```
 
 Para consultar por un perfil recomendado ejecutar:
 ```
-# tuned-adm recommend 
+[root@server ~]# tuned-adm recommend 
 virtual-guest
 ```
 
 Para desactivar el perfil tuned ejecutar:
 ```
-# tuned-adm off
+[root@server ~]# tuned-adm off
 ```
 ```
-# tuned-adm active
+[root@server ~]# tuned-adm active
 No current active profile.
 ```
 
@@ -459,12 +459,12 @@ Podemos crear un perfil de tuned a medida en caso que los perfiles disponibles n
 
 * Crear un directorio dentro de /etc/tuned/my_custom_profile/
 ```
-# mkdir -pv /etc/tuned/my_custom_profile/
+[root@server ~]# mkdir -pv /etc/tuned/my_custom_profile/
 ```
 
 * Crear el archivo de configuracion tuned.conf dentro de /etc/tuned/my_custom_profile/, debera contener la informacion que se muestra en la siguiente salida.
 ```
-# cat /etc/tuned/my_custom_profile/tuned.conf
+[root@server ~]# cat /etc/tuned/my_custom_profile/tuned.conf
 [main]
 summary=Custom profile for testing purpose
 description=Testing Profile
@@ -484,33 +484,33 @@ kernel.numa_balancing=0
 
 * Verificar que se ha adicionado un nuevo perfil a la lista
 ```
-# tuned-adm list
+[root@server ~]# tuned-adm list
 Available profiles:
 ...
 - my_custom_profile           - Custom profile for testing purpose
 ```
 Con el perfil creado listamos los perfiles disponibles
-<br>`# tuned-adm list`
+<br>`[root@server ~]# tuned-adm list`
 
 Antes de aplicar el nuevo perfil verificamos el valor del parámetro de sysctl kernel.sysrq
 ```
-# sysctl -a | grep sysrq`
+[root@server ~]# sysctl -a | grep sysrq`
 ```
 
 Aplicamos el perfil creado
 ```
-# tuned-adm profile my_custom_profile
+[root@server ~]# tuned-adm profile my_custom_profile
 ```
 
 Verificamos el perfil este como activo
 ```
-# tuned-adm active
+[root@server ~]# tuned-adm active
 Current active profile: my_custom_profile
 ```
 
 Verificamos el parámetro de sysctl
 ```
-# sysctl -a | grep sysrq
+[root@server ~]# sysctl -a | grep sysrq
 ```
 
 # Laboratorio: Configurando parametros de afinamiento con sysctl y tuned.
@@ -556,32 +556,32 @@ Una vez creado valide que pueda listarlo en los perfiles de tuned.
 
 Como root configurar el parametro de kernel solicitado
 ```
-# sysctl -w fs.protected_hardlinks=0
+[root@server ~]# sysctl -w fs.protected_hardlinks=0
 ```
 
-Como usuario regular validar que el usuario puede crear hardlinks
+Como usuario regular validar que el usuario puede crear hardlinks. Utilizar su - student
 ```
-$ cd ~
-$ ln /etc/passwd ~/passwd
-$ ls -ls ~/passwd 
+[student@server ~]$ cd ~
+[student@server ~]$ ln /etc/passwd ~/passwd
+[student@server ~]$ ls -ls ~/passwd 
 4 -rw-r--r--. 2 root root 1037 Feb  8 17:34 /home/jaime/passwd
 ```
 
 Remover el hardlink creado
 ```
-$ rm -rf ~/passwd
+[student@server ~]$ rm -rf ~/passwd
 ```
 
 2. Modificar el parametro fs.protected_hardlinks=1 y verificar que el usuario regular en esta oportunidad no puede crear el hardlink con el comando /etc/passwd /home/<user>/passwd.
 
 Como root
 ```
-# sysctl -w fs.protected_hardlinks=1
+[root@server ~]# sysctl -w fs.protected_hardlinks=1
 ```
 
 Como usuario regular, validar que la operacion no es permitida en esta oportunidad.
 ```
-$ ln /etc/passwd ~/passwd
+[student@server ~]$ ln /etc/passwd ~/passwd
 ln: failed to create hard link '/home/jaime/passwd' => '/etc/passwd': Operation not permitted
 ```
 
@@ -589,7 +589,7 @@ ln: failed to create hard link '/home/jaime/passwd' => '/etc/passwd': Operation 
 
 Con un usuario regular ejecutar:
 ```
-$ dmesg | head
+[student@server ~]$ dmesg | head
 [    0.000000] Linux version 5.14.0-162.12.1.el9_1.x86_64 (mockbuild@x86-vm-07.build.eng.bos.redhat.com) (gcc (GCC) 11.3.1 20220421 (Red Hat 11.3.1-2), GNU ld version 2.35.2-24.el9) #1 SMP PREEMPT_DYNAMIC Tue Dec 20 06:06:30 EST 2022
 [    0.000000] The list of certified hardware and cloud instances for Red Hat Enterprise Linux 9 can be viewed at the Red Hat Ecosystem Catalog, https://catalog.redhat.com.
 [    0.000000] Command line: BOOT_IMAGE=(hd0,msdos1)/vmlinuz-5.14.0-162.12.1.el9_1.x86_64 root=/dev/mapper/rhel-root ro crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M resume=/dev/mapper/rhel-swap rd.lvm.lv=rhel/root rd.lvm.lv=rhel/swap
@@ -604,29 +604,29 @@ $ dmesg | head
 
 Como root verificar el valor por defecto del parametro kernel.dmesg_restrict:
 ```
-# sysctl kernel.dmesg_restrict
+[root@server ~]# sysctl kernel.dmesg_restrict
 kernel.dmesg_restrict = 0
 ```
 
 ```
-# echo "kernel.dmesg_restrict=1" >> /etc/sysctl.conf
+[root@server ~]# echo "kernel.dmesg_restrict=1" >> /etc/sysctl.conf
 ```
 
 ```
-# cat /etc/sysctl.conf 
+[root@server ~]# cat /etc/sysctl.conf 
 ...
 kernel.dmesg_restrict=1
 ```
 
 Aplicar cambios en /etc/sysctl.conf
 ```
-# sysctl -p /etc/sysctl.conf 
+[root@server ~]# sysctl -p /etc/sysctl.conf 
 kernel.dmesg_restrict = 1
 ```
 
 Con un usuario regular validar que ahora no se pueda ejecutar el comando dmesg
 ```
-$ dmesg 
+[student@server ~]$ dmesg 
 dmesg: read kernel buffer failed: Operation not permitted
 ```
 
@@ -641,10 +641,10 @@ net.ipv4.conf.default.log_martians = 1
 Como root crear el archivo 60-netipv4_sysctl.conf y agregar los parametros como muestra la salida:
 
 ```
-# vim /etc/sysctl.d/60-netipv4_sysctl.conf
+[root@server ~]# vim /etc/sysctl.d/60-netipv4_sysctl.conf
 ```
 ```
-# cat /etc/sysctl.d/60-netipv4_sysctl.conf 
+[root@server ~]# cat /etc/sysctl.d/60-netipv4_sysctl.conf 
 net.ipv4.ip_forward = 0
 net.ipv4.tcp_syncookies = 1
 net.ipv4.conf.all.log_martians = 1
@@ -653,7 +653,7 @@ net.ipv4.conf.default.log_martians = 1
 
 Aplicar los cambios en **/etc/sysctl.d/60-netipv4_sysctl.conf**
 ```
-# sysctl -p /etc/sysctl.d/60-netipv4_sysctl.conf 
+[root@server ~]# sysctl -p /etc/sysctl.d/60-netipv4_sysctl.conf 
 net.ipv4.ip_forward = 0
 net.ipv4.tcp_syncookies = 1
 net.ipv4.conf.all.log_martians = 1
@@ -664,23 +664,23 @@ net.ipv4.conf.default.log_martians = 1
 
 Instalar tuned
 ```
-# dnf install tuned -y
+[root@server ~]# dnf install tuned -y
 ```
 
 Habilitar e iniciar tuned
 ```
-# systemctl enable --now tuned
+[root@server ~]# systemctl enable --now tuned
 ```
 
 6. Configure su sistema para utilizar el perfil de tuned **throughput-performance**
 
 ```
-# tuned-adm profile throughput-performance
+[root@server ~]# tuned-adm profile throughput-performance
 ```
 
 Validar que el perfil esta activo
 ```
-# tuned-adm active
+[root@server ~]# tuned-adm active
 ```
 
 7. Cree un perfil personalizado de nombre my_custom_profile_<su_nombre> el cual tenga la siguiente informacion:
@@ -704,15 +704,15 @@ kernel.numa_balancing=0
 
 Crear directorio para perfil tuned personalizado
 ```
-# mkdir -pv /etc/tuned/my_custom_profile_jaime/
+[root@server ~]# mkdir -pv /etc/tuned/my_custom_profile_jaime/
 ```
 
 Crear archivo tuned.conf con el contenido indicado, tomar como referencia esta salida.
 ```
-# vim /etc/tuned/my_custom_profile_jaime/tuned.conf
+[root@server ~]# vim /etc/tuned/my_custom_profile_jaime/tuned.conf
 ```
 ```
-# cat /etc/tuned/my_custom_profile_jaime/tuned.conf 
+[root@server ~]# cat /etc/tuned/my_custom_profile_jaime/tuned.conf 
 [main]
 summary=Custom profile Jaime for testing purpose
 description=Testing Profile
@@ -732,7 +732,7 @@ kernel.numa_balancing=0
 
 Validar que el perfil esta habilitado para uso
 ```
-# tuned-adm list
+[root@server ~]# tuned-adm list
 Available profiles:
 ...
 - my_custom_profile_jaime     - Custom profile Jaime for testing purpose
@@ -743,18 +743,18 @@ Available profiles:
 
 Verificar el valor del parametro kernel.panic
 ```
-# sysctl kernel.panic
+[root@server ~]# sysctl kernel.panic
 kernel.panic = 0
 ```
 
 Aplicar el perfil tuned personalizado
 ```
-# tuned-adm profile my_custom_profile_jaime
+[root@server ~]# tuned-adm profile my_custom_profile_jaime
 ```
 
 Validar que el parametro de kernel.panic ahora tiene le valor de 30
 ```
-# sysctl kernel.panic
+[root@server ~]# sysctl kernel.panic
 kernel.panic = 30
 ```
 
