@@ -393,7 +393,7 @@ connection.read-only:                   no
 
 El comando **nmcli connection add**, se utiliza para realizar la configuración de red de una nueva interfaz.
 ```
-[root@server ~]# nmcli connection add con-name ens224 type ethernet ifname ens224 ipv4.method manual ipv4.addresses 192.168.102.19/24
+[root@server ~]# nmcli connection add con-name ens224 type ethernet ifname ens224 ipv4.method manual ipv4.addresses 192.168.102.17/24
 ```
 
 El comando **nmcli connection down**, se utiliza para bajar una conexión de red.
