@@ -495,7 +495,7 @@ interface-name=ens256
 [ethernet]
 
 [ipv4]
-address1=192.168.103.19/24
+address1=192.168.103.17/24
 method=manual
 
 [ipv6]
