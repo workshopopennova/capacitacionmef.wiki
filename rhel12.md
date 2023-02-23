@@ -265,6 +265,10 @@ Para poder utilizar el comando **semanage** debemos instalar los paquetes:
 * policycoreutils
 * policycoreutils-python-utils
 
+```
+[root@server ~]# # dnf install policycoreutils policycoreutils-python-utils -y
+```
+
 Con el comando semanage fcontext -l, podemos enumerar todas las reglas de politicas de contexto
 ```
 [root@server ~]# semanage fcontext -l | head
