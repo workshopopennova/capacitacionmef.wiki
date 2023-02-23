@@ -65,7 +65,7 @@ El servicio firewalld incluye una serie de configuraciones predefinidas para ser
 
 Para ver la lista de servicios configurados, ejecutar:
 ```
-# firewall-cmd --get-services 
+[root@server ~]# firewall-cmd --get-services 
 RH-Satellite-6 RH-Satellite-6-capsule afp amanda-client amanda-k5-client amqp amqps apcupsd audit bacula bacula-client bb bgp bitcoin bitcoin-rpc bitcoin-testnet bitcoin-testnet-rpc bittorrent-lsd ceph ceph-mon cfengine cockpit collectd condor-collector ctdb dhcp dhcpv6 dhcpv6-client distcc dns dns-over-tls docker-registry docker-swarm dropbox-lansync elasticsearch etcd-client etcd-server finger foreman foreman-proxy freeipa-4 freeipa-ldap freeipa-ldaps freeipa-replication freeipa-trust ftp galera ganglia-client ganglia-master git grafana gre high-availability http http3 https imap imaps ipp ipp-client ipsec irc ircs iscsi-target isns jellyfin jenkins kadmin kdeconnect kerberos kibana klogin kpasswd kprop kshell kube-api kube-apiserver kube-control-plane kube-controller-manager kube-scheduler kubelet-worker ldap ldaps libvirt libvirt-tls lightning-network llmnr llmnr-tcp llmnr-udp managesieve matrix mdns memcache minidlna mongodb mosh mountd mqtt mqtt-tls ms-wbt mssql murmur mysql nbd netbios-ns nfs nfs3 nmea-0183 nrpe ntp nut openvpn ovirt-imageio ovirt-storageconsole ovirt-vmconsole plex pmcd pmproxy pmwebapi pmwebapis pop3 pop3s postgresql privoxy prometheus proxy-dhcp ptp pulseaudio puppetmaster quassel radius rdp redis redis-sentinel rpc-bind rquotad rsh rsyncd rtsp salt-master samba samba-client samba-dc sane sip sips slp smtp smtp-submission smtps snmp snmptrap spideroak-lansync spotify-sync squid ssdp ssh steam-streaming svdrp svn syncthing syncthing-gui synergy syslog syslog-tls telnet tentacle tftp tile38 tinc tor-socks transmission-client upnp-client vdsm vnc-server wbem-http wbem-https wireguard ws-discovery ws-discovery-client ws-discovery-tcp ws-discovery-udp wsman wsmans xdmcp xmpp-bosh xmpp-client xmpp-local xmpp-server zabbix-agent zabbix-server zerotier
 ```
 
@@ -75,52 +75,52 @@ RH-Satellite-6 RH-Satellite-6-capsule afp amanda-client amanda-k5-client amqp am
 
 Para inciar firewalld, ejecutar:
 ```
-# systemctl unmask firewalld
+[root@server ~]# systemctl unmask firewalld
 ```
 ```
-# systemctl start firewalld
+[root@server ~]# systemctl start firewalld
 ```
 
 Para habilitar firewalld, ejecutar:
 ```
-# systemctl enable firewalld
+[root@server ~]# systemctl enable firewalld
 ```
 
 También puede ejecutar el domando para inicar y habilitar firewalld
 ```
-# systemctl enable --now firewalld
+[root@server ~]# systemctl enable --now firewalld
 ```
 
 **Comandos para detener y deshabilitar**
 
 Para detener firewalld, ejecutar:
 ```
-# systemctl stop firewalld
+[root@server ~]# systemctl stop firewalld
 ```
 
 Para desabilitar firewalld, ejecutar:
 ```
-# systemctl disable firewalld
+[root@server ~]# systemctl disable firewalld
 ```
 
 Para asegurarse que firewalld no pueda iniciarse, ejecutar:
 ```
-# systemctl mask firewalld
+[root@server ~]# systemctl mask firewalld
 ```
 
 **Comandos para ver estado**
 
 Para ver el estado del servicio podemos ejecutar:
 ```
-# firewall-cmd --check-config
+[root@server ~]# firewall-cmd --check-config
 success
 ```
 ```
-# firewall-cmd --state 
+[root@server ~]# firewall-cmd --state 
 running
 ```
 ```
-# systemctl status firewalld
+[root@server ~]# systemctl status firewalld
 ● firewalld.service - firewalld - dynamic firewall daemon
      Loaded: loaded (/usr/lib/systemd/system/firewalld.service; enabled; vendor preset: enabled)
      Active: active (running) since Wed 2023-02-15 22:12:12 -05; 24h ago
@@ -135,17 +135,17 @@ running
 Feb 15 22:10:54 server09.opennova.pe systemd[1]: Starting firewalld - dynamic firewall daemon...
 ```
 
-**Comandos de administacion firewalld**
+**Comandos de administración firewalld**
 
 Para listar todas las zonas, ejecutar:
 ```
-# firewall-cmd --get-zones
+[root@server ~]# firewall-cmd --get-zones
 block dmz drop external home internal nm-shared public trusted work
 ```
 
-Para listar informacion relevante de la zona por defecto, ejecutar:
+Para listar información relevante de la zona por defecto, ejecutar:
 ```
-# firewall-cmd --list-all
+[root@server ~]# firewall-cmd --list-all
 public (active)
   target: default
   icmp-block-inversion: no
@@ -162,14 +162,14 @@ public (active)
   rich rules:
 ```
 
-Para listar informacion de todas las zonas, ejecutar:
+Para listar información de todas las zonas, ejecutar:
 ```
-# firewall-cmd --list-all-zones
+[root@server ~]# firewall-cmd --list-all-zones
 ```
 
-Para listar informacion de una zona especifica, ejecutar:
+Para listar información de una zona especifica, ejecutar:
 ```
-# firewall-cmd --list-all --zone=internal
+[root@server ~]# firewall-cmd --list-all --zone=internal
 internal
   target: default
   icmp-block-inversion: no
@@ -188,31 +188,31 @@ internal
 
 Para ver cual es la zona por defecto, ejecutar:
 ```
-# firewall-cmd --get-default-zone 
+[root@server ~]# firewall-cmd --get-default-zone 
 public
 ```
 
 Para cambiar la zona por defecto, ejecutar:
 ```
-# firewall-cmd --set-default-zone=internal 
+[root@server ~]# firewall-cmd --set-default-zone=internal 
 success
 ```
 
 Para listar las zonas y sus interfaces asignadas ejecutar:
 ```
-# firewall-cmd --get-active-zones 
+[root@server ~]# firewall-cmd --get-active-zones 
 public
   interfaces: ens161 ens256 ens224 ens192
 ```
 
 Para asignar una interfaz a una zona especifica, ejecutar:
 ```
-# firewall-cmd --permanent --change-interface=ens192 --zone=internal
+[root@server ~]# firewall-cmd --permanent --change-interface=ens192 --zone=internal
 The interface is under control of NetworkManager, setting zone to 'internal'.
 success
 ```
 
-Tambien puede hacer esta configuracion utilizando nmcli:
+También puede hacer esta configuración utilizando nmcli:
 ```
 # nmcli connection modify profile connection.zone zone_name
 ```
@@ -222,31 +222,31 @@ Tambien puede hacer esta configuracion utilizando nmcli:
 
 Para crear una nueva zona, ejecutar:
 ```
-# firewall-cmd --permanent --new-zone=secured
+[root@server ~]# firewall-cmd --permanent --new-zone=secured
 ```
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 ```
 ```
-# firewall-cmd --get-zones
+[root@server ~]# firewall-cmd --get-zones
 ```
 
 Para borrar una nueva zona, ejecutar:
 ```
-# firewall-cmd --permanent --delete-zone=secured
+[root@server ~]# firewall-cmd --permanent --delete-zone=secured
 ```
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 ```
 ```
-# firewall-cmd --get-zones
+[root@server ~]# firewall-cmd --get-zones
 ```
 
 **Comandos para gestionar servicios**
 
 Para listar los servicios de la zona por defecto, ejecutar:
 ```
-# firewall-cmd --list-services 
+[root@server ~]# firewall-cmd --list-services 
 ```
 
 Para permitir un servicio en la zona por defecto, ejecutar:
@@ -264,7 +264,7 @@ Para hacer las configuraciones persistentes, ejecutar:
 # firewall-cmd --runtime-to-permanent
 ```
 
-Tambien puede ejecutar la opcion de permanent y la opcion de reload para recargar la configuracion
+También puede ejecutar la opción de permanent y la opción de reload para recargar la configuración
 ```
 # firewall-cmd --permanent --add-service=<service-name>
 ```
@@ -283,7 +283,7 @@ Para hacer las configuraciones persistentes, ejecutar:
 # firewall-cmd --runtime-to-permanent
 ```
 
-Tambien puede ejecutar la opcion de permanent y la opcion de reload para recargar la configuracion
+También puede ejecutar la opción de permanent y la opción de reload para recargar la configuración
 ```
 # firewall-cmd --permanent --remove-service=<service-name>
 ```
@@ -292,7 +292,7 @@ Tambien puede ejecutar la opcion de permanent y la opcion de reload para recarga
 # firewall-cmd --reload
 ```
 
-Nota: Puede tambien crear reglas para permitir o denegar un servicio en una zona especifica
+Nota: Puede también crear reglas para permitir o denegar un servicio en una zona especifica
 
 ```
 firewall-cmd --add-service=<service-name> --zone=<zone>
@@ -326,7 +326,7 @@ Para hacer las configuraciones persistentes, ejecutar:
 # firewall-cmd --runtime-to-permanent
 ```
 
-Tambien puede ejecutar la opcion de permanent y la opcion de reload para recargar la configuracion
+También puede ejecutar la opción de permanent y la opción de reload para recargar la configuración
 ```
 # firewall-cmd --permanent --add-port=port-number/port-type
 ```
@@ -345,7 +345,7 @@ Para hacer las configuraciones persistentes, ejecutar:
 # firewall-cmd --runtime-to-permanent
 ```
 
-Tambien puede ejecutar la opcion de permanent y la opcion de reload para recargar la configuracion
+También puede ejecutar la opción de permanent y la opción de reload para recargar la configuración
 ```
 # firewall-cmd --permanent --remove-port=port-number/port-type
 ```
@@ -354,7 +354,7 @@ Tambien puede ejecutar la opcion de permanent y la opcion de reload para recarga
 # firewall-cmd --reload
 ```
 
-Nota: Puede tambien crear reglas para permitir o denegar un puerto en una zona especifica
+Nota: Puede también crear reglas para permitir o denegar un puerto en una zona especifica
 
 ```
 firewall-cmd --add-port=port-number/port-type --zone=<zone>
@@ -374,7 +374,7 @@ Para crear un nuevo servicio de nombre CustomWeb que abra los puertos 8080/tcp, 
 # cp /usr/lib/firewalld/services/http.xml /etc/firewalld/services/CustomWeb.xml
 ```
 
-La informacion modificada en el archivo debera ser similar a:
+La información modificada en el archivo deberá ser similar a:
 ```
 # cat /etc/firewalld/services/CustomWeb.xml 
 <?xml version="1.0" encoding="utf-8"?>
@@ -389,28 +389,28 @@ La informacion modificada en el archivo debera ser similar a:
 
 Recargar el firewall para visualizar el nuevo servicio.
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 ```
 
 Validar si se puede visualizar el servicio.
 ```
-# firewall-cmd --get-services
+[root@server ~]# firewall-cmd --get-services
 ```
 
 Permitir el servicio en la zona por defecto.
 ```
-# firewall-cmd --permanent --add-service=CustomWeb 
+[root@server ~]# firewall-cmd --permanent --add-service=CustomWeb 
 success
 ```
 
 Recargar firewalld
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 ```
 
-Listar informacion de la zona por defecto:
+Listar información de la zona por defecto:
 ```
-# firewall-cmd --list-all
+[root@server ~]# firewall-cmd --list-all
 public (active)
   target: default
   icmp-block-inversion: no
@@ -433,13 +433,13 @@ public (active)
   Después de completar esta sección el estudiante estará preparado para:
 * Verificar y Realizar configuraciones de SELinux port mediante el uso de la linea de comandos.
 
-## Administracion de puertos con SELinux. (Teoría - Demostración).
-SELinux tambien puede controlar los puertos de red mediante el uso de contextos de seguridad que estan asociados a los puertos de los servicios. De esta manera puede permitir o denegar el uso de algun puerto de servicio particular.
+## Administración de puertos con SELinux. (Teoría - Demostración).
+SELinux también puede controlar los puertos de red mediante el uso de contextos de seguridad que están asociados a los puertos de los servicios. De esta manera puede permitir o denegar el uso de algún puerto de servicio particular.
 
 ### Listado de etiquetas de puertos
-El archivo /etc/services nos brinda informacion de los puertos que usan diferentes servicios
+El archivo /etc/services nos brinda información de los puertos que usan diferentes servicios
 ```
-# cat /etc/services
+[root@server ~]# cat /etc/services
 ...
 ftp-data        20/tcp
 ftp-data        20/udp
@@ -455,7 +455,7 @@ telnet          23/udp
 
 El comando **semanage port -l** nos listara los contextos de seguridad asociados a los puertos.
 ```
-# semanage port -l | head
+[root@server ~]# semanage port -l | head
 SELinux Port Type              Proto    Port Number
 
 afs3_callback_port_t           tcp      7001
@@ -468,9 +468,9 @@ afs_pt_port_t                  tcp      7002
 afs_pt_port_t                  udp      7002
 ```
 
-Tambien puede filtar por algun servicio en particular como http, en el cual se podra apreciar todos los puertos que estan permitidos para ese servicio. Si configuramos un puerto en el servicio diferente al de la lista SELinux prevendra que el servicio pueda iniciar hasta que no se le indique explicitamente el puerto.
+También puede filtar por algún servicio en particular como http, en el cual se podrá apreciar todos los puertos que están permitidos para ese servicio. Si configuramos un puerto en el servicio diferente al de la lista SELinux prevendrá que el servicio pueda iniciar hasta que no se le indique explícitamente el puerto.
 ```
-# semanage port -l | grep http
+[root@server ~]# semanage port -l | grep http
 http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
 http_cache_port_t              udp      3130
 http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000
@@ -480,17 +480,17 @@ pegasus_https_port_t           tcp      5989
 
 Para agrear un puerto nuevo a los contextos de seguridad de puerto puede ejecutar:
 ```
-# semanage port -a -t <port_label> -p tcp|udp <port_number>
+[root@server ~]# semanage port -a -t <port_label> -p tcp|udp <port_number>
 ```
 
-Por ejemplo si queremos agregar el puerto 82 al contexto de puerto http_port_t, ejecutariamos:
+Por ejemplo si queremos agregar el puerto 82 al contexto de puerto http_port_t, ejecutaríamos:
 ```
-# semanage port -a -t http_port_t -p tcp 82
+[root@server ~]# semanage port -a -t http_port_t -p tcp 82
 ```
 
 Volvemos a consultar y debemos visualizar el puerto 82 en el contexto de puerto http_port_t
 ```
-# semanage port -l | grep http
+[root@server ~]# semanage port -l | grep http
 http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
 http_cache_port_t              udp      3130
 http_port_t                    tcp      82, 80, 81, 443, 488, 8008, 8009, 8443, 9000
@@ -513,19 +513,19 @@ Para eliminar un puerto de un contexto de puerto, ejecutar:
 
 # Laboratorio: Controlando servicios y Puertos con Firewalld y SELinux.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. Configurar sus interfacez de tal manera que utilizen zonas independientes, como se indica a continuacion:
+1. Configurar sus interfaces de tal manera que utilicen zonas independientes, como se indica a continuación:
 * La interfaz ens161 usara la zona public (zona default)
 * La interfaz ens192 usara la zona internal
 * La interfaz ens224 usara la zona home
 * La interfaz ens256 usara la zona work
-* Toda configuracion debe ser persistente.
+* Toda configuración debe ser persistente.
 2. Permitir la siguiente lista de servicios por zonas:
 * En la zona public permitir los servicios http, https
 * En la zona internal permitir los servicios ftp, tftp
 * En la zona home permitir los puertos 9090/tcp, 9091/tcp
 * En la zona work permitir los puertos 9092/udp, 9093/udp
-* Toda configuracion debe ser persistente.
-3. Crear un servicio nuevo llamado CustomWeb, el cual tendra los puertos 8080/tcp, 8081/tcp y 8082/tcp, este servicio debe permitirse en la zona public de forma predeterminada.
+* Toda configuración debe ser persistente.
+3. Crear un servicio nuevo llamado CustomWeb, el cual tendrá los puertos 8080/tcp, 8081/tcp y 8082/tcp, este servicio debe permitirse en la zona public de forma predeterminada.
 4. Configurar el servicio de apache con las siguientes consideraciones:
 * Sino tiene el servicio web, instale, inicie y habilite. Caso contrario puede pasar al punto siguiente.
 * Modificar la directiva LISTEN=80 a LISTEN=82 al archivo /etc/httpd/conf/httpd.conf
@@ -541,40 +541,40 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 
 **Solución:**
 
-1. Configurar sus interfacez de tal manera que utilizen zonas independientes, como se indica a continuacion:
+1. Configurar sus interfaces de tal manera que utilicen zonas independientes, como se indica a continuación:
 
 * La interfaz ens161 usara la zona public (zona default)
 
-Por defecto todas las interfaces estan en la zona public, por lo que ens161 ya esta configurada
+Por defecto todas las interfaces están en la zona public, por lo que ens161 ya esta configurada
 ```
-# firewall-cmd --get-active-zones 
+[root@server ~]# firewall-cmd --get-active-zones 
 public
   interfaces: ens224 ens256 ens161 ens192
 ```
 
-Solo por tema didactivo configurar la zona public como la zona default.
+Solo por tema didáctico configurar la zona public como la zona default.
 ```
-# firewall-cmd --set-default-zone=public
+[root@server ~]# firewall-cmd --set-default-zone=public
 Warning: ZONE_ALREADY_SET: public
 success
 ```
 
 * La interfaz ens192 usara la zona internal
 ```
-# firewall-cmd --permanent --change-interface=ens192 --zone=internal
+[root@server ~]# firewall-cmd --permanent --change-interface=ens192 --zone=internal
 The interface is under control of NetworkManager, setting zone to 'internal'.
 success
 ```
 
 Recargar las reglas de firewalld
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 success
 ```
 
-Verificar la configuracion de zonas:
+Verificar la configuración de zonas:
 ```
-# firewall-cmd --get-active-zones 
+[root@server ~]# firewall-cmd --get-active-zones 
 internal
   interfaces: ens192
 public
@@ -583,20 +583,20 @@ public
 
 * La interfaz ens224 usara la zona home
 ```
-# firewall-cmd --permanent --change-interface=ens224 --zone=home 
+[root@server ~]# firewall-cmd --permanent --change-interface=ens224 --zone=home 
 The interface is under control of NetworkManager, setting zone to 'home'.
 success
 ```
 
 Recargar las reglas de firewalld
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 success
 ```
 
-Verificar la configuracion de zonas:
+Verificar la configuración de zonas:
 ```
-# firewall-cmd --get-active-zones 
+[root@server ~]# firewall-cmd --get-active-zones 
 home
   interfaces: ens224
 internal
@@ -607,20 +607,20 @@ public
 
 * La interfaz ens256 usara la zona work
 ```
-# firewall-cmd --permanent --change-interface=ens256 --zone=work
+[root@server ~]# firewall-cmd --permanent --change-interface=ens256 --zone=work
 The interface is under control of NetworkManager, setting zone to 'work'.
 success
 ```
 
 Recargar las reglas de firewalld
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 success
 ```
 
-Verificar la configuracion de zonas:
+Verificar la configuración de zonas:
 ```
-# firewall-cmd --get-active-zones 
+[root@server ~]# firewall-cmd --get-active-zones 
 home
   interfaces: ens224
 internal
@@ -631,26 +631,26 @@ work
   interfaces: ens256
 ```
 
-* Toda configuracion debe ser persistente.
-Toda la configuracion es persistente.
+* Toda configuración debe ser persistente.
+Toda la configuración es persistente.
 
 2. Permitir la siguiente lista de servicios por zonas:
 
 En la zona public permitir los servicios http, https
 ```
-# firewall-cmd --add-service={http,https} --zone=public 
+[root@server ~]# firewall-cmd --add-service={http,https} --zone=public 
 success
 ```
 
-Regargar las reglas del firewall de forma persistente
+Recargar las reglas del firewall de forma persistente
 ```
-# firewall-cmd --runtime-to-permanent
+[root@server ~]# firewall-cmd --runtime-to-permanent
 success
 ```
 
 Verificar que los servicios se listen en la zona correcta
 ```
-# firewall-cmd --list-all --zone=public 
+[root@server ~]# firewall-cmd --list-all --zone=public 
 public
   target: default
   icmp-block-inversion: no
@@ -669,19 +669,19 @@ public
 
 En la zona internal permitir los servicios ftp, tftp
 ```
-# firewall-cmd --add-service={ftp,tftp} --zone=internal 
+[root@server ~]# firewall-cmd --add-service={ftp,tftp} --zone=internal 
 success
 ```
 
-Regargar las reglas del firewall de forma persistente
+Recargar las reglas del firewall de forma persistente
 ```
-# firewall-cmd --runtime-to-permanent
+[root@server ~]# firewall-cmd --runtime-to-permanent
 success
 ```
 
 Verificar que los servicios se listen en la zona correcta
 ```
-# firewall-cmd --list-all --zone=internal
+[root@server ~]# firewall-cmd --list-all --zone=internal
 internal
   target: default
   icmp-block-inversion: no
@@ -700,19 +700,19 @@ internal
 
 En la zona home permitir los puertos 9092/tcp, 9093/tcp
 ```
-# firewall-cmd --add-port={9092/tcp,9093/tcp} --zone=home 
+[root@server ~]# firewall-cmd --add-port={9092/tcp,9093/tcp} --zone=home 
 success
 ```
 
-Regargar las reglas del firewall de forma persistente
+Recargar las reglas del firewall de forma persistente
 ```
-# firewall-cmd --runtime-to-permanent
+[root@server ~]# firewall-cmd --runtime-to-permanent
 success
 ```
 
 Verificar que los puertos se listen en la zona correcta
 ```
-# firewall-cmd --list-all --zone=home 
+[root@server ~]# firewall-cmd --list-all --zone=home 
 home
   target: default
   icmp-block-inversion: no
@@ -731,19 +731,19 @@ home
 
 En la zona work permitir los puertos 9092/udp, 9093/udp
 ```
-# firewall-cmd --add-port={9092/udp,9093/udp} --zone=work 
+[root@server ~]# firewall-cmd --add-port={9092/udp,9093/udp} --zone=work 
 success
 ```
 
-Regargar las reglas del firewall de forma persistente
+Recargar las reglas del firewall de forma persistente
 ```
-# firewall-cmd --runtime-to-permanent
+[root@server ~]# firewall-cmd --runtime-to-permanent
 success
 ```
 
 Verificar que los puertos se listen en la zona correcta
 ```
-# firewall-cmd --list-all --zone=work
+[root@server ~]# firewall-cmd --list-all --zone=work
 work
   target: default
   icmp-block-inversion: no
@@ -760,19 +760,19 @@ work
   rich rules: 
 ```
 
-* Toda configuracion debe ser persistente.
-Toda la configuracion es persistente.
+* Toda configuración debe ser persistente.
+Toda la configuración es persistente.
 
-3. Crear un servicio nuevo llamado CustomWeb, el cual tendra los puertos 8080/tcp, 8081/tcp y 8082/tcp, este servicio debe permitirse en la zona public de forma predeterminada.
+3. Crear un servicio nuevo llamado CustomWeb, el cual tendrá los puertos 8080/tcp, 8081/tcp y 8082/tcp, este servicio debe permitirse en la zona public de forma predeterminada.
 
-Copiar una plantilla de configuracion por defecto a /etc/firewalld/services/CustomWeb.xml
+Copiar una plantilla de configuración por defecto a /etc/firewalld/services/CustomWeb.xml
 ```
-# cp /usr/lib/firewalld/services/http.xml /etc/firewalld/services/CustomWeb.xml
+[root@server ~]# cp /usr/lib/firewalld/services/http.xml /etc/firewalld/services/CustomWeb.xml
 ```
 
-Debera ajustar el contenido como se muestra:
+Deberá ajustar el contenido como se muestra:
 ```
-# cat CustomWeb.xml 
+[root@server ~]# cat CustomWeb.xml 
 <?xml version="1.0" encoding="utf-8"?>
 <service>
   <short>CustomWeb</short>
@@ -785,31 +785,31 @@ Debera ajustar el contenido como se muestra:
 
 Recargar el firewall para que reconozca el nuevo servicio.
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 success
 ```
 
 Verificar
 ```
-# firewall-cmd --get-services | grep CustomWeb
+[root@server ~]# firewall-cmd --get-services | grep CustomWeb
 CustomWeb RH-Satellite-6 RH-Satellite-6-capsule afp amanda-client amanda-k5-client amqp amqps apcupsd audit bacula bacula-client bb bgp bitcoin bitcoin-rpc bitcoin-testnet bitcoin-testnet-rpc bittorrent-lsd ceph ceph-mon cfengine cockpit collectd condor-collector ctdb dhcp dhcpv6 dhcpv6-client distcc dns dns-over-tls docker-registry docker-swarm dropbox-lansync elasticsearch etcd-client etcd-server finger foreman foreman-proxy freeipa-4 freeipa-ldap freeipa-ldaps freeipa-replication freeipa-trust ftp galera ganglia-client ganglia-master git grafana gre high-availability http http3 https imap imaps ipp ipp-client ipsec irc ircs iscsi-target isns jellyfin jenkins kadmin kdeconnect kerberos kibana klogin kpasswd kprop kshell kube-api kube-apiserver kube-control-plane kube-controller-manager kube-scheduler kubelet-worker ldap ldaps libvirt libvirt-tls lightning-network llmnr llmnr-tcp llmnr-udp managesieve matrix mdns memcache minidlna mongodb mosh mountd mqtt mqtt-tls ms-wbt mssql murmur mysql nbd netbios-ns nfs nfs3 nmea-0183 nrpe ntp nut openvpn ovirt-imageio ovirt-storageconsole ovirt-vmconsole plex pmcd pmproxy pmwebapi pmwebapis pop3 pop3s postgresql privoxy prometheus proxy-dhcp ptp pulseaudio puppetmaster quassel radius rdp redis redis-sentinel rpc-bind rquotad rsh rsyncd rtsp salt-master samba samba-client samba-dc sane sip sips slp smtp smtp-submission smtps snmp snmptrap spideroak-lansync spotify-sync squid ssdp ssh steam-streaming svdrp svn syncthing syncthing-gui synergy syslog syslog-tls telnet tentacle tftp tile38 tinc tor-socks transmission-client upnp-client vdsm vnc-server wbem-http wbem-https wireguard ws-discovery ws-discovery-client ws-discovery-tcp ws-discovery-udp wsman wsmans xdmcp xmpp-bosh xmpp-client xmpp-local xmpp-server zabbix-agent zabbix-server zerotier
 ```
 
 Agregar el servicio a la zona public
 ```
-# firewall-cmd --add-service=CustomWeb --zone=public 
+[root@server ~]# firewall-cmd --add-service=CustomWeb --zone=public 
 success
 ```
 
 Recargar las reglas del firewalld de forma persitente
 ```
-# firewall-cmd --runtime-to-permanent
+[root@server ~]# firewall-cmd --runtime-to-permanent
 success
 ```
 
 Verificar
 ```
-# firewall-cmd --list-all --zone=public 
+[root@server ~]# firewall-cmd --list-all --zone=public 
 public
   target: default
   icmp-block-inversion: no
@@ -829,11 +829,11 @@ public
 4. Configurar el servicio de apache con las siguientes consideraciones:
 Sino tiene el servicio web, instale, inicie y habilite. Caso contrario puede pasar al punto siguiente.
 ```
-# dnf install httpd -y ; systemctl enable --now httpd.service ; systemctl status httpd.service 
+[root@server ~]# dnf install httpd -y ; systemctl enable --now httpd.service ; systemctl status httpd.service 
 ```
 * Modificar la directiva LISTEN=80 a LISTEN=82 al archivo /etc/httpd/conf/httpd.conf
 ```
-# vi /etc/httpd/conf/httpd.conf
+[root@server ~]# vi /etc/httpd/conf/httpd.conf
 ```
 
 Buscar la linea 47 referencial y cambiar la directiva Listen por 82
@@ -847,31 +847,31 @@ Buscar la linea 47 referencial y cambiar la directiva Listen por 82
 
 Verificar que el Listen este en el puerto 82
 ```
-# grep ^Listen /etc/httpd/conf/httpd.conf
+[root@server ~]# grep ^Listen /etc/httpd/conf/httpd.conf
 Listen 82
 ```
 
 * Valide que SELinux este en modo Enforcing.
 ```
-# getenforce 
+[root@server ~]# getenforce 
 Enforcing
 ```
 
 * Intente reiniciar el servicio httpd. (Este debe fallar)
 ```
-# systemctl restart httpd.service
+[root@server ~]# systemctl restart httpd.service
 Job for httpd.service failed because the control process exited with error code.
 See "systemctl status httpd.service" and "journalctl -xeu httpd.service" for details
 ```
 * Inspeccione la alerta de seguridad en /var/log/messages generada.
 Feb 17 15:58:17 server09 setroubleshoot[10643]: SELinux is preventing /usr/sbin/httpd from name_bind access on the tcp_socket port 82. For complete SELinux messages run: sealert -l d45f94cb-766d-47e9-b454-f381c4219842
 ```
-# grep .*sealer /var/log/messages
+[root@server ~]# grep .*sealer /var/log/messages
 ```
 
 La alerta nos dara sugerencias sobre como corregir el problema
 ```
-# sealert -l d45f94cb-766d-47e9-b454-f381c4219842
+[root@server ~]# sealert -l d45f94cb-766d-47e9-b454-f381c4219842
 SELinux is preventing /usr/sbin/httpd from name_bind access on the tcp_socket port 82.
 
 *****  Plugin bind_ports (99.5 confidence) suggests   ************************
@@ -888,7 +888,7 @@ Do
 
 Consultar las etiquetas de los puertos del servicio, e identificar la etiqueta httpd_port_t que se utiliza para publicar.
 ```
-# semanage port -l | grep http
+[root@server ~]# semanage port -l | grep http
 http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
 http_cache_port_t              udp      3130
 http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000
@@ -898,27 +898,27 @@ pegasus_https_port_t           tcp      5989
 
 Configurar el puerto 82
 ```
-# semanage port -a -t http_port_t -p tcp 82
+[root@server ~]# semanage port -a -t http_port_t -p tcp 82
 ```
 
 * Reinicie nuevamente el servicio. (Este debe funcionar)
 ```
-# systemctl restart httpd.service
+[root@server ~]# systemctl restart httpd.service
 ```
 
 * En la zona public permita el puerto 82/tcp
 ```
-# firewall-cmd --permanent --add-port=82/tcp --zone=public
+[root@server ~]# firewall-cmd --permanent --add-port=82/tcp --zone=public
 ```
 
 Recargar las reglas de firewalld
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 ```
 
 Verificar que el puerto 82/tcp este listado
 ```
-# firewall-cmd --list-all --zone=public 
+[root@server ~]# firewall-cmd --list-all --zone=public 
 public (active)
   target: default
   icmp-block-inversion: no
@@ -938,7 +938,7 @@ public (active)
 * Utilize curl o el navegador para consultar http://192.168.100.1X:82/index.html, donde X es el numero de su servidor que va del 1 al 5, y debe poder ver el contenido del archivo index.
 
 ```
-# curl -siw "\n" http://192.168.100.19:82
+[root@server ~]# curl -siw "\n" http://192.168.100.19:82
 HTTP/1.1 200 OK
 Date: Sat, 18 Feb 2023 02:37:40 GMT
 Server: Apache/2.4.53 (Red Hat Enterprise Linux)
