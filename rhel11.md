@@ -55,7 +55,7 @@ El comando **ip**, es una comando que nos permite mostrar y manipular enrutamien
 El comando **ip link** o **ip link show** enumera todas las interfaces de red disponibles en su sistema.
 
 ```
-# ip link show
+[root@server ~]# ip link show
 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
     link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
 2: ens161: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
@@ -74,11 +74,11 @@ El comando **ip link** o **ip link show** enumera todas las interfaces de red di
 
 El comando **ip addr show ens161** muestra información de red de la interfaz.
 ```
-# ip addr show ens161
+[root@server ~]# ip addr show ens161
 2: ens161: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
     link/ether 00:50:56:a7:0b:3e brd ff:ff:ff:ff:ff:ff
     altname enp4s0
-    inet 192.168.100.19/24 brd 192.168.100.255 scope global noprefixroute ens161
+    inet 192.168.100.17/24 brd 192.168.100.255 scope global noprefixroute ens161
        valid_lft forever preferred_lft forever
     inet6 fe80::250:56ff:fea7:b3e/64 scope link noprefixroute 
        valid_lft forever preferred_lft forever
@@ -87,7 +87,7 @@ El comando **ip addr show ens161** muestra información de red de la interfaz.
 El comando **ip -s link show ens161**, muestra información deestadísticas de rendimiento de la red.
 
 ```
-# ip -s link show ens161
+[root@server ~]# ip -s link show ens161
 2: ens161: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
     link/ether 00:50:56:a7:0b:3e brd ff:ff:ff:ff:ff:ff
     RX:  bytes packets errors dropped  missed   mcast           
@@ -99,54 +99,54 @@ El comando **ip -s link show ens161**, muestra información deestadísticas de r
 
 El comando **ip route** muestra información de enrutamiento.
 ```
-# ip route
+[root@server ~]# ip route
 default via 192.168.100.1 dev ens161 proto static metric 100 
-192.168.100.0/24 dev ens161 proto kernel scope link src 192.168.100.19 metric 100
+192.168.100.0/24 dev ens161 proto kernel scope link src 192.168.100.17 metric 100
 ```
 
 El comando **ip addr add** permite configurar una dirección de red a un dispositivo especifico.
 ```
-# ip addr add 192.168.101.19/24 dev ens192
+[root@server ~]# ip addr add 192.168.101.19/24 dev ens192
 ```
 
 El comando **ip addr del** permite quitar la dirección de red a un dispositivo especifico.
 ```
-# ip addr del 192.168.101.19/24 dev ens192
+[root@server ~]# ip addr del 192.168.101.19/24 dev ens192
 ```
 
 El comando ip link set <interface> down, baja una interfaz especifica.
 ```
-# ip link set ens192 down
+[root@server ~]# ip link set ens192 down
 ```
 
 Si probamos hacer ping de una interfaz en estado down nos saldrá el mensaje de Network is unreachable
 ```
-# ping -I ens192 192.168.101.18
+[root@server ~]# ping -I ens192 192.168.101.19
 ping: connect: Network is unreachable
 ```
 
 El comando ip link set <interface> up, levanta una interfaz especifica.
 ```
-# ip link set ens192 up
+[root@server ~]# ip link set ens192 up
 ```
 
 Si probamos hace ping nuevamente por la interfaz ens192 en este caso volvera a responder de manera satisfactoria.
 ```
-# ping -c 4 -I ens192 192.168.101.18
-PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of data.
-64 bytes from 192.168.101.18: icmp_seq=1 ttl=64 time=0.380 ms
-64 bytes from 192.168.101.18: icmp_seq=2 ttl=64 time=0.387 ms
-64 bytes from 192.168.101.18: icmp_seq=3 ttl=64 time=0.399 ms
-64 bytes from 192.168.101.18: icmp_seq=4 ttl=64 time=0.415 ms
+[root@server ~]# ping -c 4 -I ens192 192.168.101.19
+PING 192.168.101.19 (192.168.101.19) from 192.168.101.19 ens192: 56(84) bytes of data.
+64 bytes from 192.168.101.19: icmp_seq=1 ttl=64 time=0.380 ms
+64 bytes from 192.168.101.19: icmp_seq=2 ttl=64 time=0.387 ms
+64 bytes from 192.168.101.19: icmp_seq=3 ttl=64 time=0.399 ms
+64 bytes from 192.168.101.19: icmp_seq=4 ttl=64 time=0.415 ms
 
---- 192.168.101.18 ping statistics ---
+--- 192.168.101.19 ping statistics ---
 4 packets transmitted, 4 received, 0% packet loss, time 3092ms
 rtt min/avg/max/mdev = 0.380/0.395/0.415/0.013 ms
 ```
 
 El comando **ping** sirve para hacer pruebas de conectividad.
 ```
-# ping -c 4 192.168.100.1
+[root@server ~]# ping -c 4 192.168.100.1
 PING 192.168.100.1 (192.168.100.1) 56(84) bytes of data.
 64 bytes from 192.168.100.1: icmp_seq=1 ttl=64 time=0.227 ms
 64 bytes from 192.168.100.1: icmp_seq=2 ttl=64 time=0.260 ms
@@ -158,22 +158,22 @@ PING 192.168.100.1 (192.168.100.1) 56(84) bytes of data.
 rtt min/avg/max/mdev = 0.227/0.305/0.387/0.064 ms
 ```
 
-Tambien podemos utilizar en el comando ping la opcion de -I (interface)
+También podemos utilizar en el comando ping la opcion de -I (interface)
 ```
-# ping -I ens192 192.168.101.18
-PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of data.
-64 bytes from 192.168.101.18: icmp_seq=1 ttl=64 time=0.417 ms
-64 bytes from 192.168.101.18: icmp_seq=2 ttl=64 time=0.398 ms
-64 bytes from 192.168.101.18: icmp_seq=3 ttl=64 time=0.400 ms
+[root@server ~]# ping -I ens192 192.168.101.19
+PING 192.168.101.19 (192.168.101.19) from 192.168.101.19 ens192: 56(84) bytes of data.
+64 bytes from 192.168.101.19: icmp_seq=1 ttl=64 time=0.417 ms
+64 bytes from 192.168.101.19: icmp_seq=2 ttl=64 time=0.398 ms
+64 bytes from 192.168.101.19: icmp_seq=3 ttl=64 time=0.400 ms
 ^C
---- 192.168.101.18 ping statistics ---
+--- 192.168.101.19 ping statistics ---
 3 packets transmitted, 3 received, 0% packet loss, time 2043ms
 rtt min/avg/max/mdev = 0.398/0.405/0.417/0.008 ms
 ```
 
 El comando **tracepath** sirve para rastrear una ruta especifica local o remota.
 ```
-# tracepath access.redhat.com
+[root@server ~]# tracepath access.redhat.com
  1?: [LOCALHOST]                      pmtu 1500
  1:  _gateway                                              0.223ms 
  1:  _gateway                                              0.113ms 
@@ -202,7 +202,7 @@ El comando **tracepath** sirve para rastrear una ruta especifica local o remota.
 
 El comando **ss** sirve para mostrar estadísticas de socket.
 ```
-# ss -taunlp
+[root@server ~]# ss -taunlp
 Netid    State      Recv-Q     Send-Q         Local Address:Port         Peer Address:Port    Process                              
 udp      UNCONN     0          0                  127.0.0.1:323               0.0.0.0:*        users:(("chronyd",pid=852,fd=5))    
 udp      UNCONN     0          0                      [::1]:323                  [::]:*        users:(("chronyd",pid=852,fd=6))    
@@ -211,7 +211,7 @@ tcp      LISTEN     0          128                     [::]:22                  
 ```
 
 **Opciones para ss y netstat**
-| Opcion | Descripción |
+| Opción | Descripción |
 | --- | --- |
 | -n | Muestra números en lugar de nombres para las interfaces y los puertos.|
 | -t | Muestra los sockets TCP.|
@@ -223,7 +223,7 @@ tcp      LISTEN     0          128                     [::]:22                  
 
 El comando **ethtool <interface>** nos muestra caracteristicas e informacion de hardware de la interfaz
 ```
-# ethtool ens161
+[root@server ~]# ethtool ens161
 Settings for ens161:
         Supported ports: [ TP ]
         Supported link modes:   1000baseT/Full
@@ -247,18 +247,18 @@ Settings for ens161:
         Link detected: yes
 ```
 
-Tambien podra habilitar el paquete net-tools el cual contiene herramientas como ifconfig, netstat, route, arp que si bien estan deprecadas aun son utiles y disponibles para la administracion de red.
+También podrá habilitar el paquete net-tools el cual contiene herramientas como ifconfig, netstat, route, arp que si bien están deprecadas aun son útiles y disponibles para la administración de red.
 
 Para instalar las herramientas de net-tools ejecutar:
 ```
-# dnf install net-tools -y
+[root@server ~]# dnf install net-tools -y
 ```
 
 Luego de instalar se habilitaran comandos como:
 
 ifconfig
 ```
-# ifconfig ens192
+[root@server ~]# ifconfig ens192
 ens192: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
         inet 192.168.101.19  netmask 255.255.255.0  broadcast 0.0.0.0
         ether 00:50:56:a7:63:ca  txqueuelen 1000  (Ethernet)
@@ -270,14 +270,14 @@ ens192: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
 
 arp
 ```
-# arp -v
+[root@server ~]# arp -v
 Address                  HWtype  HWaddress           Flags Mask            Iface
 192.168.100.58           ether   00:50:56:a7:e4:a5   C                     ens161
 server08.opennova.pe     ether   00:50:56:a7:e4:a5   C                     ens161
 192.168.100.69                   (incomplete)                              ens161
 192.168.100.48           ether   00:50:56:a7:e4:a5   C                     ens161
 192.168.100.68           ether   00:50:56:a7:e4:a5   C                     ens161
-192.168.101.18           ether   00:50:56:a7:08:75   C                     ens192
+192.168.101.19           ether   00:50:56:a7:08:75   C                     ens192
 idm.opennova.pe          ether   00:0c:29:26:02:42   C                     ens161
 _gateway                 ether   00:0c:29:14:9e:be   C                     ens161
 Entries: 8      Skipped: 0      Found: 8
@@ -285,12 +285,12 @@ Entries: 8      Skipped: 0      Found: 8
 
 netstat
 ```
-# netstat -taunlp
+[root@server ~]# netstat -taunlp
 Active Internet connections (servers and established)
 Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
 tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      918/sshd: /usr/sbin 
-tcp        0    464 192.168.100.19:22       192.168.100.1:18349     ESTABLISHED 1519/sshd: root [pr 
-tcp        0      0 192.168.100.19:22       192.168.100.1:24671     ESTABLISHED 1020/sshd: root [pr 
+tcp        0    464 192.168.100.17:22       192.168.100.1:18349     ESTABLISHED 1519/sshd: root [pr 
+tcp        0      0 192.168.100.17:22       192.168.100.1:24671     ESTABLISHED 1020/sshd: root [pr 
 tcp6       0      0 :::22                   :::*                    LISTEN      918/sshd: /usr/sbin 
 udp        0      0 127.0.0.1:323           0.0.0.0:*                           850/chronyd         
 udp6       0      0 ::1:323                 :::*                                850/chronyd         
@@ -298,7 +298,7 @@ udp6       0      0 ::1:323                 :::*                                
 
 route
 ```
-# route -v
+[root@server ~]# route -v
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
 default         _gateway        0.0.0.0         UG    100    0        0 ens161
@@ -310,22 +310,22 @@ default         _gateway        0.0.0.0         UG    100    0        0 ens161
 
 **Objetivos**:
   Después de completar esta sección el estudiante estará preparado para:
-* Realizar la configuracion de la red mediante el uso de la linea de comandos.
+* Realizar la configuración de la red mediante el uso de la linea de comandos.
 
-## Configuracion de  redes con NetworkManager - nmcli. (Teoria - Demostracion).
+## Configuración de  redes con NetworkManager - nmcli. (Teoría - Demostración).
 En Red Hat Enterprise Linux 7 y posteriores, el servicio de red predeterminado lo proporciona NetworkManager, que es un demonio de configuración y control de red dinámico para mantener las conexiones y los dispositivos de red activos cuando están disponibles. 
 
 A partir de Red Hat Enterprise Linux 8, los archivos de configuración de formato ifcfg y el directorio /etc/sysconfig/network-scripts/ están obsoletos. NetworkManager ahora usa un formato de archivo de clave de estilo INI, que es una estructura de par de clave-valor para organizar las propiedades. NetworkManager
 almacena perfiles de red en el directorio /etc/NetworkManager/system-connections/. Para compatibilidad con versiones anteriores, las conexiones de formato ifcfg en el directorio /etc/sysconfig/network-scripts/ aún se reconocen y cargan.
 
-### Comandos para administracion de redes via nmcli
+### Comandos para administración de redes via nmcli
 
 Nota: Para habilitar el **autocompletado** de la herramienta **nmcli** instalar el paquete **bash-completion** y reiniciar sesion.
 
 
 El comando **nmcli device status**, muestra los dispositivos de red.
 ```
-# nmcli device status
+[root@server ~]# nmcli device status
 DEVICE  TYPE      STATE         CONNECTION 
 ens161  ethernet  connected     ens161     
 ens192  ethernet  disconnected  --         
@@ -344,7 +344,7 @@ GENERAL.MTU:                            1500
 GENERAL.STATE:                          100 (connected)
 GENERAL.CONNECTION:                     ens161
 GENERAL.CON-PATH:                       /org/freedesktop/NetworkManager/ActiveConnec>WIRED-PROPERTIES.CARRIER:               on
-IP4.ADDRESS[1]:                         192.168.100.19/24
+IP4.ADDRESS[1]:                         192.168.100.17/24
 IP4.GATEWAY:                            192.168.100.1
 IP4.ROUTE[1]:                           dst = 192.168.100.0/24, nh = 0.0.0.0, mt = 1>IP4.ROUTE[2]:                           dst = 0.0.0.0/0, nh = 192.168.100.1, mt = 100IP4.DNS[1]:                             192.168.100.200
 IP6.ADDRESS[1]:                         fe80::250:56ff:fea7:b3e/64
@@ -356,7 +356,7 @@ lines 1-16/16 (END)
 El comando **nmcli connection show**, muestra todas las conexiones disponibles. 
 
 ```
-# nmcli connection show
+[root@server ~]# nmcli connection show
 NAME    UUID                                  TYPE      DEVICE 
 ens161  b832255f-7b4f-3d1d-b890-053a09feb805  ethernet  ens161 
 ens192  3042c65b-1afd-3af0-afd6-c7acae5d1a3a  ethernet  --     
@@ -364,16 +364,16 @@ ens224  ee1e3eae-4843-3c56-8f57-f6dd193a2dbd  ethernet  --
 ens256  f0b91d5c-b48c-399a-ac0d-762ba8ff53ca  ethernet  --
 ```
 
-Tambien puedes mostrar las conexiones activas con la opcion **--active** en el comando anterior
+También puedes mostrar las conexiones activas con la opción **--active** en el comando anterior
 ```
-# nmcli connection show --active
+[root@server ~]# nmcli connection show --active
 NAME    UUID                                  TYPE      DEVICE 
 ens161  b832255f-7b4f-3d1d-b890-053a09feb805  ethernet  ens161
 ```
 
-El comando **nmcli connection show <interface>**, muestra informacion dellata de la conexion.
+El comando **nmcli connection show <interface>**, muestra información de la conexión.
 ```
-# nmcli connection show ens161
+[root@server ~]# nmcli connection show ens161
 connection.id:                          ens161
 connection.uuid:                        b832255f-7b4f-3d1d-b890-053a09feb805
 connection.stable-id:                   --
@@ -389,60 +389,60 @@ connection.read-only:                   no
 ...
 ```
 
-### Adicion de una conexion de red
+### Adición de una conexión de red
 
-El comando **nmcli connection add**, se utiliza para realizar la configuracion de red de una nueva interfaz.
+El comando **nmcli connection add**, se utiliza para realizar la configuración de red de una nueva interfaz.
 ```
-# nmcli connection add con-name ens224 type ethernet ifname ens224 ipv4.method manual ipv4.addresses 192.168.102.19/24
-```
-
-El comando **nmcli connection down**, se utiliza para bajar una conexion de red.
-```
-# nmcli connection down ens224
+[root@server ~]# nmcli connection add con-name ens224 type ethernet ifname ens224 ipv4.method manual ipv4.addresses 192.168.102.19/24
 ```
 
-El comando **nmcli connection up**, se utiliza para levantar una conexion de red.
+El comando **nmcli connection down**, se utiliza para bajar una conexión de red.
+```
+[root@server ~]# nmcli connection down ens224
+```
+
+El comando **nmcli connection up**, se utiliza para levantar una conexión de red.
 
 ```
-# nmcli connection up ens224 
+[root@server ~]# nmcli connection up ens224 
 ```
 
 El comando nmcli connection show ens224 | grep ipv4.address, filtra la direccion ip configurada.
 ```
-# nmcli connection show ens224 | grep ipv4.address
+[root@server ~]# nmcli connection show ens224 | grep ipv4.address
 ipv4.addresses:                         192.168.102.19/24
 ```
 
 Probamos la conectividad utilizando la interfaz configurada.
 ```
-# ping -c 2 -I ens224 192.168.102.18
-PING 192.168.102.18 (192.168.102.18) from 192.168.102.19 ens224: 56(84) bytes of data.
-64 bytes from 192.168.102.18: icmp_seq=1 ttl=64 time=0.732 ms
-64 bytes from 192.168.102.18: icmp_seq=2 ttl=64 time=0.281 ms
+[root@server ~]# ping -c 2 -I ens224 192.168.102.19
+PING 192.168.102.19 (192.168.102.19) from 192.168.102.19 ens224: 56(84) bytes of data.
+64 bytes from 192.168.102.19: icmp_seq=1 ttl=64 time=0.732 ms
+64 bytes from 192.168.102.19: icmp_seq=2 ttl=64 time=0.281 ms
 
---- 192.168.102.18 ping statistics ---
+--- 192.168.102.19 ping statistics ---
 2 packets transmitted, 2 received, 0% packet loss, time 1021ms
 rtt min/avg/max/mdev = 0.281/0.506/0.732/0.225 ms
 ```
 
 El comando nmcli connnection modify <profile>, nos permitira agregar o modificar configuracion a nuestro perfil de coneccion.
 ```
-# nmcli connection modify ens224 connection.autoconnect yes
+[root@server ~]# nmcli connection modify ens224 connection.autoconnect yes
 ```
 
 ```
-# nmcli connection down ens224
+[root@server ~]# nmcli connection down ens224
 ```
 
 ```
-# nmcli connection up ens224
+[root@server ~]# nmcli connection up ens224
 ```
 
-### Adicion de una conexion de red editando archivos de configuracion
+### Adición de una conexión de red editando archivos de configuración
 
-En la ruta /etc/NetworkManager/system-connections/ podremos encontrar informacion del perfil de red configurado en el formato INI
+En la ruta /etc/NetworkManager/system-connections/ podremos encontrar información del perfil de red configurado en el formato INI
 ```
-# ls -l /etc/NetworkManager/system-connections/
+[root@server ~]# ls -l /etc/NetworkManager/system-connections/
 total 12
 -rw-------. 1 root root 293 Feb 13 22:30 ens161.nmconnection
 -rw-------. 1 root root 229 Feb 13 22:30 ens192.nmconnection
@@ -450,7 +450,7 @@ total 12
 ```
 
 ```
-# cat /etc/NetworkManager/system-connections/ens224.nmconnection 
+[root@server ~]# cat /etc/NetworkManager/system-connections/ens224.nmconnection 
 [connection]
 id=ens224
 uuid=fbf24c7f-ff84-4f46-bf19-020ccfecb889
@@ -476,12 +476,12 @@ method=auto
 ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-0.PNG)
 
 
-Para crear un perfil de conexion de red mediante la creacion de un archivo de configuracion en formato INI debemos ejecutar los siguientes pasos.
+Para crear un perfil de conexión de red mediante la creación de un archivo de configuración en formato INI debemos ejecutar los siguientes pasos.
 
-Crear un archivo de configuracion personalizado en /etc/NetworkManager/system-connections/ens256.nmconnection, por convencion debe tener la extension .nmconnection.
+Crear un archivo de configuración personalizado en /etc/NetworkManager/system-connections/ens256.nmconnection, por convención debe tener la extension .nmconnection.
 
 ```
-# touch /etc/NetworkManager/system-connections/ens256.nmconnection
+[root@server ~]# touch /etc/NetworkManager/system-connections/ens256.nmconnection
 ```
 
 Y agregar el siguiente contenido
@@ -506,20 +506,20 @@ method=auto
 
 Configurar permisos 600
 ```
-# chmod 600 /etc/NetworkManager/system-connections/ens256.nmconnection
+[root@server ~]# chmod 600 /etc/NetworkManager/system-connections/ens256.nmconnection
 ```
 
 El comando nmcli connection reload, recargara la configuracion leyendo este nuevo archivo y procedera a crear el nuevo perfil de conexion.
 ```
-# nmcli connection reload
+[root@server ~]# nmcli connection reload
 ```
 
 ```
-# nmcli connection up ens256
+[root@server ~]# nmcli connection up ens256
 ```
 
 ```
-# nmcli connection show
+[root@server ~]# nmcli connection show
 NAME    UUID                                  TYPE      DEVICE 
 ens161  b832255f-7b4f-3d1d-b890-053a09feb805  ethernet  ens161 
 ens224  fbf24c7f-ff84-4f46-bf19-020ccfecb889  ethernet  ens224 
@@ -528,19 +528,19 @@ ens256  68cdc11a-8e64-3404-af52-e0aae50928e2  ethernet  ens256
 
 Validar conectividad
 ```
-# ping -c 2 -I ens256 192.168.103.18
-PING 192.168.103.18 (192.168.103.18) from 192.168.103.19 ens256: 56(84) bytes of data.
-64 bytes from 192.168.103.18: icmp_seq=1 ttl=64 time=0.678 ms
-64 bytes from 192.168.103.18: icmp_seq=2 ttl=64 time=0.444 ms
+[root@server ~]# ping -c 2 -I ens256 192.168.103.19
+PING 192.168.103.19 (192.168.103.19) from 192.168.103.19 ens256: 56(84) bytes of data.
+64 bytes from 192.168.103.19: icmp_seq=1 ttl=64 time=0.678 ms
+64 bytes from 192.168.103.19: icmp_seq=2 ttl=64 time=0.444 ms
 
---- 192.168.103.18 ping statistics ---
+--- 192.168.103.19 ping statistics ---
 2 packets transmitted, 2 received, 0% packet loss, time 1031ms
 rtt min/avg/max/mdev = 0.444/0.561/0.678/0.117 ms
 ```
 
-Adiconal a nmcli con el comando hostnamectl permite visualizar y configurar el nombre de host
+Adicional a nmcli con el comando hostnamectl permite visualizar y configurar el nombre de host
 ```
-# hostnamectl 
+[root@server ~]# hostnamectl 
  Static hostname: server09.opennova.pe
        Icon name: computer-vm
          Chassis: vm 🖴
@@ -557,10 +557,10 @@ Operating System: Red Hat Enterprise Linux 9.1 (Plow)
 
 Para configurar un nombre de host
 ```
-# hostnamectl set-hostname server09.opennova.pe
+[root@server ~]# hostnamectl set-hostname server09.opennova.pe
 ```
 
-Toda informacion de dns se guardara en /etc/resolv.conf
+Toda información de dns se guardara en /etc/resolv.conf
 ```
 # cat /etc/resolv.conf 
 # Generated by NetworkManager
@@ -568,26 +568,26 @@ search opennova.pe
 nameserver 192.168.100.200
 ```
 
-# Configuración de redes mediante el uso de herramienta grafica. (Teoría - Demostración)
+# Configuración de redes mediante el uso de herramienta gráfica. (Teoría - Demostración)
 
 **Objetivos**:
   Después de completar esta sección el estudiante estará preparado para:
-* Realizar la configuracion de la red mediante el uso de la herramienta grafica.
+* Realizar la configuración de la red mediante el uso de la herramienta gráfica.
 
-## Configuracion de  redes con NetworkManager - nmtui. (Teoria - Demostracion).
-Es una herramienta de administracion de redes NetworkManager usada en ventanas de terminal, la cual permite configurar una interfaz de red de manera grafica e interactiva.
+## Configuración de  redes con NetworkManager - nmtui. (Teoría - Demostración).
+Es una herramienta de administración de redes NetworkManager usada en ventanas de terminal, la cual permite configurar una interfaz de red de manera gráfica e interactiva.
 
 El paquete de software que instala esta herramienta es **NetworkManager-tui**
 ```
-# dnf install NetworkManager-tui
+[root@server ~]# dnf install NetworkManager-tui
 ```
 
 El comando **nmtui** permite iniciar la herramienta grafica por terminal
 ```
-# nmtui
+[root@server ~]# nmtui
 ```
 
-La siguiente heramienta nos indicara que interfaz deseamos seleccionar y que configuracion de red deseamos ingresar. Al finalizar salimos de la herramienta y validamos la configuracion.
+La siguiente herramienta nos indicara que interfaz deseamos seleccionar y que configuración de red deseamos ingresar. Al finalizar salimos de la herramienta y validamos la configuración.
 
 ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-1.PNG)
 ![](https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/rhel019-2.PNG)
@@ -613,22 +613,22 @@ ens256  68cdc11a-8e64-3404-af52-e0aae50928e2  ethernet  ens256
 
 Hacemos prueba de conectividad con la interfaz configurada
 ```
-# ping -c 2 -I ens192 192.168.101.18
-PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of data.
-64 bytes from 192.168.101.18: icmp_seq=1 ttl=64 time=1.11 ms
-64 bytes from 192.168.101.18: icmp_seq=2 ttl=64 time=0.326 ms
+# ping -c 2 -I ens192 192.168.101.19
+PING 192.168.101.19 (192.168.101.19) from 192.168.101.19 ens192: 56(84) bytes of data.
+64 bytes from 192.168.101.19: icmp_seq=1 ttl=64 time=1.11 ms
+64 bytes from 192.168.101.19: icmp_seq=2 ttl=64 time=0.326 ms
 
---- 192.168.101.18 ping statistics ---
+--- 192.168.101.19 ping statistics ---
 2 packets transmitted, 2 received, 0% packet loss, time 1001ms
 rtt min/avg/max/mdev = 0.326/0.717/1.109/0.391 ms
 ```
 
 # Laboratorio: Controlando servicios del sistema.
 En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
-1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
-2. Configurar una direccion de red utilizando nmcli en la tercera interfaz (ens224) de su servidor, el nombre del perfil debe ser ens224, la direccion de red sera 192.168.102.1X/24, el modo  debe ser estatico, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
-3. Modificar parametros de red utilizando nmcli, agregar al perfil ens224 creado con interfaz (ens224) el parametro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
-4. Crear archivo de configuracion personalizado en /etc/NetworkManager/system-connections/ el nombre del archivo debe ser ens256.nmconnection la cual utilizara la cuarta interfaz (ens256), con los siguiente parametros de configuracion. Donde X es el numero de su servidor que puede ser del 1 al 5.
+1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la dirección de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
+2. Configurar una dirección de red utilizando nmcli en la tercera interfaz (ens224) de su servidor, el nombre del perfil debe ser ens224, la dirección de red sera 192.168.102.1X/24, el modo  debe ser estático, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
+3. Modificar parámetros de red utilizando nmcli, agregar al perfil ens224 creado con interfaz (ens224) el parámetro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
+4. Crear archivo de configuración personalizado en /etc/NetworkManager/system-connections/ el nombre del archivo debe ser ens256.nmconnection la cual utilizara la cuarta interfaz (ens256), con los siguiente parámetros de configuración. Donde X es el numero de su servidor que puede ser del 1 al 5.
 ```
 [connection]
 id=ens256
@@ -652,17 +652,17 @@ Una vez configurada la interfaz cargar con nmcli. Probar conectividad utilizando
 5. Configurar una direccion de red utilizando nmtui, reutilizar la segunda interfaz (ens192), la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada. 
 
 **NOTA: Para pruebas de conectividad las direcciones disponibles son:**
-* 192.168.101.18 - Para la ip configurada en la interfaz ens192
-* 192.168.102.18 - Para la ip configurada en la interfaz ens224
-* 192.168.103.18 - Para la ip configurada en la interfaz ens256
+* 192.168.101.19 - Para la ip configurada en la interfaz ens192
+* 192.168.102.19 - Para la ip configurada en la interfaz ens224
+* 192.168.103.19 - Para la ip configurada en la interfaz ens256
 
 <br>
 
 **Solución:**
 
-1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la direccion de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
+1. Configurar una ip temporal con el comando ip en la segunda interfaz (ens192) de su servidor, la dirección de red sera 192.168.101.1X/24, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
 
-Verificar la configuracion inicial de la interfaz
+Verificar la configuración inicial de la interfaz
 ```
 # ip addr show ens192
 3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
@@ -675,7 +675,7 @@ Configurar la ip temporal
 # ip addr add  192.168.101.19/24 dev ens192
 ```
 
-Verificar la configuracion de la interfaz
+Verificar la configuración de la interfaz
 ```
 # ip addr show ens192
 3: ens192: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
@@ -687,19 +687,19 @@ Verificar la configuracion de la interfaz
 
 Prueba de conectividad por la interfaz configurada
 ```
-# ping -c 2 -I ens192 192.168.101.18
-PING 192.168.101.18 (192.168.101.18) from 192.168.101.19 ens192: 56(84) bytes of data.
-64 bytes from 192.168.101.18: icmp_seq=1 ttl=64 time=0.341 ms
-64 bytes from 192.168.101.18: icmp_seq=2 ttl=64 time=0.299 ms
+# ping -c 2 -I ens192 192.168.101.19
+PING 192.168.101.19 (192.168.101.19) from 192.168.101.19 ens192: 56(84) bytes of data.
+64 bytes from 192.168.101.19: icmp_seq=1 ttl=64 time=0.341 ms
+64 bytes from 192.168.101.19: icmp_seq=2 ttl=64 time=0.299 ms
 
---- 192.168.101.18 ping statistics ---
+--- 192.168.101.19 ping statistics ---
 2 packets transmitted, 2 received, 0% packet loss, time 1002ms
 rtt min/avg/max/mdev = 0.299/0.320/0.341/0.021 ms
 ```
 
-2. Configurar una direccion de red utilizando nmcli en la tercera interfaz (ens224) de su servidor, el nombre del perfil debe ser ens224, la direccion de red sera 192.168.102.1X/24, el modo  debe ser estatico, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
+2. Configurar una dirección de red utilizando nmcli en la tercera interfaz (ens224) de su servidor, el nombre del perfil debe ser ens224, la dirección de red sera 192.168.102.1X/24, el modo  debe ser estático, donde X es el numero de su servidor que puede ser del 1 al 5. Si tiene alguna interfaz diferente consultar con el instructor, para indicaciones. Probar conectividad utilizando la interfaz configurada.
 
-Utilizar nmcli para configurar la direccion de red
+Utilizar nmcli para configurar la dirección de red
 ```
 # nmcli connection add con-name ens224 type ethernet ifname ens224 ipv4.addresses 192.168.102.19/24 ipv4.method manual
 ```
@@ -727,17 +727,17 @@ ipv4.addresses:                         192.168.102.19/24
 
 Prueba de conectividad por la interfaz configurada
 ```
-# ping -c 2 -I ens224 192.168.102.18
-PING 192.168.102.18 (192.168.102.18) from 192.168.102.19 ens224: 56(84) bytes of data.
-64 bytes from 192.168.102.18: icmp_seq=1 ttl=64 time=0.698 ms
-64 bytes from 192.168.102.18: icmp_seq=2 ttl=64 time=0.474 ms
+# ping -c 2 -I ens224 192.168.102.19
+PING 192.168.102.19 (192.168.102.19) from 192.168.102.19 ens224: 56(84) bytes of data.
+64 bytes from 192.168.102.19: icmp_seq=1 ttl=64 time=0.698 ms
+64 bytes from 192.168.102.19: icmp_seq=2 ttl=64 time=0.474 ms
 
---- 192.168.102.18 ping statistics ---
+--- 192.168.102.19 ping statistics ---
 2 packets transmitted, 2 received, 0% packet loss, time 1061ms
 rtt min/avg/max/mdev = 0.474/0.586/0.698/0.112 ms
 ```
 
-3. Modificar parametros de red utilizando nmcli, agregar al perfil ens224 creado con interfaz (ens224) el parametro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
+3. Modificar parámetros de red utilizando nmcli, agregar al perfil ens224 creado con interfaz (ens224) el parametro connection.autoconnect true. Para aplicar los cambios reiniciar la interfaz.
 
 Utilizar nmcli para modificar el perfil ens224
 ```
