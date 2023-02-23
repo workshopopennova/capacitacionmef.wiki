@@ -106,12 +106,12 @@ default via 192.168.100.1 dev ens161 proto static metric 100
 
 El comando **ip addr add** permite configurar una dirección de red a un dispositivo especifico.
 ```
-[root@server ~]# ip addr add 192.168.101.19/24 dev ens192
+[root@server ~]# ip addr add 192.168.101.17/24 dev ens192
 ```
 
 El comando **ip addr del** permite quitar la dirección de red a un dispositivo especifico.
 ```
-[root@server ~]# ip addr del 192.168.101.19/24 dev ens192
+[root@server ~]# ip addr del 192.168.101.17/24 dev ens192
 ```
 
 El comando ip link set <interface> down, baja una interfaz especifica.
