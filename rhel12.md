@@ -415,12 +415,12 @@ total 4
 -rw-r--r--. 1 root root unconfined_u:object_r:admin_home_t:s0 19 Feb 14 23:57 index.html
 ```
 
-Intente acceder a la siguiente ruta http://192.168.100.19/index.html
+Intente acceder a la siguiente ruta http://192.168.100.17/index.html
 
 ingresar foto
 
 ```
-[root@server ~]# curl http://192.168.100.19/index.html
+[root@server ~]# curl http://192.168.100.17/index.html
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head>
 <title>403 Forbidden</title>
@@ -443,10 +443,10 @@ total 4
 -rwxrwxrwx. 1 root root 19 Feb 14 23:57 index.html
 ```
 
-Intente acceder nuvamente a la siguiente ruta http://192.168.100.19/index.html
+Intente acceder nuvamente a la siguiente ruta http://192.168.100.17/index.html
 pegar foto
 ```
-[root@server ~]# curl http://192.168.100.19/index.html
+[root@server ~]# curl http://192.168.100.17/index.html
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head>
 <title>403 Forbidden</title>
@@ -456,7 +456,7 @@ pegar foto
 </body></html>
 ```
 
-Asigne los permisos 7777 al archivo index.html u vuelva a probar la conexion a httpd://192.168.100.19/index.html
+Asigne los permisos 7777 al archivo index.html u vuelva a probar la conexion a httpd://192.168.100.17/index.html
 ```
 [root@server ~]# chmod 7777 index.html
 ```
@@ -466,7 +466,7 @@ total 4
 -rwsrwsrwt. 1 root root 19 Feb 14 23:57 index.html
 ```
 ```
-[root@server ~]# curl http://192.168.100.19/index.html
+[root@server ~]# curl http://192.168.100.17/index.html
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head>
 <title>403 Forbidden</title>
@@ -496,7 +496,7 @@ mask::rwx
 other::rwx
 ```
 ```
-[root@server ~]# curl http://192.168.100.19/index.html
+[root@server ~]# curl http://192.168.100.17/index.html
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head>
 <title>403 Forbidden</title>
@@ -524,7 +524,7 @@ system_u:object_r:httpd_sys_content_t:s0 index.html
 ```
 
 ```
-[root@server ~]# curl -siw "\n" http://192.168.100.19/index.html
+[root@server ~]# curl -siw "\n" http://192.168.100.17/index.html
 HTTP/1.1 200 OK
 Date: Wed, 15 Feb 2023 05:15:10 GMT
 Server: Apache/2.4.53 (Red Hat Enterprise Linux)
@@ -921,7 +921,7 @@ Iniciar y habilitar el servicio httpd de manera persistente.
 
 Con el comando curl o via web intente acceder a http://192.168.100.1X/index.html donde X es el numero de su servidor que va del 1 al 5. La conexion debe fallar con el mensaje de Forbidden.
 ```
-[root@server ~]# curl -siw "\n" http://192.168.100.19/index.html
+[root@server ~]# curl -siw "\n" http://192.168.100.17/index.html
 HTTP/1.1 403 Forbidden
 Date: Thu, 16 Feb 2023 04:14:17 GMT
 Server: Apache/2.4.53 (Red Hat Enterprise Linux)
@@ -973,7 +973,7 @@ Relabeled /webapp/index.html from unconfined_u:object_r:default_t:s0 to system_u
 
 Con el comando curl o via web intente acceder a https://192.168.100.1X/index.html donde X es el numero de su servidor que va del 1 al 5. Debe funcionar. 
 ```
-[root@server ~]# curl -siw "\n" http://192.168.100.19/index.html
+[root@server ~]# curl -siw "\n" http://192.168.100.17/index.html
 HTTP/1.1 200 OK
 Date: Thu, 16 Feb 2023 04:19:34 GMT
 Server: Apache/2.4.53 (Red Hat Enterprise Linux)
