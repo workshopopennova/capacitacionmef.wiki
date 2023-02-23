@@ -61,7 +61,7 @@ registran. Se desaconseja deshabilitar SELinux.
 
 La configuración de estos modos lo puede modificar de forma persistente editando el archivo **/etc/selinux/config** con la directiva **SELINUX=**
 ```
-# cat /etc/selinux/config 
+[root@server ~]# cat /etc/selinux/config 
 
 # This file controls the state of SELinux on the system.
 # SELINUX= can take one of these three values:
@@ -95,27 +95,27 @@ Para cambiar de modo en la sesión podemos ejecutar el comando getenforce para v
 
 Para ver el modo actual de SELinux ejecutar:
 ```
-# getenforce 
+[root@server ~]# getenforce 
 Enforcing
 ```
 
 Para cambiar el modo actual de SELinux ejecutar:
 ```
-# setenforce 
+[root@server ~]# setenforce 
 usage:  setenforce [ Enforcing | Permissive | 1 | 0 ]
 ```
 
 Para cambiar al modo Permissive ejecutar:
 ```
-# setenforce 0
-# getenforce 
+[root@server ~]# setenforce 0
+[root@server ~]# getenforce 
 Permissive
 ```
 
 Para cambiar al modo Enforcing ejecutar:
 ```
-# setenforce 1
-# getenforce 
+[root@server ~]# setenforce 1
+[root@server ~]# getenforce 
 Enforcing
 ```
 
@@ -133,45 +133,45 @@ Enforcing
 
 Listar contextos de seguridad de directorios
 ```
-# ls -Zd /etc/ssh/
+[root@server ~]# ls -Zd /etc/ssh/
 system_u:object_r:etc_t:s0 /etc/ssh/
 ```
 
 Listar contextos de seguridad de archivos
 ```
-# ls -Z /etc/ssh/sshd_config
+[root@server ~]# ls -Z /etc/ssh/sshd_config
 system_u:object_r:etc_t:s0 /etc/ssh/sshd_config
 ```
 
 Listar contextos de seguridad de dispositivos
 ```
-# ls -Z /dev/sda
+[root@server ~]# ls -Z /dev/sda
 system_u:object_r:fixed_disk_device_t:s0 /dev/sda
 ```
 
 Listar contextos de seguridad de binarios
 ```
-# ls -Z /usr/bin/ssh
+[root@server ~]# ls -Z /usr/bin/ssh
 system_u:object_r:ssh_exec_t:s0 /usr/bin/ssh
 ```
 
 **Puertos, Sockets**
 El comando ss y netstat con la opcion Z nos puede dar informacion del contexto de seguridad del puerto y/o socket.
 ```
-# ss -taun4lpZ | grep sshd
+[root@server ~]# ss -taun4lpZ | grep sshd
 tcp   LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=918,proc_ctx=system_u:system_r:sshd_t:s0-s0:c0.c1023,fd=3))
 ```
 
 **Procesos**
 El comando ps -aux con la opcion Z nos puede dar informacion del contexto de seguridad de los procesos.
 ```
-# ps -auxZ
+[root@server ~]# ps -auxZ
 LABEL                           USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
 system_u:system_r:init_t:s0     root           1  0.0  0.4 172640 16784 ?        Ss   Feb13   0:02 /usr/lib/systemd/systemd --switch
 ```
 
 ```
-# ps -auxZ | grep sshd
+[root@server ~]# ps -auxZ | grep sshd
 system_u:system_r:sshd_t:s0-s0:c0.c1023 root 918  0.0  0.2  16144  9468 ?        Ss   Feb13   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
 ```
 
@@ -188,31 +188,31 @@ Existen algunas consideraciones cuando se copian o mueven archivos con los coman
 
 Creamos un archivo en nuestro espacio de trabajo
 ```
-# touch SelinuxFile
+[root@server ~]# touch SelinuxFile
 ```
 
 Listamos el contexto de seguridad del archivo SelinuxFile
 ```
-# ls -lZ SelinuxFile 
+[root@server ~]# ls -lZ SelinuxFile 
 -rw-r--r--. 1 root root unconfined_u:object_r:admin_home_t:s0 0 Feb 14 22:47 SelinuxFile
 ```
 
 Si copiamos nuestro archivo al directorio /tmp este heredara el contexto de destino
 ```
-# cp SelinuxFile /tmp/
+[root@server ~]# cp SelinuxFile /tmp/
 ```
 ```
-# ls -Z /tmp/SelinuxFile 
+[root@server ~]# ls -Z /tmp/SelinuxFile 
 unconfined_u:object_r:user_tmp_t:s0 /tmp/SelinuxFile
 ```
 
 Mas si movemos nuestro archivo de ~/SelinuxFile a /tmp este conservara el contexto del origen
 ```
-# mv SelinuxFile /tmp/
+[root@server ~]# mv SelinuxFile /tmp/
 mv: overwrite '/tmp/SelinuxFile'? yes
 ```
 ```
-# ls -lZ /tmp/SelinuxFile 
+[root@server ~]# ls -lZ /tmp/SelinuxFile 
 -rw-r--r--. 1 root root unconfined_u:object_r:admin_home_t:s0 0 Feb 14 22:47 /tmp/SelinuxFile
 ```
 
@@ -229,35 +229,35 @@ Por ejemplo si queremos definir un directorio para un nuevo webserver en una rut
 
 Crear un recurso en /virtual e inspeccionar su contexto por defecto
 ```
-# mkdir -v /virtual
+[root@server ~]# mkdir -v /virtual
 mkdir: created directory '/virtual'
 ```
 
 ```
-# ls -ldZ /virtual/
+[root@server ~]# ls -ldZ /virtual/
 drwxr-xr-x. 2 root root unconfined_u:object_r:default_t:s0 6 Feb 14 23:24 /virtual/
 ```
 
 Utilizar el comando chcon para asignar un contexto de seguridad typo o **_t**
 ```
-# chcon -t httpd_sys_content_t /virtual/
+[root@server ~]# chcon -t httpd_sys_content_t /virtual/
 ```
 
 Visualizar el cambio aplicado, ahora debe tener un nuevo contexto de tipo **httpd_sys_content_t**
 ```
-# ls -lZd /virtual/
+[root@server ~]# ls -lZd /virtual/
 drwxr-xr-x. 2 root root unconfined_u:object_r:httpd_sys_content_t:s0 6 Feb 14 23:24 /virtual/
 ```
 
 Podemos restaurar la etiqueta por defecto aplicando el comando **restorecon -v**
 ```
-# restorecon -v /virtual
+[root@server ~]# restorecon -v /virtual
 Relabeled /virtual from unconfined_u:object_r:httpd_sys_content_t:s0 to unconfined_u:object_r:default_t:s0
 ```
 
 Visualizar que el contexto de seguridad vuelve a su valor por defecto
 ```
-# ls -ldZ /virtual/
+[root@server ~]# ls -ldZ /virtual/
 drwxr-xr-x. 2 root root unconfined_u:object_r:default_t:s0 6 Feb 14 23:24 /virtual/
 ```
 
@@ -267,7 +267,7 @@ Para poder utilizar el comando **semanage** debemos instalar los paquetes:
 
 Con el comando semanage fcontext -l, podemos enumerar todas las reglas de politicas de contexto
 ```
-# semanage fcontext -l | head
+[root@server ~]# semanage fcontext -l | head
 SELinux fcontext                                   type               Context
 
 /                                                  directory          system_u:object_r:root_t:s0 
@@ -281,7 +281,7 @@ SELinux fcontext                                   type               Context
 
 Puede aplicar un filtro para reducir la vista al servicio requerido, por ejemplo si queremos acortar la vista de contextos para sshd, ejecutar:
 ```
-# semanage fcontext -l | grep sshd
+[root@server ~]# semanage fcontext -l | grep sshd
 /etc/rc\.d/init\.d/sshd                            regular file       system_u:object_r:sshd_initrc_exec_t:s0 
 /etc/ssh/primes                                    regular file       system_u:object_r:sshd_key_t:s0 
 /etc/ssh/ssh_host.*_key                            regular file       system_u:object_r:sshd_key_t:s0 
@@ -299,7 +299,7 @@ Puede aplicar un filtro para reducir la vista al servicio requerido, por ejemplo
 
 Para filtrar los contextos del servicio httpd, ejecutar:
 ```
-# semanage fcontext -l | grep httpd
+[root@server ~]# semanage fcontext -l | grep httpd
 /etc/WebCalendar(/.*)?                             all files          system_u:object_r:httpd_sys_rw_content_t:s0 
 /etc/apache(2)?(/.*)?                              all files          system_u:object_r:httpd_config_t:s0 
 /etc/apache-ssl(2)?(/.*)?                          all files          system_u:object_r:httpd_config_t:s0 
@@ -314,39 +314,39 @@ Para filtrar los contextos del servicio httpd, ejecutar:
 Si queremos aplicar un contexto de seguridad al ejemplo anterior en el  directorio /virtual podemos hacer lo siguiente:
 
 ```
-# touch /virtual/index.html
+[root@server ~]# touch /virtual/index.html
 ```
 
 ```
-# ls -ldZ /virtual/
+[root@server ~]# ls -ldZ /virtual/
 drwxr-xr-x. 2 root root unconfined_u:object_r:default_t:s0 24 Feb 14 23:43 /virtual/
 ```
 
 ```
-# ls -lZ /virtual/*
+[root@server ~]# ls -lZ /virtual/*
 -rw-r--r--. 1 root root unconfined_u:object_r:default_t:s0 0 Feb 14 23:43 /virtual/index.html
 ```
 
 Configurar contexto de seguridad con el comando **semanage fcontext**, que setea el contexto.
 ```
-# semanage fcontext -a -t httpd_sys_content_t '/virtual(/.*)?'
+[root@server ~]# semanage fcontext -a -t httpd_sys_content_t '/virtual(/.*)?'
 ```
 
 Utilizar el comando restorecon que aplica el cambio
 ```
-# restorecon -RFvv /virtual/
+[root@server ~]# restorecon -RFvv /virtual/
 Relabeled /virtual from unconfined_u:object_r:default_t:s0 to system_u:object_r:httpd_sys_content_t:s0
 Relabeled /virtual/index.html from unconfined_u:object_r:default_t:s0 to system_u:object_r:httpd_sys_content_t:s0
 ```
 
 Verificar que los contextos esten modificados con el nuevo valor **httpd_sys_content_t**
 ```
-# ls -ldZ /virtual/
+[root@server ~]# ls -ldZ /virtual/
 drwxr-xr-x. 2 root root system_u:object_r:httpd_sys_content_t:s0 24 Feb 14 23:43 /virtual/
 ```
 
 ```
-# ls -lZ /virtual/index.html 
+[root@server ~]# ls -lZ /virtual/index.html 
 -rw-r--r--. 1 root root system_u:object_r:httpd_sys_content_t:s0 0 Feb 14 23:43 /virtual/index.html
 ```
 
@@ -354,27 +354,27 @@ drwxr-xr-x. 2 root root system_u:object_r:httpd_sys_content_t:s0 24 Feb 14 23:43
 
 Instalar el servicio httpd
 ```
-# dnf install httpd -y
+[root@server ~]# dnf install httpd -y
 ```
 
 Iniciar y habilitar el servicio httpd
 ```
-# systemctl enable --now httpd
+[root@server ~]# systemctl enable --now httpd
 ```
 
 Configurar el servicio httpd para acceder desde la red local
 ```
-# firewall-cmd --permanent --add-service=http
+[root@server ~]# firewall-cmd --permanent --add-service=http
 ```
 
 Recargar el firewall
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 ```
 
 Validar que SELinux este en modo enfocing
 ```
-# getenforce 
+[root@server ~]# getenforce 
 Enforcing
 ```
 
@@ -383,30 +383,30 @@ pegar foto
 
 En nuestro home directory crear un archivo **index.html** con el contenido "SELinux httpd test"
 ```
-# echo "SELinux httpd test" > ~/index.html
+[root@server ~]# echo "SELinux httpd test" > ~/index.html
 ```
 
 Inspeccionar su contexto por defecto
 ```
-# ls -lZ ~/index.html 
+[root@server ~]# ls -lZ ~/index.html 
 -rw-r--r--. 1 root root unconfined_u:object_r:admin_home_t:s0 19 Feb 14 23:57 /root/index.html
 ```
 
 Moverlo a /var/www/html
 ```
-# mv -v index.html /var/www/html/
+[root@server ~]# mv -v index.html /var/www/html/
 renamed 'index.html' -> '/var/www/html/index.html'
 ```
 
 Inspeccionar el contexto por defecto de **/var/www/html**
 ```
-# ls -Zd /var/www/html/
+[root@server ~]# ls -Zd /var/www/html/
 system_u:object_r:httpd_sys_content_t:s0 /var/www/html/
 ```
 
 Inspeccionar el contexto por defecto del archivo **/var/www/html/index.html**, este debe tener su contexto de origen **admin_home_t**
 ```
-# ls -lZ /var/www/html/
+[root@server ~]# ls -lZ /var/www/html/
 total 4
 -rw-r--r--. 1 root root unconfined_u:object_r:admin_home_t:s0 19 Feb 14 23:57 index.html
 ```
@@ -416,7 +416,7 @@ Intente acceder a la siguiente ruta http://192.168.100.19/index.html
 ingresar foto
 
 ```
-# curl http://192.168.100.19/index.html
+[root@server ~]# curl http://192.168.100.19/index.html
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head>
 <title>403 Forbidden</title>
@@ -428,13 +428,13 @@ ingresar foto
 
 Muevase a la ruta **/var/www/html** e intente asignarle permisos **777** al archivo **index.html**
 ```
-# cd /var/www/html
+[root@server ~]# cd /var/www/html
 ```
 ```
-# chmod 777 index.html
+[root@server ~]# chmod 777 index.html
 ```
 ```
-# ls -l
+[root@server ~]# ls -l
 total 4
 -rwxrwxrwx. 1 root root 19 Feb 14 23:57 index.html
 ```
@@ -442,7 +442,7 @@ total 4
 Intente acceder nuvamente a la siguiente ruta http://192.168.100.19/index.html
 pegar foto
 ```
-# curl http://192.168.100.19/index.html
+[root@server ~]# curl http://192.168.100.19/index.html
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head>
 <title>403 Forbidden</title>
@@ -454,15 +454,15 @@ pegar foto
 
 Asigne los permisos 7777 al archivo index.html u vuelva a probar la conexion a httpd://192.168.100.19/index.html
 ```
-# chmod 7777 index.html
+[root@server ~]# chmod 7777 index.html
 ```
 ```
-# ls -l
+[root@server ~]# ls -l
 total 4
 -rwsrwsrwt. 1 root root 19 Feb 14 23:57 index.html
 ```
 ```
-# curl http://192.168.100.19/index.html
+[root@server ~]# curl http://192.168.100.19/index.html
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head>
 <title>403 Forbidden</title>
@@ -474,13 +474,13 @@ total 4
 
 Intente cambiar el propietario del archivo apache:apache y asignar permisos totales de tipo ACL al usuario apache. Vuelva a probar.
 ```
-# chown apache.apache index.html
+[root@server ~]# chown apache.apache index.html
 ```
 ```
-# setfacl -m u:apache:rwx index.html
+[root@server ~]# setfacl -m u:apache:rwx index.html
 ```
 ```
-# getfacl index.html 
+[root@server ~]# getfacl index.html 
 # file: index.html
 # owner: apache
 # group: apache
@@ -492,7 +492,7 @@ mask::rwx
 other::rwx
 ```
 ```
-# curl http://192.168.100.19/index.html
+[root@server ~]# curl http://192.168.100.19/index.html
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head>
 <title>403 Forbidden</title>
@@ -506,21 +506,21 @@ Por mas que haya agotado los permisos de tipo DAC basados en  usuario, grupo y o
 
 Esta vez probamos configurando un contexto de seguridad con el comando semanage fcontext de tal forma que el archivo **index.html** tenga el contexto **httpd_sys_content_t**. Y volvemos a probar esta vez deberiamos poder acceder al archivo index.html de manera satisfactoria.
 ```
-# semanage fcontext -a -t httpd_sys_content_t '/var/www/html/index.html'
+[root@server ~]# semanage fcontext -a -t httpd_sys_content_t '/var/www/html/index.html'
 ```
 
 ```
-# restorecon -RFvv /var/www/html/index.html 
+[root@server ~]# restorecon -RFvv /var/www/html/index.html 
 Relabeled /var/www/html/index.html from unconfined_u:object_r:admin_home_t:s0 to system_u:object_r:httpd_sys_content_t:s0
 ```
 
 ```
-# ls -Z index.html 
+[root@server ~]# ls -Z index.html 
 system_u:object_r:httpd_sys_content_t:s0 index.html
 ```
 
 ```
-# curl -siw "\n" http://192.168.100.19/index.html
+[root@server ~]# curl -siw "\n" http://192.168.100.19/index.html
 HTTP/1.1 200 OK
 Date: Wed, 15 Feb 2023 05:15:10 GMT
 Server: Apache/2.4.53 (Red Hat Enterprise Linux)
@@ -535,7 +535,7 @@ SELinux httpd test
 
 Si queremos visualizar nuestros cambios con respecto a los contextos de seguridad, ejecutamos:
 ```
-# semanage fcontext -l -C
+[root@server ~]# semanage fcontext -l -C
 SELinux fcontext                                   type               Context
 
 /var/www/html/index.html                           all files          system_u:object_r:httpd_sys_content_t:s0 
@@ -552,7 +552,7 @@ Los booleanos de SELinux habilitan o deshabilitan el comportamiento opcional de 
 
 Para listar los booleanos SELinux ejecutar:
 ```
-# getsebool -a 
+[root@server ~]# getsebool -a 
 abrt_anon_write --> off
 abrt_handle_event --> off
 abrt_upload_watch_anon_write --> on
@@ -568,7 +568,7 @@ awstats_purge_apache_log_files --> off
 
 Para listar los booleanos de un servicio por ejemplo ssh, ejecutar:
 ```
-# getsebool -a | grep ssh
+[root@server ~]# getsebool -a | grep ssh
 fenced_can_ssh --> off
 selinuxuser_use_ssh_chroot --> off
 ssh_chroot_rw_homedirs --> off
@@ -579,7 +579,7 @@ ssh_use_tcpd --> off
 
 Para listar los booleanos de un servicio por ejemplo httpd, ejecutar:
 ```
-# getsebool -a | grep httpd | head
+[root@server ~]# getsebool -a | grep httpd | head
 httpd_anon_write --> off
 httpd_builtin_scripting --> on
 httpd_can_check_spam --> off
@@ -593,9 +593,9 @@ httpd_can_network_connect_cobbler --> off
 ...
 ```
 
-Tambien puede listar los SELinux booleans con el comando semanage boolean -l, el cual nos mostrara su estado por defecto y su estado actual de activacion o desactivacion.
+También puede listar los SELinux booleans con el comando semanage boolean -l, el cual nos mostrara su estado por defecto y su estado actual de activacion o desactivación.
 ```
-# semanage boolean -l
+[root@server ~]# semanage boolean -l
 SELinux boolean                State  Default Description
 
 abrt_anon_write                (off  ,  off)  Allow abrt to anon write
@@ -611,7 +611,7 @@ authlogin_radius               (off  ,  off)  Allow authlogin to radius
 
 Tambien podremos filtrar esta vista por servicio como ssh y httpd por ejemplo:
 ```
-# semanage boolean -l | grep ssh
+[root@server ~]# semanage boolean -l | grep ssh
 fenced_can_ssh                 (off  ,  off)  Allow fenced to can ssh
 selinuxuser_use_ssh_chroot     (off  ,  off)  Allow selinuxuser to use ssh chroot
 ssh_chroot_rw_homedirs         (off  ,  off)  Allow ssh to chroot rw homedirs
@@ -621,7 +621,7 @@ ssh_use_tcpd                   (off  ,  off)  Allow ssh to use tcpd
 ```
 
 ```
-# semanage boolean -l | grep httpd
+[root@server ~]# semanage boolean -l | grep httpd
 httpd_anon_write               (off  ,  off)  Allow httpd to anon write
 httpd_builtin_scripting        (on   ,   on)  Allow httpd to builtin scripting
 httpd_can_check_spam           (off  ,  off)  Allow httpd to can check spam
@@ -637,35 +637,35 @@ Si queremos modificar un valor del booleano httpd_enable_homedirs en la sesion p
 
 Primero listamos los parametros por defecto
 ```
-# semanage boolean -l | grep httpd_enable_homedirs
+[root@server ~]# semanage boolean -l | grep httpd_enable_homedirs
 httpd_enable_homedirs          (off  ,  off)  Allow httpd to enable homedirs
 ```
 
 Aplicamos un cambio solo en la sesion con:
 ```
-# setsebool httpd_enable_homedirs on
+[root@server ~]# setsebool httpd_enable_homedirs on
 ```
 
 Validamos que el cambio se aplico:
 ```
-# semanage boolean -l | grep httpd_enable_homedirs
+[root@server ~]# semanage boolean -l | grep httpd_enable_homedirs
 httpd_enable_homedirs          (on   ,  off)  Allow httpd to enable homedirs
 ```
 
 Si queremos que el cambio sea persistente debemos utilizar el comando semanage boolean -P, por ejemplo:
 ```
-# setsebool -P httpd_enable_homedirs on
+[root@server ~]# setsebool -P httpd_enable_homedirs on
 ```
 
 Validamos que ahora ambos parametros estan en on, lo que quiere decir que por defecto estara habilitada esta caracteristica en el servicio.
 ```
-# semanage boolean -l | grep httpd_enable_homedirs
+[root@server ~]# semanage boolean -l | grep httpd_enable_homedirs
 httpd_enable_homedirs          (on   ,   on)  Allow httpd to enable homedirs
 ```
 
 Si queremos ver nuestros cambios con respecto a los booleans modificados, ejecutar:
 ```
-# semanage boolean -l -C
+[root@server ~]# semanage boolean -l -C
 SELinux boolean                State  Default Description
 
 httpd_enable_homedirs          (on   ,   on)  Allow httpd to enable homedirs
@@ -677,19 +677,19 @@ Para poder recolectar informacion de los incidentes de seguridad de SELinux en e
 Para instalar setroubleshoot, ejecutar:
 
 ```
-# dnf install setroubleshoot
+[root@server ~]# dnf install setroubleshoot
 ```
 
 Si se crea un archivo index2.html similar al mostrado en la seccion de demostracion de contextos de seguridad y forzamos un mensaje de forbiden podremos encontrarlo en /var/log/messages de esta forma
 ```
-# cat /var/log/messages | grep -i .*sealert
+[root@server ~]# cat /var/log/messages | grep -i .*sealert
 Feb 15 00:37:49 server9 setroubleshoot[24338]: SELinux is preventing /usr/sbin/httpd from getattr access on the file /var/www/html/index2.html. For complete SELinux messages run: sealert -l 771d3493-0c69-4513-b4dc-93d13e7719fd
 Feb 15 00:37:49 server9 setroubleshoot[24338]: SELinux is preventing /usr/sbin/httpd from getattr access on the file /var/www/html/index2.html. For complete SELinux messages run: sealert -l 771d3493-0c69-4513-b4dc-93d13e7719fd
 ```
 
 Podremos consultar mas detalle accediendo al comando **sealert**
 ```
-# sealert -l 771d3493-0c69-4513-b4dc-93d13e7719fd
+[root@server ~]# sealert -l 771d3493-0c69-4513-b4dc-93d13e7719fd
 SELinux is preventing /usr/sbin/httpd from getattr access on the file /var/www/html/index2.html.
 
 *****  Plugin restorecon (99.5 confidence) suggests   ************************
@@ -746,11 +746,11 @@ Hash: httpd,httpd_t,admin_home_t,file,getattr
 
 Tambien puede generar el informe de incidentes de seguridad con selinux con el comando **sealert -a**
 ```
-# sealert -a /var/log/audit/audit.log > /root/selinux_alerts.txt
+[root@server ~]# sealert -a /var/log/audit/audit.log > /root/selinux_alerts.txt
 ```
 
 ```
-# cat /root/selinux_alerts.txt 
+[root@server ~]# cat /root/selinux_alerts.txt 
 
 found 1 alerts in /var/log/audit/audit.log
 --------------------------------------------------------------------------------
@@ -836,19 +836,19 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 
 Inspeccionar el modo de SELinux en la sesion:
 ```
-# getenforce 
+[root@server ~]# getenforce 
 Permissive
 ```
 
 Inspeccionar el archivo /etc/selinux/config para ver el modo de funcionamiento por defecto.
 ```
-# grep ^SELINUX= /etc/selinux/config 
+[root@server ~]# grep ^SELINUX= /etc/selinux/config 
 SELINUX=permissive
 ```
 
 Modifique el parametro del archivo de configuacion /etc/selinux/config a SELINUX=enforcing
 ```
-# vi /etc/selinux/config
+[root@server ~]# vi /etc/selinux/config
 ...
 SELINUX=enforcing
 ...
@@ -856,18 +856,18 @@ SELINUX=enforcing
 
 Verifique que ahora el archivo tiene el parametro SELINUX=encforcing
 ```
-# grep ^SELINUX= /etc/selinux/config 
+[root@server ~]# grep ^SELINUX= /etc/selinux/config 
 SELINUX=enforcing
 ```
 
 Para aplicar los cambios reinicie el sistema
 ```
-# reboot
+[root@server ~]# reboot
 ```
 
 Reconectar la sesion despues del reinicio y validar el modo de SELinux
 ```
-# getenforce 
+[root@server ~]# getenforce 
 Enforcing
 ```
 
@@ -875,32 +875,32 @@ Enforcing
 
 Instalar el servicio httpd y los paquetes setroubleshoot policycoreutils policycoreutils-python-utils.
 ```
-# dnf install httpd setroubleshoot policycoreutils policycoreutils-python-utils -y
+[root@server ~]# dnf install httpd setroubleshoot policycoreutils policycoreutils-python-utils -y
 ```
 
 Configurar el servicio de http en el firewall local de manera persistente.
 ```
-# firewall-cmd --permanent --add-service=http
+[root@server ~]# firewall-cmd --permanent --add-service=http
 ```
 ```
-# firewall-cmd --reload
+[root@server ~]# firewall-cmd --reload
 success
 ```
 
 Crear el directorio /webapp, el cual debera tener los permisos 755
 ```
-# mkdir -pv --mode 755 /webapp
+[root@server ~]# mkdir -pv --mode 755 /webapp
 mkdir: created directory '/webapp'
 ```
 
 Crear el archivo /webapp/index.html con el contenido "SELinux Web Access"
 ```
-# echo "SELinux Web Access" > /webapp/index.html
+[root@server ~]# echo "SELinux Web Access" > /webapp/index.html
 ```
 
 Modificar las directivas DocumentRoot y Directory del archivo /etc/httpd/conf/httpd.conf. Lineas a modificar 124 y 136 como referencia.
 ```
-vi /etc/httpd/conf/httpd.conf
+[root@server ~]# vi /etc/httpd/conf/httpd.conf
 ...
 124 DocumentRoot "/webapp"
 ...
@@ -909,15 +909,15 @@ vi /etc/httpd/conf/httpd.conf
 
 Iniciar y habilitar el servicio httpd de manera persistente.
 ```
-# systemctl enable --now httpd.service
+[root@server ~]# systemctl enable --now httpd.service
 ```
 ```
-# systemctl status httpd.service
+[root@server ~]# systemctl status httpd.service
 ```
 
 Con el comando curl o via web intente acceder a http://192.168.100.1X/index.html donde X es el numero de su servidor que va del 1 al 5. La conexion debe fallar con el mensaje de Forbidden.
 ```
-# curl -siw "\n" http://192.168.100.19/index.html
+[root@server ~]# curl -siw "\n" http://192.168.100.19/index.html
 HTTP/1.1 403 Forbidden
 Date: Thu, 16 Feb 2023 04:14:17 GMT
 Server: Apache/2.4.53 (Red Hat Enterprise Linux)
@@ -935,23 +935,23 @@ Content-Type: text/html; charset=iso-8859-1
 
 Revise los contextos de seguridad de /webapp y /webapp/index.html
 ```
-# ls -Zd /webapp/
+[root@server ~]# ls -Zd /webapp/
 unconfined_u:object_r:default_t:s0 /webapp/
 ```
 
 ```
-# ls -Z /webapp/index.html 
+[root@server ~]# ls -Z /webapp/index.html 
 unconfined_u:object_r:default_t:s0 /webapp/index.html
 ```
 
 Revise los logs en /var/log/messages para identificar la alerta y ejecutela para inspeccionar.
 ```
-# grep -i .*sealer /var/log/messages
+[root@server ~]# grep -i .*sealer /var/log/messages
 ...
 Feb 15 23:14:21 server09 setroubleshoot[3457]: SELinux is preventing /usr/sbin/httpd from getattr access on the file /webapp/index.html. For complete SELinux messages run: sealert -l aa3843d3-3b4e-4490-9203-29e5eb1e319b
 ```
 ```
-# sealert -l aa3843d3-3b4e-4490-9203-29e5eb1e319b
+[root@server ~]# sealert -l aa3843d3-3b4e-4490-9203-29e5eb1e319b
 ```
 
 **Nota: Aqui debera utilizar la alerta que le reporta su sistema.**
@@ -959,17 +959,17 @@ Feb 15 23:14:21 server09 setroubleshoot[3457]: SELinux is preventing /usr/sbin/h
 
 Configure los contextos de seguridad para que /webapp  y /webapp/index.html tengan el contexto httpd_sys_content_t
 ```
-# semanage fcontext -a -t httpd_sys_content_t '/webapp(/.*)?'
+[root@server ~]# semanage fcontext -a -t httpd_sys_content_t '/webapp(/.*)?'
 ```
 ```
-# restorecon -RFvv /webapp/
+[root@server ~]# restorecon -RFvv /webapp/
 Relabeled /webapp from unconfined_u:object_r:default_t:s0 to system_u:object_r:httpd_sys_content_t:s0
 Relabeled /webapp/index.html from unconfined_u:object_r:default_t:s0 to system_u:object_r:httpd_sys_content_t:s0
 ```
 
 Con el comando curl o via web intente acceder a https://192.168.100.1X/index.html donde X es el numero de su servidor que va del 1 al 5. Debe funcionar. 
 ```
-# curl -siw "\n" http://192.168.100.19/index.html
+[root@server ~]# curl -siw "\n" http://192.168.100.19/index.html
 HTTP/1.1 200 OK
 Date: Thu, 16 Feb 2023 04:19:34 GMT
 Server: Apache/2.4.53 (Red Hat Enterprise Linux)
@@ -986,12 +986,12 @@ SELinux Web Access
 
 Con el comando semanage fcontext podremos listar y filtrar el servicio httpd
 ```
-# semanage fcontext -l | grep httpd > /root/SelinuxContextHttpd.txt
+[root@server ~]# semanage fcontext -l | grep httpd > /root/SelinuxContextHttpd.txt
 ```
 
 Validar que en el archivo solo existan contextos de httpd
 ```
-# cat /root/SelinuxContextHttpd.txt
+[root@server ~]# cat /root/SelinuxContextHttpd.txt
 /etc/WebCalendar(/.*)?                             all files          system_u:object_r:httpd_sys_rw_content_t:s0 
 /etc/apache(2)?(/.*)?                              all files          system_u:object_r:httpd_config_t:s0 
 /etc/apache-ssl(2)?(/.*)?                          all files          system_u:object_r:httpd_config_t:s0 
@@ -1009,12 +1009,12 @@ Validar que en el archivo solo existan contextos de httpd
 
 Con el comando semanage bollean podremos listar y filtrar el servicio httpd
 ```
-# semanage boolean -l | grep httpd > /root/SelinuxBooleanHttp.txt
+[root@server ~]# semanage boolean -l | grep httpd > /root/SelinuxBooleanHttp.txt
 ```
 
 Validar que en el archivo solo existan boolens de httpd
 ```
-# cat /root/SelinuxBooleanHttp.txt | head
+[root@server ~]# cat /root/SelinuxBooleanHttp.txt | head
 httpd_anon_write               (off  ,  off)  Allow httpd to anon write
 httpd_builtin_scripting        (on   ,   on)  Allow httpd to builtin scripting
 httpd_can_check_spam           (off  ,  off)  Allow httpd to can check spam
@@ -1032,24 +1032,24 @@ httpd_can_network_connect_cobbler (off  ,  off)  Allow httpd to can network conn
 
 Verificar el estado por defecto
 ```
-# getsebool -a | grep -E 'httpd_enable_homedirs|httpd_enable_ftp_server'
+[root@server ~]# getsebool -a | grep -E 'httpd_enable_homedirs|httpd_enable_ftp_server'
 httpd_enable_ftp_server --> off
 httpd_enable_homedirs --> off
 ```
 
 Habilitar el SELinux boolean httpd_enable_homedirs
 ```
-# setsebool -P httpd_enable_homedirs on
+[root@server ~]# setsebool -P httpd_enable_homedirs on
 ```
 
 Habilitar el SELinux boolean httpd_enable_ftp_server
 ```
-# setsebool -P httpd_enable_ftp_server on
+[root@server ~]# setsebool -P httpd_enable_ftp_server on
 ```
 
 Verificar el cambio de estado
 ```
-# getsebool -a | grep -E 'httpd_enable_homedirs|httpd_enable_ftp_server'
+[root@server ~]# getsebool -a | grep -E 'httpd_enable_homedirs|httpd_enable_ftp_server'
 httpd_enable_ftp_server --> on
 httpd_enable_homedirs --> on
 ```
