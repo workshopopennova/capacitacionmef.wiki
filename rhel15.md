@@ -65,7 +65,7 @@ La partición es opcional cuando ya está presente. Use el comando parted, fdisk
 [root@server ~]# parted /dev/sde mkpart lvdata01 ext4 1M 1001M
 ```
 ```
-[root@server ~]# parted /dev/sde mkpart lvdata01 xfs 1001M 2002M
+[root@server ~]# parted /dev/sde mkpart lvdata02 xfs 1001M 2002M
 ```
 ```
 [root@server ~]# parted /dev/sde set 1 lvm on
