@@ -41,13 +41,13 @@ Existen 2 esquemas de particiones que podemos utilizar en Linux, estas son:
 * Soporta como máximo 4 particiones primarias.
 * Permite extender el disco y utilizar un máximo de 15 particiones lógicas.
 * Soporta hasta 2^32 x 512 = 2.19Tb utilizando 512byte sectors
-* Tamaño de partición de 32 bits.
+* Sistemas de 32-bit y 64-bit 
 
 **Esquema de partición GPT**
 * Estándar en los sistemas que ejecutan el firmware del UEFI.
 * Soporta como máximo 128 particiones primarias.
 * Soporta hasta 2^64 x 512 = 9.4Zb
-* Tamaño de partición de 64 bits.
+* Solo sistemas de 64 bits
 
 <br>
 
