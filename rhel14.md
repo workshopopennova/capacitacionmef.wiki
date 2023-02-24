@@ -58,61 +58,61 @@ Existen 2 esquemas de particiones que podemos utilizar en Linux, estas son:
 
 Para mostrar información general de los dispositivos del sistema, en potencia de 1024, ejecutar:
 ```
-# df -h
+[root@server ~]# df -h
 ```
 
 Para mostrar información general de los dispositivos del sistema, en potencia de 1000 (Sistema Internacional), ejecutar:
 ```
-# df -H
+[root@server ~]# df -H
 ```
 
 Para mostrar información general de inodos del sistema.
 ```
-# df -i
+[root@server ~]# df -i
 ```
 
 Para obtener información del espacio utilizado, ejecutar:
 ```
-# du -sh /recurso
+[root@server ~]# du -sh /recurso
 ```
 
 Para enumerar los dispositivos de bloque, ejecutar:
 ```
-# lsblk
+[root@server ~]# lsblk
 ```
 ```
-# blkid
+[root@server ~]# blkid
 ```
 
 Para ver los recursos montados en el sistema, ejecutar:
 ```
-# mount
+[root@server ~]# mount
 ```
 
 Para montar un recurso de almacenamiento en el sistema, ejecutar:
 ```
-# mount /dev/<device> /<mount_point>
+[root@server ~]# mount /dev/<device> /<mount_point>
 ```
 
 Para desmontar un recurso de almacenamiento en el sistema, ejecutar:
 ```
-# umount /<mount_point>
+[root@server ~]# umount /<mount_point>
 ```
 
 Para listar información de un dispositivo, ejecutar:
 ```
-# fdisk -l /dev/sda
+[root@server ~]# fdisk -l /dev/sda
 ```
 ```
-# gdisk -l /dev/sda
+[root@server ~]# gdisk -l /dev/sda
 ```
 ```
-# parted -l /dev/sda
+[root@server ~]# parted -l /dev/sda
 ```
 
 Para consultar la lista de particiones que el kernel reconoce, ejecutar:
 ```
-# cat /proc/partitions 
+[root@server ~]# cat /proc/partitions 
 major minor  #blocks  name
 
    8        0   20971520 sda
@@ -133,7 +133,7 @@ La herramienta fdisk en sus ultimas versiones nos permite particionar tanto tabl
 
 * Crear 2 particiones primarias de 1GB cada una en el disco /dev/sdb, con tabla de particiones MBR.
 ```
-# fdisk /dev/sdb
+[root@server ~]# fdisk /dev/sdb
 
 Welcome to fdisk (util-linux 2.37.4).
 Changes will remain in memory only, until you decide to write them.
@@ -241,12 +241,12 @@ Syncing disks.
 
 * Ejecutar el comando partprobe o udevadm settle para informar al kernel que hay una nueva partición
 ```
-# partprobe
+[root@server ~]# partprobe
 ```
 
 * Consultar el archivo /proc/partitions, debemos poder ver la partición creada, en caso que los comandos mencionados no refresquen esta información, se deberá reiniciar el sistema.
 ```
-# cat /proc/partitions 
+[root@server ~]# cat /proc/partitions 
 major minor  #blocks  name
 
    8        0   20971520 sda
@@ -270,7 +270,7 @@ major minor  #blocks  name
 
 Formateando /dev/sdb1
 ```
-# mkfs.ext4 /dev/sdb1 -L fdata01
+[root@server ~]# mkfs.ext4 /dev/sdb1 -L fdata01
 mke2fs 1.46.5 (30-Dec-2021)
 Discarding device blocks: done                            
 Creating filesystem with 262144 4k blocks and 65536 inodes
@@ -286,7 +286,7 @@ Writing superblocks and filesystem accounting information: done
 
 Formateando /dev/sdb2
 ```
-# mkfs.xfs /dev/sdb2 -L fdata02
+[root@server ~]# mkfs.xfs /dev/sdb2 -L fdata02
 meta-data=/dev/sdb2              isize=512    agcount=4, agsize=65536 blks
          =                       sectsz=512   attr=2, projid32bit=1
          =                       crc=1        finobt=1, sparse=1, rmapbt=0
@@ -302,14 +302,14 @@ Discarding blocks...Done.
 
 * Crear los puntos de montaje /fdata01 y /fdata02
 ```
-# mkdir -pv /fdata01 /fdata02
+[root@server ~]# mkdir -pv /fdata01 /fdata02
 mkdir: created directory '/fdata01'
 mkdir: created directory '/fdata02'
 ```
 
 * Ejecutar el comando blkid para obtener la información de las particiones.
 ```
-# blkid | sort
+[root@server ~]# blkid | sort
 /dev/mapper/rhel-root: UUID="46ca5fb2-23c6-4adf-aade-e0f87f69d928" TYPE="xfs"
 /dev/mapper/rhel-swap: UUID="dba5dac1-54a0-4593-a265-2c4bff42ef09" TYPE="swap"
 /dev/sda1: UUID="FD57-7445" TYPE="vfat" PARTLABEL="EFI System Partition" PARTUUID="396ae607-d899-4436-9f78-cbbd3f19ec72"
@@ -323,10 +323,10 @@ mkdir: created directory '/fdata02'
 
 * Montar las particiones /dev/sdb1 y /dev/sdb2 en sus puntos de montaje /fdata01 y /fdata02 respectivamente.
 ```
-# mount /dev/sdb1 /fdata01/
+[root@server ~]# mount /dev/sdb1 /fdata01/
 ```
 ```
-# mount /dev/sdb2 /fdata02/
+[root@server ~]# mount /dev/sdb2 /fdata02/
 ```
 
 * Validar que las particiones están montadas en el sistema
@@ -356,24 +356,24 @@ UUID=c0682719-a2ba-4222-b0cf-911685f15ae8 /fdata02 xfs defaults 0 0
 
 * Refresque systemd para que registre la nueva configuracion.
 ```
-# systemctl daemon-reload
+[root@server ~]# systemctl daemon-reload
 ```
 
 * Validar el archivo /etc/fstab
 ```
-# grep .*fdata* /etc/fstab 
+[root@server ~]# grep .*fdata* /etc/fstab 
 UUID=994cc94a-94f7-4a30-a1e4-c53b198b884f /fdata01 ext4 defaults 0 0
 UUID=c0682719-a2ba-4222-b0cf-911685f15ae8 /fdata02 xfs defaults 0 0
 ```
 
 * Desmontar los recursos /fdata01 y /fdata02 que están montados en la sesión 
 ```
-# umount /fdata01 /fdata02
+[root@server ~]# umount /fdata01 /fdata02
 ```
 
 * Validar que ya no se encuentran activos
 ```
-# df -h
+[root@server ~]# df -h
 Filesystem             Size  Used Avail Use% Mounted on
 devtmpfs               4.0M     0  4.0M   0% /dev
 tmpfs                  1.8G     0  1.8G   0% /dev/shm
@@ -386,12 +386,12 @@ tmpfs                  366M  8.0K  366M   1% /run/user/0
 
 * Ejecutar el comando mount para que lea el archivo /etc/fstab, en esta oportunidad las particiones configuradas deben montarse de forma predeterminada.
 ```
-# mount -a
+[root@server ~]# mount -a
 ```
 
 * Validar que las particiones /dev/sdb1 y /dev/sdb2 estén montadas
 ```
-# df -h
+[root@server ~]# df -h
 Filesystem             Size  Used Avail Use% Mounted on
 devtmpfs               4.0M     0  4.0M   0% /dev
 tmpfs                  1.8G     0  1.8G   0% /dev/shm
@@ -409,7 +409,7 @@ La herramienta gdisk nos permite particionar tablas de particiones GPT, en esta 
 
 * Crear 3 particiones primarias de 1GB cada una en el disco /dev/sdc, con tabla de particiones GPT.
 ```
-# gdisk /dev/sdc 
+[root@server ~]# gdisk /dev/sdc 
 GPT fdisk (gdisk) version 1.0.7
 
 Partition table scan:
@@ -478,12 +478,12 @@ The operation has completed successfully.
 
 * Ejecutar el comando partprobe o udevadm settle para informar al kernel que hay una nueva partición
 ```
-# udevadm settle
+[root@server ~]# udevadm settle
 ```
 
 * Consultar el archivo /proc/partitions, debemos poder ver la partición creada, en caso que los comandos mencionados no refresquen esta información, se deberá reiniciar el sistema.
 ```
-# cat /proc/partitions 
+[root@server ~]# cat /proc/partitions 
 major minor  #blocks  name
 
    8        0   20971520 sda
@@ -510,7 +510,7 @@ major minor  #blocks  name
 
 Formateando /dev/sdc1
 ```
-# mkfs.ext4 /dev/sdc1 -L gdata01
+[root@server ~]# mkfs.ext4 /dev/sdc1 -L gdata01
 mke2fs 1.46.5 (30-Dec-2021)
 Discarding device blocks: done                            
 Creating filesystem with 262144 4k blocks and 65536 inodes
@@ -526,7 +526,7 @@ Writing superblocks and filesystem accounting information: done
 
 Formateando /dev/sdc2
 ```
-# mkfs.xfs /dev/sdc2 -L gdata02
+[root@server ~]# mkfs.xfs /dev/sdc2 -L gdata02
 meta-data=/dev/sdc2              isize=512    agcount=4, agsize=65536 blks
          =                       sectsz=512   attr=2, projid32bit=1
          =                       crc=1        finobt=1, sparse=1, rmapbt=0
@@ -542,7 +542,7 @@ Discarding blocks...Done.
 
 * Ejecutar el comando blkid para obtener la información de las particiones.
 ```
-# blkid | sort | grep ^/dev/sdc
+[root@server ~]# blkid | sort | grep ^/dev/sdc
 /dev/sdc1: LABEL="gdata01" UUID="e4c9e24c-8449-453f-a790-a88e2063dc30" TYPE="ext4" PARTLABEL="Linux filesystem" PARTUUID="72e4148d-0ca5-418b-a5dc-c632218015d7"
 /dev/sdc2: LABEL="gdata02" UUID="7eb5f2ca-31da-4be7-a19d-67b308ad20e7" TYPE="xfs" PARTLABEL="Linux filesystem" PARTUUID="e7412174-7490-434a-b829-ce03b37b0219"
 /dev/sdc3: PARTLABEL="Linux filesystem" PARTUUID="d4c507b0-1a9f-4d15-881a-f0510b189840"
@@ -550,7 +550,7 @@ Discarding blocks...Done.
 
 * Crear los puntos de montaje /gdata01 y /gdata02
 ```
-# mkdir -pv /gdata01 /gdata02
+[root@server ~]# mkdir -pv /gdata01 /gdata02
 mkdir: created directory '/gdata01'
 mkdir: created directory '/gdata02'
 ```
@@ -567,24 +567,24 @@ UUID=7eb5f2ca-31da-4be7-a19d-67b308ad20e7 /gdata02 xfs defaults 0 0
 
 * Refresque systemd para que registre la nueva configuracion.
 ```
-# systemctl daemon-reload
+[root@server ~]# systemctl daemon-reload
 ```
 
 * Validar el archivo /etc/fstab
 ```
-# grep .*gdata* /etc/fstab 
+[root@server ~]# grep .*gdata* /etc/fstab 
 UUID=e4c9e24c-8449-453f-a790-a88e2063dc30 /gdata01 ext4 defaults 0 0 
 UUID=7eb5f2ca-31da-4be7-a19d-67b308ad20e7 /gdata02 xfs defaults 0 0
 ```
 
 * Ejecutar el comando mount para que lea el archivo /etc/fstab, en esta oportunidad las particiones configuradas deben montarse de forma predeterminada.
 ```
-# mount -a
+[root@server ~]# mount -a
 ```
 
 * Validar que las particiones /dev/sdc1 y /dev/sdc2 estén montadas
 ```
-# df -h
+[root@server ~]# df -h
 Filesystem             Size  Used Avail Use% Mounted on
 devtmpfs               4.0M     0  4.0M   0% /dev
 tmpfs                  1.8G     0  1.8G   0% /dev/shm
@@ -605,23 +605,23 @@ La herramienta parted nos permite particionar tablas de particiones MBR y GPT, e
 
 * Indicar que el disco /dev/sdd sera tratado como GPT
 ```
-# parted /dev/sdd mklabel GPT
+[root@server ~]# parted /dev/sdd mklabel GPT
 Information: You may need to update /etc/fstab.
 ```
 
 * Crear 2 particiones primarias de 1GB cada una en el disco /dev/sdd, con tabla de particiones GPT.
 ```
-# parted /dev/sdd mkpart pdata01 ext4 2048s 1001MB
+[root@server ~]# parted /dev/sdd mkpart pdata01 ext4 2048s 1001MB
 Information: You may need to update /etc/fstab.
 ```
 ```
-# parted /dev/sdd mkpart pdata02 xfs 1001MB 2002MB
+[root@server ~]# parted /dev/sdd mkpart pdata02 xfs 1001MB 2002MB
 Information: You may need to update /etc/fstab.
 ```
 
 * Imprimir las particiones creadas con la herramienta gdisk
 ```
-# parted -l | grep -A9 /dev/sdd
+[root@server ~]# parted -l | grep -A9 /dev/sdd
 Error: /dev/sde: unrecognised disk label
 Disk /dev/sdd: 5369MB
 Sector size (logical/physical): 512B/512B
@@ -635,12 +635,12 @@ Number  Start   End     Size    File system  Name     Flags
 
 * Ejecutar el comando partprobe o udevadm settle para informar al kernel que hay una nueva partición
 ```
-# udevadm settle
+[root@server ~]# udevadm settle
 ```
 
 * Consultar el archivo /proc/partitions, debemos poder ver la partición creada, en caso que los comandos mencionados no refresquen esta información, se deberá reiniciar el sistema.
 ```
-# cat /proc/partitions 
+[root@server ~]# cat /proc/partitions 
 major minor  #blocks  name
 
    8        0   20971520 sda
@@ -669,7 +669,7 @@ major minor  #blocks  name
 
 Formateando /dev/sdd1
 ```
-# mkfs.ext4 /dev/sdd1 -L pdata01
+[root@server ~]# mkfs.ext4 /dev/sdd1 -L pdata01
 mke2fs 1.46.5 (30-Dec-2021)
 Discarding device blocks: done                            
 Creating filesystem with 244224 4k blocks and 61056 inodes
@@ -685,7 +685,7 @@ Writing superblocks and filesystem accounting information: done
 
 Formateando /dev/sdd2
 ```
-# mkfs.xfs /dev/sdd2 -L pdata02
+[root@server ~]# mkfs.xfs /dev/sdd2 -L pdata02
 meta-data=/dev/sdd2              isize=512    agcount=4, agsize=61056 blks
          =                       sectsz=512   attr=2, projid32bit=1
          =                       crc=1        finobt=1, sparse=1, rmapbt=0
@@ -701,14 +701,14 @@ Discarding blocks...Done.
 
 * Ejecutar el comando blkid para obtener la información de las particiones.
 ```
-# blkid | sort | grep ^/dev/sdd
+[root@server ~]# blkid | sort | grep ^/dev/sdd
 /dev/sdd1: LABEL="pdata01" UUID="9dbd73c7-5297-46ef-88f4-3e23ac7107b9" TYPE="ext4" PARTLABEL="pdata01" PARTUUID="d89ff14a-b78e-47c5-b668-0869adab668f"
 /dev/sdd2: LABEL="pdata02" UUID="f9c63b15-b527-4cb4-8379-7df39cefb6d1" TYPE="xfs" PARTLABEL="pdata02" PARTUUID="0f7f9892-3620-4033-b598-aa4002cb0ef4"
 ```
 
 * Crear los puntos de montaje /pdata01 y /pdata02
 ```
-# mkdir -pv /pdata01 /pdata02
+[root@server ~]# mkdir -pv /pdata01 /pdata02
 mkdir: created directory '/pdata01'
 mkdir: created directory '/pdata02'
 ```
@@ -725,24 +725,24 @@ UUID=f9c63b15-b527-4cb4-8379-7df39cefb6d1 /pdata02 xfs defaults 0 0
 
 * Refresque systemd para que registre la nueva configuracion.
 ```
-# systemctl daemon-reload
+[root@server ~]# systemctl daemon-reload
 ```
 
 * Validar el archivo /etc/fstab
 ```
-# grep .*pdata /etc/fstab 
+[root@server ~]# grep .*pdata /etc/fstab 
 UUID=9dbd73c7-5297-46ef-88f4-3e23ac7107b9 /pdata01 ext4 defaults 0 0
 UUID=f9c63b15-b527-4cb4-8379-7df39cefb6d1 /pdata02 xfs defaults 0 0
 ```
 
 * Ejecutar el comando mount para que lea el archivo /etc/fstab, en esta oportunidad las particiones configuradas deben montarse de forma predeterminada.
 ```
-# mount -a
+[root@server ~]# mount -a
 ```
 
 * Validar que las particiones /dev/sdc1 y /dev/sdc2 estén montadas
 ```
-# df -h
+[root@server ~]# df -h
 Filesystem             Size  Used Avail Use% Mounted on
 devtmpfs               4.0M     0  4.0M   0% /dev
 tmpfs                  1.8G     0  1.8G   0% /dev/shm
@@ -761,7 +761,7 @@ tmpfs                  366M  8.0K  366M   1% /run/user/0
 
 Al final de todas estas operaciones reiniciar el servidor para validar que inicie correctamente.
 ```
-# reboot
+[root@server ~]# reboot
 ```
 
 # Configuración de particionamiento Swap. (Teoría - Demostración)
@@ -786,14 +786,14 @@ Dado que las áreas de intercambio (swap) residen en el disco, el intercambio es
 ### Comandos para ver memoria
 Puede consultar la memoria del sistema con los siguientes comandos:
 ```
-# free -m
+[root@server ~]# free -m
                total        used        free      shared  buff/cache   available
 Mem:            3654         523        3130          12         233        3130
 Swap:           2047           0        2047
 ```
 
 ```
-# cat /proc/meminfo 
+[root@server ~]# cat /proc/meminfo 
 MemTotal:        3742216 kB
 MemFree:         3205344 kB
 MemAvailable:    3205424 kB
@@ -805,20 +805,20 @@ SwapCached:            0 kB
 
 Para activar la memoria swap utilizar
 ```
-# swapon -a 
+[root@server ~]# swapon -a 
 ```
 ```
-# swapon <device>
+[root@server ~]# swapon <device>
 ```
 
 Para desactivar la memoria swap utilizar
 ```
-# swapoff <device>
+[root@server ~]# swapoff <device>
 ```
 
 Para listar la memoria swap utilizar
 ```
-# swapon -s
+[root@server ~]# swapon -s
 ```
 
 ### Configurando memoria Swap con fdisk y MBR (Demostración)
@@ -828,14 +828,14 @@ Nota: Si reinicio su sistema verifique cual es su disco particionado con fdisk, 
 
 * Verificar cual es el disco que fue particionado con fdisk
 ```
-# blkid | grep fdata*
+[root@server ~]# blkid | grep fdata*
 /dev/sdc2: LABEL="fdata02" UUID="c0682719-a2ba-4222-b0cf-911685f15ae8" TYPE="xfs" PARTUUID="d5037329-02"
 /dev/sdc1: LABEL="fdata01" UUID="994cc94a-94f7-4a30-a1e4-c53b198b884f" TYPE="ext4" PARTUUID="d5037329-01"
 ```
 
 * Verificar que este disco tenga la partición lógica  configurada en la sección anterior
 ```
-# fdisk /dev/sdc
+[root@server ~]# fdisk /dev/sdc
 
 Welcome to fdisk (util-linux 2.37.4).
 Changes will remain in memory only, until you decide to write them.
@@ -938,7 +938,7 @@ Syncing disks.
 
 * Formatear la partición lógica /dev/sdc5 y darle formato para swap. Adicionalmente dele una etiqueta de fswap01.
 ```
-# mkswap /dev/sdc5 -L fswap01
+[root@server ~]# mkswap /dev/sdc5 -L fswap01
 Setting up swapspace version 1, size = 1024 MiB (1073737728 bytes)
 LABEL=fswap01, UUID=61f790bb-b3f8-4ca4-b606-6f8882e5be11
 ```
@@ -958,19 +958,19 @@ UUID=61f790bb-b3f8-4ca4-b606-6f8882e5be11 swap swap defaults 0 0
 
 * Inspeccione el estado de la swap de su sistema
 ```
-# swapon -s
+[root@server ~]# swapon -s
 Filename                                Type            Size            Used            Priority
 /dev/dm-1                               partition       2097148         0               -2
 ```
 
 * Active la swap configurada
 ```
-# swapon -a
+[root@server ~]# swapon -a
 ```
 
 * Verifique que pueda visualizar la swap configurada en /dev/sdc5
 ```
-# swapon -s
+[root@server ~]# swapon -s
 Filename                                Type            Size            Used            Priority
 /dev/dm-1                               partition       2097148         0               -2
 /dev/sdc5                               partition       1048572         0               -3
@@ -984,14 +984,14 @@ Nota: Si reinicio su sistema verifique cual es su disco particionado con gdisk, 
 
 * Verificar cual es el disco que fue particionado con fdisk
 ```
-# blkid | grep gdata
+[root@server ~]# blkid | grep gdata
 /dev/sdb2: LABEL="gdata02" UUID="7eb5f2ca-31da-4be7-a19d-67b308ad20e7" TYPE="xfs" PARTLABEL="Linux filesystem" PARTUUID="e7412174-7490-434a-b829-ce03b37b0219"
 /dev/sdb1: LABEL="gdata01" UUID="e4c9e24c-8449-453f-a790-a88e2063dc30" TYPE="ext4" PARTLABEL="Linux filesystem" PARTUUID="72e4148d-0ca5-418b-a5dc-c632218015d7"
 ```
 
 * Verificar que este disco tenga la partición primaria configurada en la sección anterior
 ```
-# gdisk /dev/sdb
+[root@server ~]# gdisk /dev/sdb
 GPT fdisk (gdisk) version 1.0.7
 
 Partition table scan:
@@ -1071,7 +1071,7 @@ The operation has completed successfully.
 
 * Formatear la partición lógica /dev/sdb3 y darle formato para swap. Adicionalmente dele una etiqueta de gswap01.
 ```
-# mkswap /dev/sdb3 -L gswap01
+[root@server ~]# mkswap /dev/sdb3 -L gswap01
 Setting up swapspace version 1, size = 1024 MiB (1073737728 bytes)
 LABEL=gswap01, UUID=0c367ef1-9840-4141-a978-4dd9f8123b7a
 ```
@@ -1086,17 +1086,17 @@ UUID=0c367ef1-9840-4141-a978-4dd9f8123b7a swap swap defaults 0 0
 
 * Refresque systemd para que registre la nueva configuracion.
 ```
-# systemctl daemon-reload
+[root@server ~]# systemctl daemon-reload
 ```
 
 * Active la swap configurada
 ```
-# swapon -a
+[root@server ~]# swapon -a
 ```
 
 * Verifique que pueda visualizar la swap configurada en /dev/sdc5
 ```
-# swapon -s
+[root@server ~]# swapon -s
 Filename                                Type            Size            Used            Priority
 /dev/dm-1                               partition       2097148         0               -2
 /dev/sdc5                               partition       1048572         0               -3
@@ -1110,20 +1110,20 @@ Nota: En esta demo la particion /dev/sdd se ha mantenido por lo que es la misma 
 
 * Verificar cual es el disco que fue particionado con fdisk
 ```
-# blkid | grep pdata
+[root@server ~]# blkid | grep pdata
 /dev/sdd2: LABEL="pdata02" UUID="f9c63b15-b527-4cb4-8379-7df39cefb6d1" TYPE="xfs" PARTLABEL="pdata02" PARTUUID="0f7f9892-3620-4033-b598-aa4002cb0ef4"
 /dev/sdd1: LABEL="pdata01" UUID="9dbd73c7-5297-46ef-88f4-3e23ac7107b9" TYPE="ext4" PARTLABEL="pdata01" PARTUUID="d89ff14a-b78e-47c5-b668-0869adab668f"
 ```
 
 * Crear una particion /dev/sdd3 con 1GB de almacenamiento para Linux swap
 ```
-# parted /dev/sdd mkpart pswap01 linux-swap 2002MB 3002MB
+[root@server ~]# parted /dev/sdd mkpart pswap01 linux-swap 2002MB 3002MB
 Information: You may need to update /etc/fstab.
 ```
 
 * Verificar que este disco /dev/sdd3 se haya creado de manera correcta.
 ```
-# parted -l | grep -A9 /dev/sdd
+[root@server ~]# parted -l | grep -A9 /dev/sdd
 Disk /dev/sdd: 5369MB
 Sector size (logical/physical): 512B/512B
 Partition Table: gpt
@@ -1139,12 +1139,12 @@ Number  Start   End     Size    File system  Name     Flags
 
 * Ejecutar el comando partprobe o udevadm settle para informar al kernel que hay una nueva partición
 ```
-# udevadm settle
+[root@server ~]# udevadm settle
 ```
 
 * Consultar el archivo /proc/partitions, debemos poder ver la partición creada, en caso que los comandos mencionados no refresquen esta información, se deberá reiniciar el sistema.
 ```
-# cat /proc/partitions 
+[root@server ~]# cat /proc/partitions 
 major minor  #blocks  name
 
    8        0   20971520 sda
@@ -1172,7 +1172,7 @@ major minor  #blocks  name
 
 * Formatear la partición lógica /dev/sdd3 y darle formato para swap. Adicionalmente dele una etiqueta de pswap01.
 ```
-# mkswap /dev/sdd3 -L pswap01
+[root@server ~]# mkswap /dev/sdd3 -L pswap01
 Setting up swapspace version 1, size = 954 MiB (1000337408 bytes)
 LABEL=pswap01, UUID=33d2aa98-04ae-4912-b6ac-f5e5f10d607f
 ```
@@ -1187,17 +1187,17 @@ UUID=33d2aa98-04ae-4912-b6ac-f5e5f10d607f swap swap pri=10 0 0
 
 * Refresque systemd para que registre la nueva configuracion.
 ```
-# systemctl daemon-reload
+[root@server ~]# systemctl daemon-reload
 ```
 
 * Active la swap configurada
 ```
-# swapon -a
+[root@server ~]# swapon -a
 ```
 
 * Verifique que pueda visualizar la swap configurada en /dev/sdc5
 ```
-# swapon -s
+[root@server ~]# swapon -s
 Filename                                Type            Size            Used            Priority
 /dev/dm-1                               partition       2097148         0               -2
 /dev/sdc5                               partition       1048572         0               -3
@@ -1263,7 +1263,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 
 * Crear 2 particiones primarias (/dev/sdb1, /dev/sdb2) y 1 logica (/dev/sdb5)
 ```
-# fdisk /dev/sdb
+[root@server ~]# fdisk /dev/sdb
 
 Welcome to fdisk (util-linux 2.37.4).
 Changes will remain in memory only, until you decide to write them.
@@ -1347,7 +1347,7 @@ Calling ioctl() to re-read partition table.
 Syncing disks.
 ```
 ```
-# udevadm settle
+[root@server ~]# udevadm settle
 ```
 ```
 # cat /proc/partitions | grep sdb
@@ -1360,18 +1360,18 @@ Syncing disks.
 
 * Particionar particones primarias con ext4 y xfs. La logica sera para swap.
 ```
-# mkfs.ext4 /dev/sdb1 -L fdata01
+[root@server ~]# mkfs.ext4 /dev/sdb1 -L fdata01
 ```
 ```
-# mkfs.xfs /dev/sdb2 -L fdata02
+[root@server ~]# mkfs.xfs /dev/sdb2 -L fdata02
 ```
 ```
-# mkswap /dev/sdb5 -L fswap01
+[root@server ~]# mkswap /dev/sdb5 -L fswap01
 ```
 
 * Crear los puntos de montaje
 ```
-# mkdir -pv /fdata0{1..2}
+[root@server ~]# mkdir -pv /fdata0{1..2}
 mkdir: created directory '/fdata01'
 mkdir: created directory '/fdata02'
 ```
@@ -1380,7 +1380,7 @@ mkdir: created directory '/fdata02'
 
 Consultar particiones
 ```
-# blkid | sort | grep sdb
+[root@server ~]# blkid | sort | grep sdb
 /dev/sdb1: LABEL="fdata01" UUID="38d3f81d-5f6f-434e-be75-fdcfa7bfd569" TYPE="ext4" PARTUUID="d47933dc-01"
 /dev/sdb2: LABEL="fdata02" UUID="6c6cdce3-c195-4500-860b-e8431974e4f2" TYPE="xfs" PARTUUID="d47933dc-02"
 /dev/sdb5: LABEL="fswap01" UUID="5515c83f-2ffa-4c0b-b96d-8781d5fa530e" TYPE="swap" PARTUUID="d47933dc-05"
@@ -1397,27 +1397,27 @@ UUID=5515c83f-2ffa-4c0b-b96d-8781d5fa530e swap swap pri=2 0 0
 
 * Recargar los daemons de systemd
 ```
-# systemctl daemon-reload
+[root@server ~]# systemctl daemon-reload
 ```
 
 * Habilitar particones y swap
 
 Para las particiones Linux, ejecutar:
 ```
-# mount -a
+[root@server ~]# mount -a
 ```
 ```
-# df -h | grep fdata*
+[root@server ~]# df -h | grep fdata*
 /dev/sdb1              974M   24K  907M   1% /fdata01
 /dev/sdb2             1014M   40M  975M   4% /fdata02
 ```
 
 Para las particiones swap, ejecutar:
 ```
-# swapon -a
+[root@server ~]# swapon -a
 ```
 ```
-# swapon -s
+[root@server ~]# swapon -s
 Filename                                Type            Size            Used            Priority
 /dev/dm-1                               partition       2097148         0               -2
 /dev/sdb5                               partition       1048572         0               2
@@ -1427,7 +1427,7 @@ Filename                                Type            Size            Used    
 
 * Crear 2 particiones primarias (/dev/sdc1, /dev/sdc2, /dev/sdc3)
 ```
-# gdisk /dev/sdc 
+[root@server ~]# gdisk /dev/sdc 
 GPT fdisk (gdisk) version 1.0.7
 
 Partition table scan:
@@ -1494,10 +1494,10 @@ OK; writing new GUID partition table (GPT) to /dev/sdc.
 The operation has completed successfully.
 ```
 ```
-# udevadm settle
+[root@server ~]# udevadm settle
 ```
 ```
-# cat /proc/partitions | grep sdc
+[root@server ~]# cat /proc/partitions | grep sdc
    8       32    5242880 sdc
    8       33    1048576 sdc1
    8       34    1048576 sdc2
@@ -1506,18 +1506,18 @@ The operation has completed successfully.
 
 * Particionar particiones primarias con ext4 y xfs. La logica sera para swap.
 ```
-# mkfs.ext4 /dev/sdc1 -L gdata01
+[root@server ~]# mkfs.ext4 /dev/sdc1 -L gdata01
 ```
 ```
-# mkfs.xfs /dev/sdc2 -L gdata02
+[root@server ~]# mkfs.xfs /dev/sdc2 -L gdata02
 ```
 ```
-# mkswap /dev/sdc3 -L gswap01
+[root@server ~]# mkswap /dev/sdc3 -L gswap01
 ```
 
 * Crear los puntos de montaje
 ```
-# mkdir -pv /gdata0{1..2}
+[root@server ~]# mkdir -pv /gdata0{1..2}
 mkdir: created directory '/gdata01'
 mkdir: created directory '/gdata02'
 ```
@@ -1526,7 +1526,7 @@ mkdir: created directory '/gdata02'
 
 Consultar particiones
 ```
-# blkid | sort | grep sdc
+[root@server ~]# blkid | sort | grep sdc
 /dev/sdc1: LABEL="gdata01" UUID="72e90a77-6fde-49cd-8bd4-54ef6b3ccc83" TYPE="ext4" PARTLABEL="Linux filesystem" PARTUUID="679682a8-caf2-436f-ba17-d98b61bafb53"
 /dev/sdc2: LABEL="gdata02" UUID="15f41327-aa81-4c27-a4c5-898ceee7039a" TYPE="xfs" PARTLABEL="Linux filesystem" PARTUUID="492c9186-726e-4750-92b5-0b837f958e0a"
 /dev/sdc3: LABEL="gswap01" UUID="210a141f-b545-4b42-ade0-3c750295f3f6" TYPE="swap" PARTLABEL="Linux swap" PARTUUID="c6727bdc-fda1-419e-8675-132ade056564"
@@ -1543,27 +1543,27 @@ UUID=210a141f-b545-4b42-ade0-3c750295f3f6 swap swap pri=4 0 0
 
 * Recargar los daemons de systemd
 ```
-# systemctl daemon-reload
+[root@server ~]# systemctl daemon-reload
 ```
 
 * Habilitar particones y swap
 
 Para las particiones Linux, ejecutar:
 ```
-# mount -a
+[root@server ~]# mount -a
 ```
 ```
-# df -h | grep gdata*
+[root@server ~]# df -h | grep gdata*
 /dev/sdc1              974M   24K  907M   1% /gdata01
 /dev/sdc2             1014M   40M  975M   4% /gdata02
 ```
 
 Para las particiones swap, ejecutar:
 ```
-# swapon -a
+[root@server ~]# swapon -a
 ```
 ```
-# swapon -s
+[root@server ~]# swapon -s
 Filename                                Type            Size            Used            Priority
 /dev/dm-1                               partition       2097148         0               -2
 /dev/sdb5                               partition       1048572         0               2
@@ -1574,18 +1574,18 @@ Filename                                Type            Size            Used    
 
 * Crear 3 particiones primarias (/dev/sdc1, /dev/sdc2, /dev/sdc3)
 ```
-# parted /dev/sdd mkpart pdata01 ext4 2048s 1001M
+[root@server ~]# parted /dev/sdd mkpart pdata01 ext4 2048s 1001M
 ```
 ```
-# parted /dev/sdd mkpart pdata02 xfs 1001M 2002M
+[root@server ~]# parted /dev/sdd mkpart pdata02 xfs 1001M 2002M
 ```
 ```
-# parted /dev/sdd mkpart pswap01 linux-swap 2002M 3002M
+[root@server ~]# parted /dev/sdd mkpart pswap01 linux-swap 2002M 3002M
 ```
 
 * Revisar la tabla de parciones y validar
 ```
-# parted -l | grep -A9 /dev/sdd
+[root@server ~]# parted -l | grep -A9 /dev/sdd
 Disk /dev/sdd: 5369MB
 Sector size (logical/physical): 512B/512B
 Partition Table: gpt
@@ -1600,10 +1600,10 @@ Number  Start   End     Size    File system     Name     Flags
 * Actualizar informacion al kernel y consultar particiones
 
 ```
-# udevadm settle
+[root@server ~]# udevadm settle
 ```
 ```
-# cat /proc/partitions | grep sdd
+[root@server ~]# cat /proc/partitions | grep sdd
    8       48    5242880 sdd
    8       49     976896 sdd1
    8       50     976896 sdd2
@@ -1612,18 +1612,18 @@ Number  Start   End     Size    File system     Name     Flags
 
 * Particionar particiones primarias con ext4 y xfs. La logica sera para swap.
 ```
-# mkfs.ext4 /dev/sdd1 -L pdata01
+[root@server ~]# mkfs.ext4 /dev/sdd1 -L pdata01
 ```
 ```
-# mkfs.xfs /dev/sdd2 -L pdata02
+[root@server ~]# mkfs.xfs /dev/sdd2 -L pdata02
 ```
 ```
-# mkswap /dev/sdd3 -L pswap01
+[root@server ~]# mkswap /dev/sdd3 -L pswap01
 ```
 
 * Crear los puntos de montaje
 ```
-# mkdir -pv /pdata0{1..2}
+[root@server ~]# mkdir -pv /pdata0{1..2}
 mkdir: created directory '/pdata01'
 mkdir: created directory '/pdata02'
 ```
@@ -1632,7 +1632,7 @@ mkdir: created directory '/pdata02'
 
 Consultar particiones
 ```
-# blkid | sort | grep sdd
+[root@server ~]# blkid | sort | grep sdd
 /dev/sdd1: LABEL="pdata01" UUID="06595ca8-d346-4b93-9e9e-87c53f2b3795" TYPE="ext4" PARTLABEL="pdata01" PARTUUID="6150bd76-19e1-4de9-b230-636df4239416"
 /dev/sdd2: LABEL="pdata02" UUID="e6009e02-30c3-4a2c-9ec4-1ac2c1f37943" TYPE="xfs" PARTLABEL="pdata02" PARTUUID="0a39f307-0d50-4805-a832-80c0a736c8a1"
 /dev/sdd3: LABEL="pswap01" UUID="ea67823a-fe1e-4680-8ba4-89d63e660de1" TYPE="swap" PARTLABEL="pswap01" PARTUUID="ca636986-6e5a-4015-8e86-de3f065330eb"
@@ -1649,27 +1649,27 @@ UUID=ea67823a-fe1e-4680-8ba4-89d63e660de1 swap swap pri=8 0 0
 
 * Recargar los daemons de systemd
 ```
-# systemctl daemon-reload
+[root@server ~]# systemctl daemon-reload
 ```
 
 * Habilitar particones y swap
 
 Para las particiones Linux, ejecutar:
 ```
-# mount -a
+[root@server ~]# mount -a
 ```
 ```
-# df -h | grep pdata*
+[root@server ~]# df -h | grep pdata*
 /dev/sdd1              921M   24K  857M   1% /pdata01
 /dev/sdd2              948M   39M  909M   5% /pdata02
 ```
 
 Para las particiones swap, ejecutar:
 ```
-# swapon -a
+[root@server ~]# swapon -a
 ```
 ```
-# swapon -s
+[root@server ~]# swapon -s
 Filename                                Type            Size            Used            Priority
 /dev/dm-1                               partition       2097148         0               -2
 /dev/sdb5                               partition       1048572         0               2
@@ -1679,7 +1679,7 @@ Filename                                Type            Size            Used    
 
 Reiniciar y validar
 ```
-# reboot
+[root@server ~]# reboot
 ```
 
 <p><br><a href="rhel">Volver al Indice</a></p>
