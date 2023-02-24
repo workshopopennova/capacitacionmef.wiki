@@ -59,22 +59,22 @@ La partición es opcional cuando ya está presente. Use el comando parted, fdisk
 
 * Utilizan do la herramienta **parted**
 ```
-# parted /dev/sde mklabel gpt
+[root@server ~]# parted /dev/sde mklabel gpt
 ```
 ```
-# parted /dev/sde mkpart lvdata01 ext4 1M 1001M
+[root@server ~]# parted /dev/sde mkpart lvdata01 ext4 1M 1001M
 ```
 ```
-# parted /dev/sde mkpart lvdata01 xfs 1001M 2002M
+[root@server ~]# parted /dev/sde mkpart lvdata01 xfs 1001M 2002M
 ```
 ```
-# parted /dev/sde set 1 lvm on
+[root@server ~]# parted /dev/sde set 1 lvm on
 ```
 ```
-# parted /dev/sde set 2 lvm on
+[root@server ~]# parted /dev/sde set 2 lvm on
 ```
 ```
-# parted -l | grep -A 9 /dev/sde
+[root@server ~]# parted -l | grep -A 9 /dev/sde
 Disk /dev/sde: 5369MB
 Sector size (logical/physical): 512B/512B
 Partition Table: gpt
@@ -88,7 +88,7 @@ Number  Start   End     Size    File system  Name      Flags
 * Utilizan do la herramienta **fdisk**
 <br>El procedimiento es como se indica en el capitulo anterior, solamente el tipo cambia
 ```
-# fdisk /dev/sdb
+[root@server ~]# fdisk /dev/sdb
 Command (m for help): n
 All space for primary partitions is in use.
 Adding logical partition 6
@@ -124,7 +124,7 @@ Device     Boot   Start      End Sectors Size Id Type
 * Utilizan do la herramienta **gdisk**
 <br>El procedimiento es como se indica en el capitulo anterior, solamente el tipo cambia
 ```
-[root@server09 ~]# gdisk /dev/sdc
+[root@server ~]# gdisk /dev/sdc
 GPT fdisk (gdisk) version 1.0.7
 
 Partition table scan:
@@ -165,21 +165,21 @@ Number  Start (sector)    End (sector)  Size       Code  Name
 ### Creación de volúmenes físicos
 Use el comando **pvcreate** para etiquetar la partición física como volumen físico de LVM
 ```
-# pvcreate /dev/sde1 /dev/sde2 
+[root@server ~]# pvcreate /dev/sde1 /dev/sde2 
   Physical volume "/dev/sde1" successfully created.
   Physical volume "/dev/sde2" successfully created.
 ```
 
 Se habilitan los comandos pvs y pvdisplay para consultar información de volúmenes físicos.
 ```
-# pvs /dev/sde*
+[root@server ~]# pvs /dev/sde*
   Cannot use /dev/sde: device is not in devices file
   PV         VG Fmt  Attr PSize   PFree  
   /dev/sde1     lvm2 ---  954.00m 954.00m
   /dev/sde2     lvm2 ---  954.00m 954.00m
 ```
 ```
-# pvdisplay /dev/sde*
+[root@server ~]# pvdisplay /dev/sde*
   Cannot use /dev/sde: device is not in devices file
   "/dev/sde1" is a new physical volume of "954.00 MiB"
   --- NEW Physical volume ---
@@ -209,17 +209,17 @@ Se habilitan los comandos pvs y pvdisplay para consultar información de volúme
 ### Creación de un grupo de volúmenes
 El comando **vgcreate** crea uno o más volúmenes físicos en un grupo de volúmenes.
 ```
-# vgcreate vgdata /dev/sde1 /dev/sde2 -s 32M
+[root@server ~]# vgcreate vgdata /dev/sde1 /dev/sde2 -s 32M
 ```
 
 Se habilitan los comandos vgs y vgdisplay para consultar información de grupo de volumenes.
 ```
-# vgs vgdata
+[root@server ~]# vgs vgdata
   VG     #PV #LV #SN Attr   VSize VFree
   vgdata   2   0   0 wz--n- 1.81g 1.81g
 ```
 ```
-# vgdisplay vgdata
+[root@server ~]# vgdisplay vgdata
   --- Volume group ---
   VG Name               vgdata
   System ID             
@@ -245,24 +245,24 @@ Se habilitan los comandos vgs y vgdisplay para consultar información de grupo d
 ### Creación de un volumen lógico
 El comando **lvcreate** crea un nuevo volumen lógico desde las PE disponibles en un grupo de volúmenes
 ```
-# lvcreate -L 200M -n lvdata01 vgdata
+[root@server ~]# lvcreate -L 200M -n lvdata01 vgdata
   Rounding up size to full physical extent 224.00 MiB
   Logical volume "lvdata01" created.
 ```
 ```
-# lvcreate -l 7 -n lvdata02 vgdata
+[root@server ~]# lvcreate -l 7 -n lvdata02 vgdata
   Logical volume "lvdata02" created.
 ```
 
 Se habilitan los comandos lvs y lvdisplay para consultar información de volúmenes logicos.
 ```
-# lvs vgdata
+[root@server ~]# lvs vgdata
   LV       VG     Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert
   lvdata01 vgdata -wi-a----- 224.00m                                                    
   lvdata02 vgdata -wi-a----- 224.00m
 ```
 ```
-# lvdisplay vgdata
+[root@server ~]# lvdisplay vgdata
   --- Logical volume ---
   LV Path                /dev/vgdata/lvdata01
   LV Name                lvdata01
@@ -300,19 +300,19 @@ Se habilitan los comandos lvs y lvdisplay para consultar información de volúme
 
 **NOTA:** Una vez creados los volúmenes lógicos se crean recursos en /dev/<volume_group>/<logical_volume> y en /dev/mapper/<voluime_group>-<logical_volume), para manipular estos volúmenes lógicos puede utilizar cualquier de las 2 rutas:
 ```
-ls -l /dev/vgdata/*
+[root@server ~]# ls -l /dev/vgdata/*
 lrwxrwxrwx. 1 root root 7 Feb 18 16:26 /dev/vgdata/lvdata01 -> ../dm-2
 lrwxrwxrwx. 1 root root 7 Feb 18 16:27 /dev/vgdata/lvdata02 -> ../dm-3
 ```
 ```
-# ls -l /dev/mapper/vgdata-*
+[root@server ~]# ls -l /dev/mapper/vgdata-*
 lrwxrwxrwx. 1 root root 7 Feb 18 16:26 /dev/mapper/vgdata-lvdata01 -> ../dm-2
 lrwxrwxrwx. 1 root root 7 Feb 18 16:27 /dev/mapper/vgdata-lvdata02 -> ../dm-3
 ```
 
 Para consultar los recursos de dm-2 y dm-3 puede utilizar:
 ```
-# dmsetup info -c | grep vgdata
+[root@server ~]# dmsetup info -c | grep vgdata
 vgdata-lvdata01  253   2 L--w    0    1      0 LVM-nq44OCR2obzk2Q1rFccOi71dlvEeI905M7JLyF0yBCUw4iG07YmfSiP7aphCjlLQ
 vgdata-lvdata02  253   3 L--w    0    1      0 LVM-nq44OCR2obzk2Q1rFccOi71dlvEeI905RZ18xbguzjI9NnsQLY5CwCF0i61fxCSH
 ```
@@ -320,7 +320,7 @@ vgdata-lvdata02  253   3 L--w    0    1      0 LVM-nq44OCR2obzk2Q1rFccOi71dlvEeI
 ### Formatear volúmenes lógicos
 Seleccionar el formato de archivo que necesite, en este caso utilizaremos ext4 para /dev/vgdata/lvdata01 y xfs para /dev/vgdata/lvdata02
 ```
-# mkfs.ext4 /dev/vgdata/lvdata01 -L lvdata01
+[root@server ~]# mkfs.ext4 /dev/vgdata/lvdata01 -L lvdata01
 mke2fs 1.46.5 (30-Dec-2021)
 Discarding device blocks: done                            
 Creating filesystem with 229376 1k blocks and 57344 inodes
@@ -334,7 +334,7 @@ Creating journal (4096 blocks): done
 Writing superblocks and filesystem accounting information: done 
 ```
 ```
-# mkfs.xfs /dev/vgdata/lvdata02 -L lvdata02
+[root@server ~]# mkfs.xfs /dev/vgdata/lvdata02 -L lvdata02
 meta-data=/dev/vgdata/lvdata02   isize=512    agcount=4, agsize=14336 blks
          =                       sectsz=512   attr=2, projid32bit=1
          =                       crc=1        finobt=1, sparse=1, rmapbt=0
@@ -350,7 +350,7 @@ Discarding blocks...Done.
 
 Verificar que se muestren las particiones con sus formatos de archivos respectivos
 ```
-# blkid | sort | grep vgdata
+[root@server ~]# blkid | sort | grep vgdata
 /dev/mapper/vgdata-lvdata01: LABEL="lvdata01" UUID="f84a9f65-62e4-44ab-a138-98c9f34bc1d3" TYPE="ext4"
 /dev/mapper/vgdata-lvdata02: LABEL="lvdata02" UUID="8b96b063-0cde-42af-ad03-1c1b4503bdcc" TYPE="xfs"
 ```
@@ -358,7 +358,7 @@ Verificar que se muestren las particiones con sus formatos de archivos respectiv
 ### Crear puntos de montaje
 Crear los puntos de montaje que necesite.
 ```
-# mkdir -pv /lvdata0{1..2}
+[root@server ~]# mkdir -pv /lvdata0{1..2}
 mkdir: created directory '/lvdata01'
 mkdir: created directory '/lvdata02'
 ```
@@ -373,51 +373,51 @@ UUID=8b96b063-0cde-42af-ad03-1c1b4503bdcc /lvdata02 xfs defaults 0 0
 ```
 
 ```
-# systemctl daemon-reload 
+[root@server ~]# systemctl daemon-reload 
 ```
 
 ```
-# df -h | grep vgdata
+[root@server ~]# df -h | grep vgdata
 /dev/mapper/vgdata-lvdata01  204M   14K  189M   1% /lvdata01
 /dev/mapper/vgdata-lvdata02  219M   13M  206M   6% /lvdata02
 ```
 
 ```
-# cp -r /etc/ /lvdata01/
+[root@server ~]# cp -r /etc/ /lvdata01/
 ```
 ```
-# cp -r /etc/ /lvdata02/
+[root@server ~]# cp -r /etc/ /lvdata02/
 ```
 
 ### Extender volúmenes de grupo
 Para extender un volumen de grupo necesitamos 1 o mas volúmenes físicos. Para eso debemos o crear nuevas particiones donde exista espacio disponible o utilizar el disco completo.
 ```
-# pvcreate /dev/sdf 
+[root@server ~]# pvcreate /dev/sdf 
   Physical volume "/dev/sdf" successfully created.
 ```
 
 Consultar la información antes de adicionar un nuevo volumen físico.
 ```
-# pvs | grep vgdata
+[root@server ~]# pvs | grep vgdata
   /dev/sde1  vgdata lvm2 a--  928.00m 480.00m
   /dev/sde2  vgdata lvm2 a--  928.00m 928.00m
 ```
 
 Adicionar el nuevo volumen físico al volumen de grupo
 ```
-# vgextend vgdata /dev/sdf 
+[root@server ~]# vgextend vgdata /dev/sdf 
   Volume group "vgdata" successfully extended
 ```
 
 Volver a consultar el volumen de grupo
 ```
-# pvs | grep vgdata
+[root@server ~]# pvs | grep vgdata
   /dev/sde1  vgdata lvm2 a--  928.00m 480.00m
   /dev/sde2  vgdata lvm2 a--  928.00m 928.00m
   /dev/sdf   vgdata lvm2 a--   <4.97g  <4.97gvgs
 ```
 ```
-# vgs vgdata
+[root@server ~]# vgs vgdata
   VG     #PV #LV #SN Attr   VSize VFree
   vgdata   3   2   0 wz--n- 6.78g 6.34g
 ```
@@ -427,25 +427,25 @@ Para reducir volúmenes de grupo deberá liberar cualquier volumen físico que e
 
 En este caso retiraremos tanto /dev/sde1 y /dev/sde2 del volumen de grupo vgdata. El disco nuevo /dev/sdf quedara como unido volumen físico.
 ```
-# pvs | grep vgdata
+[root@server ~]# pvs | grep vgdata
   /dev/sde1  vgdata lvm2 a--  928.00m 480.00m
   /dev/sde2  vgdata lvm2 a--  928.00m 928.00m
   /dev/sdf   vgdata lvm2 a--   <4.97g  <4.97g
 ```
 
 ```
-# vgreduce vgdata /dev/sde2 
+[root@server ~]# vgreduce vgdata /dev/sde2 
   Removed "/dev/sde2" from volume group "vgdata"
 ```
 
 En el caso de /dev/sde1 cuenta con data, por lo que movemos esa información a /dev/sdf con pvmove.
 ```
-# pvs | grep vgdata
+[root@server ~]# pvs | grep vgdata
   /dev/sde1  vgdata lvm2 a--  928.00m 480.00m
   /dev/sdf   vgdata lvm2 a--   <4.97g  <4.97g
 ```
 ```
-# pvmove /dev/sde1 /dev/sdf 
+[root@server ~]# pvmove /dev/sde1 /dev/sdf 
   /dev/sde1: Moved: 7.14%
   /dev/sde1: Moved: 50.00%
   /dev/sde1: Moved: 100.00%
@@ -454,12 +454,12 @@ En el caso de /dev/sde1 cuenta con data, por lo que movemos esa información a /
 Ahora podemos retirar /dev/sde1
 
 ```
-# pvs | grep vgdata
+[root@server ~]# pvs | grep vgdata
   /dev/sde1  vgdata lvm2 a--  928.00m 928.00m
   /dev/sdf   vgdata lvm2 a--   <4.97g   4.53g
 ```
 ```
-# vgreduce vgdata /dev/sde1 
+[root@server ~]# vgreduce vgdata /dev/sde1 
   Removed "/dev/sde1" from volume group "vgdata"
 ```
 
@@ -470,27 +470,27 @@ Para extender volúmenes lógicos el procedimiento puede variar según el format
 
 Verificar el espacio utilizado y el espacio disponible
 ```
-# df -h | grep lvdata
+[root@server ~]# df -h | grep lvdata
 /dev/mapper/vgdata-lvdata01  204M   20M  169M  11% /lvdata01
 /dev/mapper/vgdata-lvdata02  219M   35M  185M  16% /lvdata02
 ```
 
 ```
-# vgs vgdata
+[root@server ~]# vgs vgdata
   VG     #PV #LV #SN Attr   VSize  VFree
   vgdata   1   2   0 wz--n- <4.97g 4.53g
 ```
 
 Extender el volumen logico lvdata01 formato ext4
 ```
-# lvextend -L 500M /dev/vgdata/lvdata01 
+[root@server ~]# lvextend -L 500M /dev/vgdata/lvdata01 
   Rounding size to boundary between physical extents: 512.00 MiB.
   Size of logical volume vgdata/lvdata01 changed from 224.00 MiB (7 extents) to 512.00 MiB (16 extents).
   Logical volume vgdata/lvdata01 successfully resized.
 ```
 
 ```
-# resize2fs -p /dev/vgdata/lvdata01 
+[root@server ~]# resize2fs -p /dev/vgdata/lvdata01 
 resize2fs 1.46.5 (30-Dec-2021)
 Filesystem at /dev/vgdata/lvdata01 is mounted on /lvdata01; on-line resizing required
 old_desc_blocks = 2, new_desc_blocks = 4
@@ -498,7 +498,7 @@ The filesystem on /dev/vgdata/lvdata01 is now 524288 (1k) blocks long.
 ```
 
 ```
-# df -h | grep lvdata
+[root@server ~]# df -h | grep lvdata
 /dev/mapper/vgdata-lvdata01  474M   20M  427M   5% /lvdata01
 /dev/mapper/vgdata-lvdata02  219M   35M  185M  16% /lvdata02
 ```
@@ -506,26 +506,26 @@ The filesystem on /dev/vgdata/lvdata01 is now 524288 (1k) blocks long.
 **Para XFS el procedimiento sobre lvdata02 es:**
 Verificar el espacio utilizado y el espacio disponible
 ```
-# df -h | grep lvdata
+[root@server ~]# df -h | grep lvdata
 /dev/mapper/vgdata-lvdata01  474M   20M  427M   5% /lvdata01
 /dev/mapper/vgdata-lvdata02  219M   35M  185M  16% /lvdata02
 ```
 
 ```
-# vgs vgdata
+[root@server ~]# vgs vgdata
   VG     #PV #LV #SN Attr   VSize  VFree
   vgdata   1   2   0 wz--n- <4.97g 4.25g
 ```
 
 Extender el volumen logico lvdata02 formato xfs
 ```
-# lvextend -l 16 /dev/vgdata/lvdata02
+[root@server ~]# lvextend -l 16 /dev/vgdata/lvdata02
   Size of logical volume vgdata/lvdata02 changed from 224.00 MiB (7 extents) to 512.00 MiB (16 extents).
   Logical volume vgdata/lvdata02 successfully resized.
 ```
 
 ```
-# xfs_growfs /dev/vgdata/lvdata02 
+[root@server ~]# xfs_growfs /dev/vgdata/lvdata02 
 meta-data=/dev/mapper/vgdata-lvdata02 isize=512    agcount=4, agsize=14336 blks
          =                       sectsz=512   attr=2, projid32bit=1
          =                       crc=1        finobt=1, sparse=1, rmapbt=0
@@ -540,29 +540,29 @@ data blocks changed from 57344 to 131072
 ```
 
 ```
-# df -h | grep lvdata
+[root@server ~]# df -h | grep lvdata
 /dev/mapper/vgdata-lvdata01  474M   20M  427M   5% /lvdata01
 /dev/mapper/vgdata-lvdata02  507M   37M  470M   8% /lvdata02
 ```
 
 ### Reducir volúmenes lógicos
-Solo es posible reducir volúmenes lógicos que hayan utilizado el formato de archivos ext4 o extN. Volumenes logicos que hayan sido particionados con xfs no pueden ser reduicidos por lvm, ya que xfs esta pensado como formato de archivos para particiones grandes.
+Solo es posible reducir volúmenes lógicos que hayan utilizado el formato de archivos ext4 o extN. Volumenes logicos que hayan sido particionados con xfs no pueden ser reducidos por lvm, ya que xfs esta pensado como formato de archivos para particiones grandes.
 
 **Para EXT4 el procedimiento sobre lvdata01 es:**
 
 Verificar el espacio utilizado y el espacio disponible
 ```
-# df -h | grep lvdata
+[root@server ~]# df -h | grep lvdata
 /dev/mapper/vgdata-lvdata01  204M   20M  169M  11% /lvdata01
 /dev/mapper/vgdata-lvdata02  219M   35M  185M  16% /lvdata02
 ```
 
 Reducir el volumen logico lvdata01 formato ext4, ejecutar estos pasos en orden, ya que es un proceso muy sensible y de ejecutarlo mal puede corromper la data.
 ```
-# umount /lvdata01
+[root@server ~]# umount /lvdata01
 ```
 ```
-# fsck -f /dev/vgdata/lvdata01 
+[root@server ~]# fsck -f /dev/vgdata/lvdata01 
 fsck from util-linux 2.37.4
 e2fsck 1.46.5 (30-Dec-2021)
 Pass 1: Checking inodes, blocks, and sizes
@@ -574,7 +574,7 @@ lvdata01: 928/131072 files (0.2% non-contiguous), 59709/524288 blocks
 ```
 
 ```
-# resize2fs -p /dev/vgdata/lvdata01 320M
+[root@server ~]# resize2fs -p /dev/vgdata/lvdata01 320M
 resize2fs 1.46.5 (30-Dec-2021)
 Resizing the filesystem on /dev/vgdata/lvdata01 to 327680 (1k) blocks.
 Begin pass 3 (max = 64)
@@ -583,7 +583,7 @@ The filesystem on /dev/vgdata/lvdata01 is now 327680 (1k) blocks long.
 ```
 
 ```
-# lvreduce -L 320M /dev/vgdata/lvdata01 
+[root@server ~]# lvreduce -L 320M /dev/vgdata/lvdata01 
   WARNING: Reducing active logical volume to 320.00 MiB.
   THIS MAY DESTROY YOUR DATA (filesystem etc.)
 Do you really want to reduce vgdata/lvdata01? [y/n]: y
@@ -592,11 +592,11 @@ Do you really want to reduce vgdata/lvdata01? [y/n]: y
 ```
 
 ```
-# mount -a
+[root@server ~]# mount -a
 ```
 
 ```
-# df -h | sort | grep lvdata
+[root@server ~]# df -h | sort | grep lvdata
 /dev/mapper/vgdata-lvdata01  294M   20M  256M   8% /lvdata01
 /dev/mapper/vgdata-lvdata02  507M   37M  470M   8% /lvdata02
 ```
@@ -633,21 +633,21 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 
 Creando las particiones con parted
 ```
-# parted /dev/sde mklabel gpt mkpart lvdata01 ext4 1M 1001M
+[root@server ~]# parted /dev/sde mklabel gpt mkpart lvdata01 ext4 1M 1001M
 ```
 ```
-# parted /dev/sde mkpart lvdata02 xfs 1001M 2002M
+[root@server ~]# parted /dev/sde mkpart lvdata02 xfs 1001M 2002M
 ```
 ```
-# parted /dev/sde set 1 lvm on
+[root@server ~]# parted /dev/sde set 1 lvm on
 ```
 ```
-# parted /dev/sde set 2 lvm on
+[root@server ~]# parted /dev/sde set 2 lvm on
 ```
 
 Verificar que las particiones se han creado de manera satisfactoria
 ```
-# parted -l | grep -A 9 /dev/sde
+[root@server ~]# parted -l | grep -A 9 /dev/sde
 Error: /dev/sdf: unrecognised disk label
 Disk /dev/sde: 5369MB
 Sector size (logical/physical): 512B/512B
@@ -662,12 +662,12 @@ Number  Start   End     Size    File system  Name      Flags
 2. Crear un **volumen de grupo** llamado **vgdata** que tendrá los volúmenes físicos /dev/sde1 y /dev/sde2**, el tamaño debe ser de **32M**.
 
 ```
-# pvcreate /dev/sde1 /dev/sde2 
+[root@server ~]# pvcreate /dev/sde1 /dev/sde2 
   Physical volume "/dev/sde1" successfully created.
   Physical volume "/dev/sde2" successfully created.
 ```
 ```
-# vgcreate vgdata /dev/sde1 /dev/sde2 -s 32M
+[root@server ~]# vgcreate vgdata /dev/sde1 /dev/sde2 -s 32M
   Volume group "vgdata" successfully created
 ```
 
@@ -675,30 +675,30 @@ Number  Start   End     Size    File system  Name      Flags
 
 Crear volúmenes lógicos
 ```
-# lvcreate -L 224M -n lvdata01 vgdata
+[root@server ~]# lvcreate -L 224M -n lvdata01 vgdata
 ```
 ```
-# lvcreate -L 224M -n lvdata02 vgdata
+[root@server ~]# lvcreate -L 224M -n lvdata02 vgdata
 ```
 
 Formatear volúmenes logicos
 ```
-# mkfs.ext4 /dev/vgdata/lvdata01 -L lvdata01
+[root@server ~]# mkfs.ext4 /dev/vgdata/lvdata01 -L lvdata01
 ```
 ```
-# mkfs.xfs /dev/vgdata/lvdata02 -L lvdata02
+[root@server ~]# mkfs.xfs /dev/vgdata/lvdata02 -L lvdata02
 ```
 
 Crear puntos de montaje
 ```
-# mkdir -pv /lvdata0{1..2}
+[root@server ~]# mkdir -pv /lvdata0{1..2}
 mkdir: created directory '/lvdata01'
 mkdir: created directory '/lvdata02'
 ```
 
 Registrar las particiones en /etc/fstab
 ```
-# blkid | sort | grep lvdata
+[root@server ~]# blkid | sort | grep lvdata
 /dev/mapper/vgdata-lvdata01: LABEL="lvdata01" UUID="360c2f62-cee4-4283-a085-5e4503f4bdd7" TYPE="ext4"
 /dev/mapper/vgdata-lvdata02: LABEL="lvdata02" UUID="481549dc-26ce-498c-ad32-077ff1bfdc69" TYPE="xfs"
 ```
@@ -712,30 +712,30 @@ UUID=481549dc-26ce-498c-ad32-077ff1bfdc69 /lvdata02 xfs defaults 0 0
 ```
 
 ```
-# mount -a
+[root@server ~]# mount -a
 ```
 
 ```
-# df -h | grep lvdata
+[root@server ~]# df -h | grep lvdata
 /dev/mapper/vgdata-lvdata01  204M   14K  189M   1% /lvdata01
 /dev/mapper/vgdata-lvdata02  219M   13M  206M   6% /lvdata02
 ```
 
 ```
-# cp -r /etc/ /lvdata01
+[root@server ~]# cp -r /etc/ /lvdata01
 ```
 ```
-# cp -r /etc/ /lvdata02
+[root@server ~]# cp -r /etc/ /lvdata02
 ```
 
 4. Extender el volumen de grupo **vgdata** adicionando el volumen físico con el disco **/dev/sdf**
 
 ```
-# pvcreate /dev/sdf 
+[root@server ~]# pvcreate /dev/sdf 
   Physical volume "/dev/sdf" successfully created.
 ```
 ```
-# vgextend vgdata /dev/sdf 
+[root@server ~]# vgextend vgdata /dev/sdf 
   Volume group "vgdata" successfully extended
 ```
 
@@ -743,49 +743,49 @@ UUID=481549dc-26ce-498c-ad32-077ff1bfdc69 /lvdata02 xfs defaults 0 0
 
 Revisar si los volumenes fisicos estan libre o si tiene que mover informacion
 ```
-# pvs | grep vgdata
+[root@server ~]# pvs | grep vgdata
   /dev/sde1  vgdata lvm2 a--  928.00m 480.00m
   /dev/sde2  vgdata lvm2 a--  928.00m 928.00m
   /dev/sdf   vgdata lvm2 a--   <4.97g  <4.97g
 ```
 
 ```
-# vgreduce vgdata /dev/sde2 
+[root@server ~]# vgreduce vgdata /dev/sde2 
   Removed "/dev/sde2" from volume group "vgdata"
 ```
 ```
-# pvs | grep vgdata
+[root@server ~]# pvs | grep vgdata
   /dev/sde1  vgdata lvm2 a--  928.00m 480.00m
   /dev/sdf   vgdata lvm2 a--   <4.97g  <4.97g
 ```
 
 ```
-# pvmove /dev/sde1 /dev/sdf 
+[root@server ~]# pvmove /dev/sde1 /dev/sdf 
   /dev/sde1: Moved: 21.43%
   /dev/sde1: Moved: 50.00%
   /dev/sde1: Moved: 100.00%
 ```
 
 ```
-# pvs | grep vgdata
+[root@server ~]# pvs | grep vgdata
   /dev/sde1  vgdata lvm2 a--  928.00m 928.00m
   /dev/sdf   vgdata lvm2 a--   <4.97g   4.53g
 ```
 
 ```
-# vgreduce vgdata /dev/sde1 
+[root@server ~]# vgreduce vgdata /dev/sde1 
   Removed "/dev/sde1" from volume group "vgdata"
 ```
 
 6. Extender el volumen lógico **lvdata01** de tipo **ext4** de **224M** a **512M**
 ```
-# lvextend -L 512M /dev/vgdata/lvdata01 
+[root@server ~]# lvextend -L 512M /dev/vgdata/lvdata01 
   Size of logical volume vgdata/lvdata01 changed from 224.00 MiB (7 extents) to 512.00 MiB (16 extents).
   Logical volume vgdata/lvdata01 successfully resized.
 ```
 
 ```
-# resize2fs -p /dev/vgdata/lvdata01 
+[root@server ~]# resize2fs -p /dev/vgdata/lvdata01 
 resize2fs 1.46.5 (30-Dec-2021)
 Filesystem at /dev/vgdata/lvdata01 is mounted on /lvdata01; on-line resizing required
 old_desc_blocks = 2, new_desc_blocks = 4
@@ -793,7 +793,7 @@ The filesystem on /dev/vgdata/lvdata01 is now 524288 (1k) blocks long.
 ```
 
 ```
-# df -h | grep lvdata
+[root@server ~]# df -h | grep lvdata
 /dev/mapper/vgdata-lvdata01  474M   20M  427M   5% /lvdata01
 /dev/mapper/vgdata-lvdata02  219M   35M  185M  16% /lvdata02
 ```
@@ -801,13 +801,13 @@ The filesystem on /dev/vgdata/lvdata01 is now 524288 (1k) blocks long.
 7. Extender el volumen lógico **lvdata02** de tipo **xfs** de **224M** a **512M**
 
 ```
-# lvextend -L 512M /dev/vgdata/lvdata02 
+[root@server ~]# lvextend -L 512M /dev/vgdata/lvdata02 
   Size of logical volume vgdata/lvdata02 changed from 224.00 MiB (7 extents) to 512.00 MiB (16 extents).
   Logical volume vgdata/lvdata02 successfully resized.
 ```
 
 ```
-# xfs_growfs /dev/vgdata/lvdata02 
+[root@server ~]# xfs_growfs /dev/vgdata/lvdata02 
 meta-data=/dev/mapper/vgdata-lvdata02 isize=512    agcount=4, agsize=14336 blks
          =                       sectsz=512   attr=2, projid32bit=1
          =                       crc=1        finobt=1, sparse=1, rmapbt=0
@@ -822,7 +822,7 @@ data blocks changed from 57344 to 131072
 ```
 
 ```
-# df -h | grep lvdata
+[root@server ~]# df -h | grep lvdata
 /dev/mapper/vgdata-lvdata01  474M   20M  427M   5% /lvdata01
 /dev/mapper/vgdata-lvdata02  507M   37M  470M   8% /lvdata02
 ```
@@ -830,11 +830,11 @@ data blocks changed from 57344 to 131072
 8. Reducir el volumen lógico **lvdata01** de tipo **ext4** de **512** a **320M**
 
 ```
-# umount /lvdata01
+[root@server ~]# umount /lvdata01
 ```
 
 ```
-# fsck -f /dev/vgdata/lvdata01 
+[root@server ~]# fsck -f /dev/vgdata/lvdata01 
 fsck from util-linux 2.37.4
 e2fsck 1.46.5 (30-Dec-2021)
 Pass 1: Checking inodes, blocks, and sizes
@@ -846,7 +846,7 @@ lvdata01: 942/131072 files (0.2% non-contiguous), 59741/524288 blocks
 ```
 
 ```
-# resize2fs -p /dev/vgdata/lvdata01 320M
+[root@server ~]# resize2fs -p /dev/vgdata/lvdata01 320M
 resize2fs 1.46.5 (30-Dec-2021)
 Resizing the filesystem on /dev/vgdata/lvdata01 to 327680 (1k) blocks.
 Begin pass 3 (max = 64)
@@ -855,7 +855,7 @@ The filesystem on /dev/vgdata/lvdata01 is now 327680 (1k) blocks long.
 ```
 
 ```
-# lvreduce -L 320M /dev/vgdata/lvdata01 
+[root@server ~]# lvreduce -L 320M /dev/vgdata/lvdata01 
   WARNING: Reducing active logical volume to 320.00 MiB.
   THIS MAY DESTROY YOUR DATA (filesystem etc.)
 Do you really want to reduce vgdata/lvdata01? [y/n]: y
@@ -864,11 +864,11 @@ Do you really want to reduce vgdata/lvdata01? [y/n]: y
 ```
 
 ```
-# mount -a
+[root@server ~]# mount -a
 ```
 
 ```
-# df -h | sort | grep lvdata
+[root@server ~]# df -h | sort | grep lvdata
 /dev/mapper/vgdata-lvdata01  294M   20M  256M   8% /lvdata01
 /dev/mapper/vgdata-lvdata02  507M   37M  470M   8% /lvdata02
 ```
