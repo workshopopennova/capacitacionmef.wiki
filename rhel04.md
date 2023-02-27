@@ -339,7 +339,7 @@ En el siguiente laboratorio tendrá que realizar las siguientes operaciones:
 1. Ubicar archivos que tengan la palabra sshd en todo el sistema.
 2. Ubicar archivos que tengan la palabra networkmanager.conf y que ignoren el case-sensitive.
 3. Ubicar dentro de /dev los dispositivos de tipo bloque.
-4. Ubicar los archivos que le pertenecen al usuario nova.
+4. Ubicar los archivos que le pertenecen al usuario student.
 5. Ubicar en /etc los archivos que tengan la extensión .repo.
 6. Crear un respaldo con tar del directorio /etc el formato de compresión utilizado sera xz. El respaldo deberá ser guardado en /root.
 7. Crear un sosreport para atención del caso de soporte 1000203040. Una vez creado desempaquetar e inspeccionar.
@@ -387,12 +387,12 @@ Solución:
 ```
 4. Ubicar los archivos que le pertenecen al usuario nova.
 ```
-[root@server ~]# find / -user nova 2> /dev/null
-/var/spool/mail/nova
-/home/nova
-/home/nova/.bash_logout
-/home/nova/.bash_profile
-/home/nova/.bashrc 
+[root@server ~]# find / -user student 2> /dev/null
+/var/spool/mail/student
+/home/student
+/home/student/.bash_logout
+/home/student/.bash_profile
+/home/student/.bashrc 
 ```
 5. Ubicar en /etc los archivos que tengan la extensión .repo.
 ```
