@@ -605,13 +605,13 @@ Solución:
 ```
 [rhel91-BaseOS]
 name=RHEL91 BaseOS Local Repository
-baseurl=ftp:///192.168.100.203/rhel91/BaseOS
+baseurl=ftp://192.168.100.203/rhel91/BaseOS
 enabled=1
 gpgecheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
 [rhel91-AppStream]
 name=RHEL91 AppStream Local Repository
-baseurl=ftp:///192.168.100.203/rhel91/AppStream
+baseurl=ftp://192.168.100.203/rhel91/AppStream
 enabled=1
 gpgecheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
