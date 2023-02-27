@@ -385,7 +385,7 @@ Solución:
 /dev/sda1
 /dev/sda
 ```
-4. Ubicar los archivos que le pertenecen al usuario nova.
+4. Ubicar los archivos que le pertenecen al usuario student.
 ```
 [root@server ~]# find / -user student 2> /dev/null
 /var/spool/mail/student
