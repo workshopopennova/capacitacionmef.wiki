@@ -395,7 +395,7 @@ Nota: El password para todos los usuarios deberá ser ``redhat`` y deberán cons
    - Cantidad Máxima de dias = 60
    - Periodo de alerta = 10
    - Periodo de inactividad = 7
-   - Expiración = 2021-12-31
+   - Expiración = 2023-12-31
 
 Solución:
 
@@ -453,7 +453,7 @@ Solución:
    - Cantidad Máxima de dias = 60
    - Periodo de alerta = 10
    - Periodo de inactividad = 7
-   - Expiración = 2021-12-31
+   - Expiración = 2023-12-31
 ```
 [root@server ~]# chage -m 2 -M 60 -W 10 -I 7 -E 2023-12-31 jonas
 [root@server ~]# chage -m 2 -M 60 -W 10 -I 7 -E 2023-12-31 martha
