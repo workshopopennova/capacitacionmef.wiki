@@ -405,7 +405,7 @@ Ejemplos:
 Last login: Sun Feb  7 14:08:39 -05 2021 on pts/0
 [pedro@server ~]$ umask
 0022
-[pedro@server ~]$ echo "umask 0022" >> ~/.bashrc
+[pedro@server ~]$ echo "umask 0024" >> ~/.bashrc
 [pedro@server ~]$ cat ~/.bashrc
 # .bashrc
 
