@@ -494,7 +494,7 @@ Con el perfil creado listamos los perfiles disponibles
 
 Antes de aplicar el nuevo perfil verificamos el valor del parámetro de sysctl kernel.sysrq
 ```
-[root@server ~]# sysctl -a | grep sysrq`
+[root@server ~]# sysctl -a | grep sysrq
 ```
 
 Aplicamos el perfil creado
