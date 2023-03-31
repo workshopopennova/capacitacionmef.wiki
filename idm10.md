@@ -8,7 +8,7 @@
 
 
 <br><strong>Cree los siguientes usuarios y grupos de usuarios:</strong>
-<br>Cree al menos 7 usuarios personales de la forma Nombre.Apellido
+<br>Cree al menos 8 usuarios personales de la forma Nombre.Apellido
 <br>Los 8 usuarios deberán ser de ID consecutivo y con el shell /bin/bash
 <br>Aplique a un usuario la autenticación del modo Password+OTP
 <br>Cree el grupo redes y agregue 2 de sus usuarios en ese grupo
