@@ -9,12 +9,13 @@
 
 <br><strong>Cree los siguientes usuarios y grupos de usuarios:</strong>
 <br>Cree al menos 7 usuarios personales de la forma Nombre.Apellido
-<br>Los 7 usuarios deberán ser de ID consecutivo y con el shell /bin/bash
+<br>Los 8 usuarios deberán ser de ID consecutivo y con el shell /bin/bash
 <br>Aplique a un usuario la autenticación del modo Password+OTP
 <br>Cree el grupo redes y agregue 2 de sus usuarios en ese grupo
 <br>Cree el grupo almacenamiento y agregue 2 de sus usuarios en ese grupo
 <br>Cree el grupo aplicaciones y agregue 2 de sus usuarios en ese grupo
 <br>Cree el grupo soporte y agregue a los 7 usuarios en ese grupo
+<br>Reserve un usuario para el servicio ftp implementado mas adelante
 <br><a href="idm03">- Apóyese en la siguiente documentación</a>
 
 
