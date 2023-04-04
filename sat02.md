@@ -1,4 +1,5 @@
 <h1>Entendimiento y visualización del proceso de instalación</h1>
+<p align="left"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/sat/sat100.png?raw=true"></p>
 <p>
 <strong>Meta:</strong>
 <br>- Entender el proceso de instalación de la solución Red Hat Satellite así como el diseño sugerido para una correcta implementación.
