@@ -25,3 +25,4 @@ El Instructor realizara un Tour por access.redhat.com
 Cada participante podrá explorar la UI de access.redhat.com de manera independiente con la finalidad de reconocer las opciones de la Herramienta.
 Para esto deberán utilizar sus credenciales como clientes Red Hat.
 
+<p><br><a href="sat">volver</a></p>
