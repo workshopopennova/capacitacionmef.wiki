@@ -24,3 +24,5 @@ El Instructor realizara un Tour por la herramienta Red Hat Satellite
 # Laboratorio: Explorando la GUI de Red Hat Satellite.
 Cada participante podrá explorar la GUI de Satellite de manera independiente con la finalidad de reconocer las opciones de la Herramienta.
 Ingresar con su usuario y contraseña de Administrador y explorar las opciones disponibles.
+
+<p><br><a href="sat">volver</a></p>
