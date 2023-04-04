@@ -331,3 +331,5 @@ y darle click al botón **enviar**.
 4. Editar el cliente asignado y seleccionar solamente su rol motd_X y ejecutar el rol respectivo.
 
 5. Validar vía ejecución remota y terminal que el archivo /etc/motd contenga el valor de: **Bienvenido al Workshop Red Hat Satellite! creado por User X**
+
+<p><br><a href="sat">volver</a></p>
