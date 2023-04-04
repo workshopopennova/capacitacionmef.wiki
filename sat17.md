@@ -282,9 +282,5 @@ Intentemos crear una nueva session SSH con el usuario root, en caso de no poder 
 
 Al final del ejercicio, regresar el permitrootlogin a yes para continuar con los ejercicios posteriores
 
-
-
-
-
 <p><br><a href="sat">volver</a></p>
 
