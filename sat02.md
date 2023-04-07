@@ -683,7 +683,7 @@ Hacer una revision de salud de Red Hat Satellite
 
 <p align="left"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/sat/sat203-12.png?raw=true"width="800" height="400"></p>
 
-<p align="left"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/sat/sat204-2.png?raw=true"width="800" height="400"></p>
+<p align="left"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/images/sat/sat204-3.png?raw=true"width="800" height="400"></p>
 
 **Resetear el password del Administrador**
 Generar una contraseña aleatoria
