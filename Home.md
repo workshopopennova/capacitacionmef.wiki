@@ -15,12 +15,12 @@
 **Grupo 01** 
 | Nombre | Usuarios | Estación| IP Servidor |
 | --- | --- | --- | --- |
-| Willinhton De la Cruz| root,student |  server01 | 192.168.100.11 |
-| Anthony Céspedes | root,student | server02 | 192.168.100.12 | 
-| Yohn Huatuco | root,student | server03 | 192.168.100.13 | 
-| Rolly Villegas | root,student | server04 | 192.168.100.14 | 
-| Edgar Hernández | root,student | server05 | 192.168.100.15 | 
-| Jair Flores | root,student | server06 | 192.168.100.16 | 
+| Willinhton De la Cruz| root|  server01 | 192.168.100.11 |
+| Anthony Céspedes | root| server02 | 192.168.100.12 | 
+| Yohn Huatuco | root| server03 | 192.168.100.13 | 
+| Rolly Villegas | root| server04 | 192.168.100.14 | 
+| Edgar Hernández | root| server05 | 192.168.100.15 | 
+| Jair Flores | root| server06 | 192.168.100.16 | 
 
 
 Nota: Para conectarse a su servidor desde el terminal ejecutar ssh root@server0X, donde X es el numero de su usuario del 1 al 6.
