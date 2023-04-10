@@ -528,7 +528,7 @@ Es buena idea indicar el el archivo /etc/hosts
 
 Instalar paquetes necesarios para su administracion
 ```
-[root@satellite ~]# yum install sos wget git net-tools vim mlocate chrony screen bash-completion selinux-policy -y
+[root@satellite ~]# yum install sos wget git bind-utils net-tools vim mlocate chrony screen bash-completion selinux-policy -y
 [root@satellite ~]# vi /etc/chrony.conf
 server 192.168.100.200 iburst
 [root@satellite ~]# systemctl restart chronyd
@@ -575,7 +575,7 @@ Una vez indicada las credenciales podremos logearnos y accesar al dashboard de s
 
 **Instalar software adicional posterior a la instalacion**
 ```
-[root@satellite ~]# foreman-maintain packages install bind-utils
+[root@satellite ~]# foreman-maintain packages install tree
 ```
 NOTA: Foreman bloquea la instalación post-instalación para evitar que se instalen paquetes que hagan conflicto con satellite, pero si se necesita instalar alguna herramienta para la administración y/o resolución de problemas este lo hará con el comando indicado. Tomar en cuenta que cada instalación hará que satellite valide su integridad por lo que posterior a la instalación el reiniciara los servicios y verificara sus componentes.
 
