@@ -13,14 +13,14 @@
 <br>
 
 **Grupo 02** 
-| Nombre | Usuarios | Estación| IP Servidor | Estación Cliente | IP Cliente |
+| Nombre | Usuario | Estación| IP Servidor | Estación Cliente | IP Cliente |
 | --- | --- | --- | --- |--- | --- |
-| Carlos Rojas | root,student |  server01 | 192.168.100.11 | client01 | 192.168.100.21 |
-| José Romucho | root,student | server02 | 192.168.100.12 | client02 | 192.168.100.22 |
-| Jimmy Quintana | root,student | server03 | 192.168.100.13 | client03 | 192.168.100.23 |
-| Vanessa Melo | root,student | server04 | 192.168.100.14 | client04 | 192.168.100.24 |
-| Marcos Rosales | root,student | server05 | 192.168.100.15 | client05 | 192.168.100.25 |
-| Angel Arrese | root,student | server06 | 192.168.100.16 | client06 | 192.168.100.26 |
+| Carlos Rojas | crojas |  server01 | 192.168.100.11 | client01 | 192.168.100.21 |
+| José Romucho | jromucho | server02 | 192.168.100.12 | client02 | 192.168.100.22 |
+| Jimmy Quintana | jquintana | server03 | 192.168.100.13 | client03 | 192.168.100.23 |
+| Vanessa Melo | vmelo | server04 | 192.168.100.14 | client04 | 192.168.100.24 |
+| Marcos Rosales | mrosales | server05 | 192.168.100.15 | client05 | 192.168.100.25 |
+| Angel Arrese | aarrese | server06 | 192.168.100.16 | client06 | 192.168.100.26 |
 
 
 Nota: Para conectarse a su servidor desde el terminal ejecutar ssh root@server0X, donde X es el numero de su usuario del 1 al 6.
