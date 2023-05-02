@@ -6,8 +6,11 @@
 </p>
 <p>
 <strong>Objetivos:</strong>
-<br>- Implementar aplicaciones via GUI
-<br>- Implementar aplicaciones via CLI
+<br>- Implementar el subsistema lpgging
+<br>- Implementar el subsistema datasource
+<br>- Implementar el subsistema datasource con opciones avanzadas
+<br>- Implementar el subsistema mail
+<br>- Implementar el subsistema web
 </p>
 <p>
 
