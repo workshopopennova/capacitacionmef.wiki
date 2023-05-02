@@ -24,5 +24,6 @@
 | Jair Flores | 06 | 192.168.100.161 | 192.168.100.162 | 192.168.100.163 | 192.168.100.164 |
 
 
-Nota: Para conectarse a su servidor desde el terminal ejecutar ssh root@server0X, donde X es el numero de su usuario del 1 al 6.
+Nota: Para conectarse a su servidor desde el terminal ejecutar ssh root@<IP>
+Todos las claves de root son redhat
 
