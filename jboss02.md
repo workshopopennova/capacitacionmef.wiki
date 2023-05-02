@@ -29,6 +29,17 @@ La documentación de Red Hat sobre los productos JBoss, sugiere cumplir los sigu
 <br>- Reservar un usuario no-root dedicado al servicio jboss
 <br>- Mantener las buenas practicas de seguridad(no desactivar firewall o selinux, no usar chmod 777, etc)
 
+En caso de requerir paquetes del sistema operativo, puede usar el repositorio
+```
+vi /etc/yum.repos.d/rhel.repo
+[rhel]
+name=rhel
+enabled=1
+baseurl=ftp://192.168.100.203/rhel79
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+```
+
 <strong><h3>## Implementar JBoss EAP con el instalador en JAR</h3></strong>
 
 Para resolver este ejercicio, vamos utilizar el servidor jbossX1 con IP 192.168.100.1X1 y cumplimos los requisitos descritos en secciones anteriores
