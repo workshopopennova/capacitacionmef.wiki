@@ -3,7 +3,6 @@
 <h1 align="center">Red Hat Satellite</h1>
 <p align="center">
 <br>Workshop elaborado para el cliente MEF
-  <br><a href="https://www.redhat.com"><strong>Red Hat</strong></a>
   <br>
   <br>
 </p>
