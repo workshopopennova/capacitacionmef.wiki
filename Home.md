@@ -14,14 +14,14 @@
 <br>
 
 **Grupo 02** 
-| Nombre | Usuario | Estación| IP Servidor | Estación Cliente | IP Cliente |
+| Nombre | Usuario | jbossX1| jbossX2 | jbossX3 | jbossX4 |
 | --- | --- | --- | --- |--- | --- |
-| Carlos Rojas | crojas |  server01 | 192.168.100.11 | client01 | 192.168.100.21 |
-| José Romucho | jromucho | server02 | 192.168.100.12 | client02 | 192.168.100.22 |
-| Jimmy Quintana | jquintana | server03 | 192.168.100.13 | client03 | 192.168.100.23 |
-| Vanessa Melo | vmelo | server04 | 192.168.100.14 | client04 | 192.168.100.24 |
-| Marcos Rosales | mrosales | server05 | 192.168.100.15 | client05 | 192.168.100.25 |
-| Angel Arrese | aarrese | server06 | 192.168.100.16 | client06 | 192.168.100.26 |
+| Willinhton De la Cruz | 01 |  192.168.100.111| 192.168.100.112 | 192.168.100.113 | 192.168.100.114 |
+| Anthony Céspedes | 02 | 192.168.100.121 | 192.168.100.122 | 192.168.100.123 | 192.168.100.124 |
+| Yohn Huatuco | 03 | 192.168.100.131 | 192.168.100.132 | 192.168.100.133 | 192.168.100.134 |
+| Rolly Villegas | 04 | 192.168.100.141 | 192.168.100.142 | 192.168.100.143 | 192.168.100.144 |
+| Edgar Hernández | 05 | 192.168.100.151 | 192.168.100.152 | 192.168.100.153 | 192.168.100.154 |
+| Jair Flores | 06 | 192.168.100.161 | 192.168.100.162 | 192.168.100.163 | 192.168.100.164 |
 
 
 Nota: Para conectarse a su servidor desde el terminal ejecutar ssh root@server0X, donde X es el numero de su usuario del 1 al 6.
