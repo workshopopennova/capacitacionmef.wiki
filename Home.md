@@ -13,7 +13,7 @@
 
 <br>
 
-**Grupo 02** 
+**Grupo 01** 
 | Nombre | Usuario | jbossX1| jbossX2 | jbossX3 | jbossX4 |
 | --- | --- | --- | --- |--- | --- |
 | Willinhton De la Cruz | 01 |  192.168.100.111| 192.168.100.112 | 192.168.100.113 | 192.168.100.114 |
