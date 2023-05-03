@@ -29,6 +29,7 @@ Antes de realizar cualquier operación, hacemos un respaldo temporal de nuestra 
 De forma predeterminada, todas las entradas de registro de JBoss EAP se escriben en el server.log. La ubicación de este archivo depende de su modo operativo.
 
 STANDALONE :EAP_HOME/standalone/log/server.log
+
 DOMAIN :EAP_HOME/domain/servers/SERVER_NAME/log/server.log
 
 
