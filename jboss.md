@@ -16,7 +16,7 @@ Manual de procedimientos del workshop de la solución Red Hat JBoss Enterprise A
 <br><a href="jboss02">- Entendimiento y visualización del proceso de instalación</a>
 <br><a href="jboss03">- Configuración de aplicaciones</a>
 <br><a href="jboss04">- Configuración de subsistemas básicos</a>
-<br>Gestión de usuarios, roles y grupos
+<br><a href="jboss05">Gestión de usuarios, roles y grupos</a>
 <br>Aseguramiento de plataforma
 <br>Configuración de subsistemas avanzados
 <br>Configuración de JBoss en modo domain y cluster de alta disponibilidad
