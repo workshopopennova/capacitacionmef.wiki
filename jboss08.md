@@ -433,8 +433,10 @@ Reiniciamos el servidor y verificamos el cluster
 
 Tenemos un cluster funcional sin embargo podemos actualizarlo aplicando parches sucesivos para corregir errores en el sistema, empesamos realizando un respaldo de toda la instalacion
 Como root en los 3 servidores ejecutamos
+```
 # cd /opt
 # tar -czvf jboss-eap-bk001.tar.gz jboss-eap/
+```
 
 Empesando con el master, obtenemos desde el servidor del salon los parches de jboss 7.4 en la ruta ftp://192.168.100.203/jboss/parches_74, vamos a la seccion de PATCHING, seleccionamos el domain controller y aplicamos un nuevo parche
 <p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss117.png?raw=true"></p>
