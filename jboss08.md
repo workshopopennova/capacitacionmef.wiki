@@ -847,76 +847,12 @@ Reiniciar el servicio
 
 Verificar la disponibilidad de las aplicaciones en alta disponibilidad
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <h3><strong>Laboratorio</strong></h3>
-<br>En su sistema jbossX2 donde X es su numero de alumno:
-<br>- Despliegue el proyecto sample.war via CLI
-<br>- Despliegue el proyecto calendar.war via GUI
-<br>
+<br>Despliegue el jboss en modo cluster acorde a lo revisado en clase, despliegue aplicaciones
+<br>- Respalde su plataforma
+<br>- Implemente el balanceador con mod_cluster
+<br>- Restaure su plataforma
+<br>- Implemente el balanceador con mod_jk
 
 
 <p><br><a href="jboss">volver</a></p>
