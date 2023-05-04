@@ -312,6 +312,130 @@ success
 Podemos reiniciar el sistema y verificar el inicio automatico de servicios, verificamos en la consola del master la disponibilidad del nuevo servidor en la seccion RUNTIME > HOSTS
 <p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss115.png?raw=true"></p>
 
+Repetimos el proceso anterior ahora con el server jbossX3
+```
+[jboss-eap@jboss83 ~]$ cd domain/configuration/
+[jboss-eap@jboss83 configuration]$ cat host-slave.xml > host.xml
+[jboss-eap@jboss83 configuration]$ vi host.xml
+```
+
+Cambiamos
+```
+<host xmlns="urn:jboss:domain:16.0">
+```
+
+Por
+``` 
+<host xmlns="urn:jboss:domain:16.0" name="jboss83">
+```
+
+Cambiamos
+```
+    <interfaces>
+        <interface name="management">
+            <inet-address value="${jboss.bind.address.management:127.0.0.1}"/>
+        </interface>
+        <interface name="public">
+            <inet-address value="${jboss.bind.address:127.0.0.1}"/>
+        </interface>
+    </interfaces>
+```
+
+Por
+```
+    <interfaces>
+        <interface name="management">
+            <inet-address value="${jboss.bind.address.management:192.168.100.183"/>
+        </interface>
+        <interface name="public">
+            <inet-address value="${jboss.bind.address:192.168.10.183}"/>
+        </interface>
+    </interfaces>
+```
+
+Cambiamos
+```
+    <domain-controller>
+        <remote security-realm="ManagementRealm">
+            <discovery-options>
+                <static-discovery name="primary" protocol="${jboss.domain.master.protocol:remote+http}" host="${jboss.domain.master.address}" port="${jboss.domain.master.port:9990}"/>
+            </discovery-options>
+        </remote>
+    </domain-controller>
+```
+
+Por
+```
+    <domain-controller>
+        <remote security-realm="ManagementRealm" protocol="${jboss.domain.master.protocol:remote+http}" host="192.168.100.181" port="${jboss.domain.master.port:9990}" username="admin" />
+    </domain-controller>
+```
+
+Cambiamos
+```
+        <security-realms>
+            <security-realm name="ManagementRealm">
+                <server-identities>
+                    <secret value="c2xhdmVfdXMzcl9wYXNzd29yZA=="/>
+                </server-identities>
+```
+
+
+Por la clave generada en el jbossX1
+```
+        <security-realms>
+            <security-realm name="ManagementRealm">
+                <server-identities>
+                    <secret value="UGFzc3cwcmQk"/>
+                </server-identities>
+```
+
+Cambiamos el terminal a root y creamos el servicio de jboss
+```
+[root@jboss83 ~]# cp /opt/jboss-eap/bin/init.d/jboss-eap.conf /etc/default/
+[root@jboss83 ~]# cp /opt/jboss-eap/bin/init.d/jboss-eap-rhel.sh /etc/init.d/
+[root@jboss83 ~]# vi /etc/default/jboss-eap.conf
+JBOSS_HOME="/opt/jboss-eap"
+JBOSS_USER=jboss-eap
+JBOSS_MODE=domain
+JBOSS_DOMAIN_CONFIG=domain.xml
+STARTUP_WAIT=60
+SHUTDOWN_WAIT=60
+JBOSS_CONSOLE_LOG="/var/log/jboss-eap/console.log"
+
+[root@jboss83 ~]# chmod +x /etc/init.d/jboss-eap-rhel.sh
+[root@jboss83 ~]# chkconfig --add jboss-eap-rhel.sh
+[root@jboss83 ~]# systemctl daemon-reload
+[root@jboss83 ~]# systemctl enable jboss-eap-rhel.sh
+jboss-eap-rhel.sh.service is not a native service, redirecting to /sbin/chkconfig.
+Executing /sbin/chkconfig jboss-eap-rhel.sh on
+[root@jboss83 ~]# chkconfig jboss-eap-rhel.sh on
+[root@jboss83 ~]# systemctl start jboss-eap-rhel
+[root@jboss83 ~]# systemctl status jboss-eap-rhel
+```
+
+Como la administrabilidad del nodo slave se hace a traves del master, no es necesario abrir los puertos de gestion, solo abrir la conexion entre los demas nodos
+```
+[root@jboss83 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.181" accept'
+success
+[root@jboss83 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.182" accept'
+success
+[root@jboss83 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.183" accept'
+success
+[root@jboss83 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.184" accept'
+success
+[root@jboss83 ~]# firewall-cmd --reload
+success
+```
+
+Reiniciamos el servidor y verificamos el cluster
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss116.png?raw=true"></p>
+
+
+
+
+
+
 
 
 
