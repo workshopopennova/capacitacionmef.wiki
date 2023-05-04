@@ -778,35 +778,36 @@ You are disconnected at the moment. Type 'connect' to connect to the server or '
 Con el servidor depurado, configuramos el modulo mod_jk en lugar del mod_cluster
 
 En el balanceador jbossX4 configuramos
-[root@server04 ~]# cd /opt/rh/jbcs-httpd24/root/etc/httpd/conf.d
-[root@server04 conf.d]# mv workers.properties.sample workers.properties
-[root@server04 conf.d]# vi workers.properties
+```
+[root@jboss84 ~]# cd /opt/rh/jbcs-httpd24/root/etc/httpd/conf.d
+[root@jboss84conf.d]# mv workers.properties.sample workers.properties
+[root@jboss84 conf.d]# vi workers.properties
 worker.list=sample,calendar,status
 
 # desa01
 worker.desa01.port=8109
-worker.desa01.host=192.168.10.142
+worker.desa01.host=192.168.100.182
 worker.desa01.type=ajp13
 worker.desa01.ping_mode=A
 worker.desa01.lbfactor=1
 
 # desa02
 worker.desa02.port=8109
-worker.desa02.host=192.168.10.143
+worker.desa02.host=192.168.100.183
 worker.desa02.type=ajp13
 worker.desa02.ping_mode=A
 worker.desa02.lbfactor=1
 
 # prod01
 worker.prod01.port=8209
-worker.prod01.host=192.168.10.142
+worker.prod01.host=192.168.100.182
 worker.prod01.type=ajp13
 worker.prod01.ping_mode=A
 worker.prod01.lbfactor=1
 
 # prod02
 worker.prod02.port=8209
-worker.prod02.host=192.168.10.143
+worker.prod02.host=192.168.100.183
 worker.prod02.type=ajp13
 worker.prod02.ping_mode=A
 worker.prod02.lbfactor=1
@@ -823,18 +824,26 @@ worker.calendar.sticky_session=1
 
 # Status worker for managing load balancer
 worker.status.type=status
+```
 
 
 Agregar las aplicaciones
-[root@server04 conf.d]# mv mod_jk.conf.sample mod_jk.conf
-[root@server04 conf.d]# vi mod_jk.conf
+```
+[root@jboss84conf.d]# mv mod_jk.conf.sample mod_jk.conf
+[root@jboss84conf.d]# vi mod_jk.conf
 JkMount /sample* sample
 JkMount /calendar* calendar
+```
 
-Comentar la linea #JkMountFile conf.d/uriworkermap.properties
+Comentar la linea 
+```
+#JkMountFile conf.d/uriworkermap.properties
+```
 
 Reiniciar el servicio
-[root@server04 conf.d]# systemctl restart jbcs-httpd24-httpd.service
+```
+[root@jboss84conf.d]# systemctl restart jbcs-httpd24-httpd.service
+```
 
 Verificar la disponibilidad de las aplicaciones en alta disponibilidad
 
