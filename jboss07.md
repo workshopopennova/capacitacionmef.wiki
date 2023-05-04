@@ -20,7 +20,7 @@
 Antes de iniciar la configuracion del subsistema messging busquemos el subsistema en la consola de JBoss, no lo encontrara porque no esta disponible en el perfil estándar, por lo que deberemos cambiar al perfil full, primero hacemos un respaldo de ese perfil
 ```
 [jboss-eap@server02 ~]$ cd standalone/confguration
-[jboss-eap@server02 ~]$ cd cp standalone-full.zml standalone-full-xml.orirg
+[jboss-eap@server02 ~]$ cd cp standalone-full.xml standalone-full-xml.orirg
 ```
 
 Luego cambiamos el archivo de configuracion de standalone.xml a standalone-full.xml y reiniciamos el servicio
