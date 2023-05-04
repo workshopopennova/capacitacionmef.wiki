@@ -143,6 +143,58 @@ Por
 ```
 
 Regresamos al terminal root y configuramos jboss como servicio del sistema operativo
+```
+[root@jboss81 ~]# cp /opt/jboss-eap/bin/init.d/jboss-eap.conf /etc/default/
+[root@jboss81 ~]# cp /opt/jboss-eap/bin/init.d/jboss-eap-rhel.sh /etc/init.d/
+[root@jboss81 ~]# vi /etc/default/jboss-eap.conf
+JBOSS_HOME="/opt/jboss-eap"
+JBOSS_USER=jboss-eap
+JBOSS_MODE=domain
+JBOSS_DOMAIN_CONFIG=domain.xml
+STARTUP_WAIT=60
+SHUTDOWN_WAIT=60
+
+[root@jboss81 ~]# chmod +x /etc/init.d/jboss-eap-rhel.sh
+[root@jboss81 ~]# chkconfig --add jboss-eap-rhel.sh
+[root@jboss81 ~]# systemctl daemon-reload
+[root@jboss81 ~]# systemctl enable jboss-eap-rhel.sh
+jboss-eap-rhel.sh.service is not a native service, redirecting to /sbin/chkconfig.
+Executing /sbin/chkconfig jboss-eap-rhel.sh on
+[root@jboss81 ~]# chkconfig jboss-eap-rhel.sh on
+[root@jboss81 ~]# systemctl start jboss-eap-rhel
+[root@jboss81 ~]# systemctl status jboss-eap-rhel
+```
+
+Abrimos los puertos del firewall
+```
+[root@jboss81 ~]# firewall-cmd --permanent --add-port=9990/tcp
+success
+[root@jboss81 ~]# firewall-cmd --permanent --add-port=9999/tcp
+success
+[root@jboss81 ~]# firewall-cmd --permanent --add-port=8080/tcp
+success
+```
+
+Ademas de los puertos de firewall, podemos crear acceso completo entre los servidores de la infraestructura
+```
+[root@jboss81 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.181" accept'
+success
+[root@jboss81 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.182" accept'
+success
+[root@jboss81 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.183" accept'
+success
+[root@jboss81 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.184" accept'
+success
+[root@jboss81 ~]# firewall-cmd --reload
+success
+```
+
+Reiniciamos el sistema operativo y validamos que el servicio de jboss inicie automaticamente
+```
+[root@jboss81 ~]# init 6
+```
+
+
 
 
 
