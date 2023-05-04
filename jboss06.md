@@ -17,10 +17,7 @@
 
 <strong><h3>## Subsistema Security</h3></strong>
 
-Antes de realizar cualquier operación, hacemos un respaldo temporal de nuestra instancia de jboss
-```
-[jboss-eap@server02 ~]$ tar -czvf standalone_bk01.tar.gz standalone/
-```
+Antes de realizar cualquier operación, restauramos el backup al punto anterior a las integraciones con IDM y AD
 
 Para este ejercicio vamos a reutilizar los recursos del datasource de MySql/MariaDB, específicamente el modulo y driver, por lo que el driver de mysql deberá estar disponible
 <p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss85.png?raw=true"></p>
