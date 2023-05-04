@@ -1,21 +1,38 @@
-<h1>Despliegue de aplicaciones</h1>
+<h1>Implementación del cluster de JBoss</h1>
 
 <p>
 <strong>Meta:</strong>
-<br>Entender el proceso de despliegue de aplicaciones sobre JBoss EAP.
+<br>Desplegar JBoss en modo domain
 </p>
 <p>
 <strong>Objetivos:</strong>
-<br>- Implementar aplicaciones via GUI
-<br>- Implementar aplicaciones via CLI
+<br>- Implementar el cluster de jbossvia GUI
+<br>- Configurar el balanceador de aplicaciones con mod_cluster
+<br>- Configurar el balanceador de aplicaciones con mod_jk
 </p>
 <p>
 
 <strong>Requisitos:</strong>
-<br><strong>- JBoss desplegado</strong>
+<br><strong>- 4 sistemas operativos RHEL</strong>
 </p>
 
-<strong><h3>## Implementar aplicaciones vía CLI</h3></strong>
+<strong><h3>## Implementar el cluster de JBoss EAP<h3></strong>
+
+Con el usuario root onfigure el usuario jboss-eap en los servidores jbossX1, jbossX2 y jbossX3
+```
+# useradd -u 2048 -d /opt/jboss-eap jboss-eap
+# echo redhat |  passwd jboss-eap --stdin
+```
+
+Instale los paquetes necesarios para la instalacion de jboss en los 3 servidores
+```
+# yum install -y java-1.8.0-openjdk.x86_64 wget zip unzip net-tools
+# cd /tmp
+# wget ftp://192.168.100.203/jboss/jboss-eap-7.4.0.zip
+# cd
+```
+
+
 
 Para desplegar aplicaciones aplicaciones vía cli, primero descargamos un proyecto en formato WAR a nuestro servidor jbossX2
 ```
