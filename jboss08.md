@@ -681,6 +681,7 @@ Por default tenemos un app que valida la disponibilidad del cluster, accedemos a
 ```
 [root@jboss84 ~]# yum install -y elinks
 [root@jboss84~]# elinks http://127.0.0.1:6666/mod_cluster_manager
+```
 
 Podemos abrir un navegador y ver directamente las aplicaciones sample y calendar sin especificar puertos de nodos
 
