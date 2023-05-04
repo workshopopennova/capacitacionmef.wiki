@@ -709,8 +709,6 @@ En el balanceador, movemos el archivo mod_cluster a otra ruta para excluirlo del
 [root@jboss84~]# systemctl restart jbcs-httpd24-httpd.service
 ```
 
-Con el servidor depurado, configuramos el modulo mod_jk en lugar del mod_cluster
-
 En las instancias de jboss llamadas desa01 desa02 prod01 prod02 realizamos customizaciones, seleccionamos una instancia
 <p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss140.png?raw=true"></p>
 
@@ -777,6 +775,7 @@ You are disconnected at the moment. Type 'connect' to connect to the server or '
 ```
 
 
+Con el servidor depurado, configuramos el modulo mod_jk en lugar del mod_cluster
 
 En el balanceador jbossX4 configuramos
 [root@server04 ~]# cd /opt/rh/jbcs-httpd24/root/etc/httpd/conf.d
