@@ -194,6 +194,83 @@ Reiniciamos el sistema operativo y validamos que el servicio de jboss inicie aut
 [root@jboss81 ~]# init 6
 ```
 
+Ahora podemos configurar los 2 servidores que funcionaran como slave, primero el servidor jbossX2
+```
+[jboss-eap@jboss82 ~]$ cd domain/configuration/
+[jboss-eap@jboss82 configuration]$ cat host-slave.xml > host.xml
+[jboss-eap@jboss82 configuration]$ vi host.xml
+```
+
+Cambiamos
+```
+<host xmlns="urn:jboss:domain:16.0">
+```
+
+Por
+``` 
+<host xmlns="urn:jboss:domain:16.0" name="jboss82">
+```
+
+Cambiamos
+```
+    <interfaces>
+        <interface name="management">
+            <inet-address value="${jboss.bind.address.management:127.0.0.1}"/>
+        </interface>
+        <interface name="public">
+            <inet-address value="${jboss.bind.address:127.0.0.1}"/>
+        </interface>
+    </interfaces>
+```
+
+Por
+```
+    <interfaces>
+        <interface name="management">
+            <inet-address value="${jboss.bind.address.management:192.168.100.182}"/>
+        </interface>
+        <interface name="public">
+            <inet-address value="${jboss.bind.address:192.168.100.182}"/>
+        </interface>
+    </interfaces>
+```
+
+Cambiamos
+```
+    <domain-controller>
+        <remote security-realm="ManagementRealm">
+            <discovery-options>
+                <static-discovery name="primary" protocol="${jboss.domain.master.protocol:remote+http}" host="${jboss.domain.master.address}" port="${jboss.domain.master.port:9990}"/>
+            </discovery-options>
+        </remote>
+    </domain-controller>
+```
+
+Por
+```
+    <domain-controller>
+        <remote security-realm="ManagementRealm" protocol="${jboss.domain.master.protocol:remote+http}" host="192.168.100.181" port="${jboss.domain.master.port:9990}" username="admin" />
+    </domain-controller>
+```
+
+Cambiamos
+```
+        <security-realms>
+            <security-realm name="ManagementRealm">
+                <server-identities>
+                    <secret value="c2xhdmVfdXMzcl9wYXNzd29yZA=="/>
+                </server-identities>
+```
+
+Por la clave generada en el jbossX1
+```
+        <security-realms>
+            <security-realm name="ManagementRealm">
+                <server-identities>
+                    <secret value="UGFzc3cwcmQk"/>
+                </server-identities>
+```
+
 
 
 
