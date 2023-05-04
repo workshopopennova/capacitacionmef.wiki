@@ -32,6 +32,35 @@ Instale los paquetes necesarios para la instalacion de jboss en los 3 servidores
 # cd
 ```
 
+En cada servidor, cambiamos al usuario jboss-eap y descomprimimos y validamos la instalacion de jboss
+```
+# su - jboss-eap
+$ cd /opt/jboss-eap/
+$ unzip /tmp/jboss-eap-7.4.0.zip
+$ mv jboss-eap-7.4/* .
+$ mv jboss-eap-7.4/.installation/ .
+$ mv jboss-eap-7.4/.well-known/ .
+$ rmdir jboss-eap-7.4/
+$ ll
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 Para desplegar aplicaciones aplicaciones vía cli, primero descargamos un proyecto en formato WAR a nuestro servidor jbossX2
