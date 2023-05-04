@@ -431,6 +431,88 @@ success
 Reiniciamos el servidor y verificamos el cluster
 <p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss116.png?raw=true"></p>
 
+Tenemos un cluster funcional sin embargo podemos actualizarlo aplicando parches sucesivos para corregir errores en el sistema, empesamos realizando un respaldo de toda la instalacion
+Como root en los 3 servidores ejecutamos
+# cd /opt
+# tar -czvf jboss-eap-bk001.tar.gz jboss-eap/
+
+Empesando con el master, obtenemos desde el servidor del salon los parches de jboss 7.4 en la ruta ftp://192.168.100.203/jboss/parches_74, vamos a la seccion de PATCHING, seleccionamos el domain controller y aplicamos un nuevo parche
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss117.png?raw=true"></p>
+
+Seleccionamos el parche de 7.4.1
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss118.png?raw=true"></p>
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss119.png?raw=true"></p>
+
+Esperamos el parche y le damos restart a la instancia
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss120.png?raw=true"></p>
+
+Repetimos el proceso hasta completar los 6 parches disponibles
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss121.png?raw=true"></p>
+
+Repetimos ese mismo proceso pero ahora con los slaves, recuerde realizar un respaldo. Al ser instancias slave que tienen carga de aplicaciones, nos advierte sobre el reinicio
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss122.png?raw=true"></p>
+
+Finalmente debera tener toda la infraestructura con un nivel de parche soportado por Red Hat para mantener el soporte vigente.
+
+Vamos a crear 2 cluster de jboss, para DESA y PROD, con una correspondencia de puertos +100 +200, siendo ambos del perfil HA de alta disponibilidad
+
+Creamos primero el Server-Group de desarrollo
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss123.png?raw=true"></p>
+
+Nombramos el grupo y asignamos el perfil HA
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss124.png?raw=true"></p>
+
+Repetimos el proceso con el grupo de produccion
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss125.png?raw=true"></p>
+
+Agregmos una instancia al grupo de DESA
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss126.png?raw=true"></p>
+
+Nombramos a la primera instancia desa01 con el primer servidor slave y el conteo de puertos +100
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss127.png?raw=true"></p>
+
+Tambien nombramos a la segunda instancia desa02 con el segundo servidor slave y el conteo de puertos +100
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss128.png?raw=true"></p>
+
+Repetimos el proceso con el grupo de produccion
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss129.png?raw=true"></p>
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss130.png?raw=true"></p>
+
+De ser necesario iniciamos las instancias
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss131.png?raw=true"></p>
+
+Revisamos la topologia final del cluster
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss132.png?raw=true"></p>
+
+Podemos realizar customizaciones a nivel de grupo para propiedades del JVM, por ejemplo para desa podemos definir 1024M y para prod 2048
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss133.png?raw=true"></p>
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss134.png?raw=true"></p>
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss135.png?raw=true"></p>
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss136.png?raw=true"></p>
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss137.png?raw=true"></p>
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss138.png?raw=true"></p>
+
+Cuando customizamos un grupo, los integrantes del grupo heredan las propiedades
+
+En la seccion de deployments desplegamos un nuevo proyecto WAR, asignamos el sample.war a DESA y calendar.war a PROD
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss139.png?raw=true"></p>
+
+Si desea validar el acceso al proyecto web directamente desde su navegador, debera agregar la regla de firewall especifica, recuerde que desa +100 y prod +200
+
+firewall-cmd --add-port=8180/tcp
+firewall-cmd --add-port=8280/tcp
+
+Tambien puede usar el navegador elinks desde el jbossX1 sin modificar sus reglas de firewall
+yum install -y elinks
+elinks http://NODO:PUERTO/PROYECTO
+
+En este punto cuenta con 2 cluster de jboss funcionales, sin embargo, solo se clusteriza a nivel de jboss, faltaria agregar un balanceador inteligente a nivel de navegador, para ello usamos el servidor jbossX4 para esta funcion.
+
+Respaldemos la plataforma de jboss en cada nodo(obligatorio en este punto)
+systemctl stop jboss-eap-rhel
+cd /opt
+tar -czvf jboss-eap-domain.tar.gz jboss-eap/
+systemctl start jboss-eap-rhel
 
 
 
