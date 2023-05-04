@@ -521,84 +521,189 @@ tar -czvf jboss-eap-domain.tar.gz jboss-eap/
 systemctl start jboss-eap-rhel
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Para desplegar aplicaciones aplicaciones vía cli, primero descargamos un proyecto en formato WAR a nuestro servidor jbossX2
+Configuramos el cluster de jboss para trabajar con balanceador con el mod_cluster, usando el jboss-cli aplicamos la configuracion, recuerde customizar valores como la IP del balanceador y los nodos
 ```
-[jboss-eap@jboss82 ~]$ cd /tmp
-[jboss-eap@jboss82 tmp]$ wget ftp://192.168.100.203/jboss/sample.war
-100%[===========================================>] 4,606       --.-K/s   in 0s
-[jboss-eap@jboss82 tmp]$ cd
-```
-
-Luego nos conectamos al jboss-cli con la IP de gestión
-```
-[jboss-eap@jboss82 ~]$ bin/jboss-cli.sh
+[root@jboss81 ~]# su - jboss-eap
+Last login: Wed May  3 23:38:04 -05 2023
+[jboss-eap@jboss81 ~]$ jboss-cli.sh
 You are disconnected at the moment. Type 'connect' to connect to the server or 'help' for the list of supported commands.
-[disconnected /] connect 192.168.100.182
-[standalone@192.168.100.182:9990 /] deploy /tmp/sample.war
-[standalone@192.168.100.182:9990 /] deployment-info
-NAME       RUNTIME-NAME PERSISTENT ENABLED STATUS
-sample.war sample.war   true       true    OK
+[disconnected /] connect 192.168.100.181
+[domain@192.168.100.181:9990 /] /profile=ha/subsystem=undertow:write-attribute(name=instance-id,value="${jboss.server.name}")
+{
+    "outcome" => "success",
+    "result" => undefined,
+    "server-groups" => {
+        "DESA" => {"host" => {
+            "jboss82" => {"desa01" => {"response" => {
+                "outcome" => "success",
+                "result" => undefined,
+                "response-headers" => {
+                    "operation-requires-reload" => true,
+                    "process-state" => "reload-required"
+                }
+            }}},
+            "jboss83" => {"desa02" => {"response" => {
+                "outcome" => "success",
+                "result" => undefined,
+                "response-headers" => {
+                    "operation-requires-reload" => true,
+                    "process-state" => "reload-required"
+                }
+            }}}
+        }},
+        "PROD" => {"host" => {
+            "jboss82" => {"prod01" => {"response" => {
+                "outcome" => "success",
+                "result" => undefined,
+                "response-headers" => {
+                    "operation-requires-reload" => true,
+                    "process-state" => "reload-required"
+                }
+            }}},
+            "jboss83" => {"prod02" => {"response" => {
+                "outcome" => "success",
+                "result" => undefined,
+                "response-headers" => {
+                    "operation-requires-reload" => true,
+                    "process-state" => "reload-required"
+                }
+            }}}
+        }}
+    }
+}
+
+/profile=ha/subsystem=modcluster/mod-cluster-config=configuration:write-attribute(name=proxy-list,value="192.168.100.184:6666")
+
+[domain@192.168.100.181:9990 /] reload --host=jboss81
+[domain@192.168.100.181:9990 /] reload --host=jboss82
+[domain@192.168.100.181:9990 /] reload --host=jboss83
 ```
 
-Examinamos el despliegue desde un navegador con el url http://192.168.100.1X2:8080/sample
-
-<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss08.png?raw=true"></p>
-
-<strong><h3>## Implementar aplicaciones vía GUI</h3></strong>
-
-Al igual que el CLI podemos desplegar apps en formato war desde el GUI, en la seccion DEPLOYMENTS > ADD > UPLOAD
-
-<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss09.png?raw=true"></p>
-
-Desde nuestro equipo anydesk, descargamos y seleccionamos el proyecto calendar.war
-
-<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss10.png?raw=true"></p>
-
-Dejamos el proyecto en ENABLED
-
-<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss11.png?raw=true"></p>
-
-Al igual que el proyecto anterior, lo validamos con un navegador en el url http://192.168.100.1X2:8080/calendar
-
-<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss12.png?raw=true"></p>
-
-También podemos verificar los despliegues vía GUI
+Verificamos la configuracion del mod_cluster
 ```
-[standalone@192.168.100.182:9990 /] deployment-info
-NAME         RUNTIME-NAME PERSISTENT ENABLED STATUS
-calendar.war calendar.war true       true    OK
-sample.war   sample.war   true       true    OK
+[domain@192.168.100.181:9990 /] ls /profile=ha/subsystem=modcluster/mod-cluster-config=configuration
+load-provider
+ssl
+advertise=true
+advertise-security-key=undefined
+advertise-socket=modcluster
+auto-enable-contexts=true
+balancer=undefined
+connector=ajp
+excluded-contexts=undefined
+flush-packets=false
+flush-wait=-1
+listener=ajp
+load-balancing-group=undefined
+max-attempts=1
+node-timeout=-1
+ping=10
+proxies=undefined
+proxy-list=192.168.100.184:6666
+proxy-url=/
+session-draining-strategy=DEFAULT
+simple-load-provider=undefined
+smax=-1
+socket-timeout=20
+ssl-context=undefined
+status-interval=10
+sticky-session=true
+sticky-session-force=false
+sticky-session-remove=false
+stop-context-timeout=10
+ttl=-1
+worker-timeout=-1
+dynamic-load-provider={"configuration" => undefined}
 ```
+
+
+Con esto terminamos de configurar los jboss y procedemos a configurar el balanceador jbossX4 usando el terminal como root
+
+Primero editamos el archivo de repositorio para incluir al nuevo repositorio de JBoss Core Services
+```
+[root@jboss84 ~]# vi /etc/yum.repos.d/rhel.repo
+[jbcs]
+name=baseos
+baseurl=ftp://192.168.100.203/jboss/jbcs
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+```
+
+Instalamos el producto jbcs
+```
+[root@jboss84 ~]# yum install -y jbcs-*
+```
+
+Configuramos el servicio para que incluya los nodos slave
+```
+[root@jboss84 ~]# vi /opt/rh/jbcs-httpd24/root/etc/httpd/conf/httpd.conf
+Listen 192.168.100.184:80
+
+[root@jboss84 ~]# vi /opt/rh/jbcs-httpd24/root/etc/httpd/conf.d/ssl.conf
+Listen 192.168.10.144:443
+```
+
+
+
+Modificamos la directiva Require IP a los nodos slave
+```
+[root@jboss84 ~]# vi /opt/rh/jbcs-httpd24/root/etc/httpd/conf.d/mod_cluster.conf
+      Require ip 192.168.100.182
+      Require ip 192.168.100.183
+```
+
+Iniciamos el servicio
+```
+[root@jboss84 ~]# systemctl start jbcs-httpd24-httpd.service
+[root@jboss84 ~]# systemctl enable jbcs-httpd24-httpd.service
+```
+
+Abrimos el puerto de firewall
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <h3><strong>Laboratorio</strong></h3>
 <br>En su sistema jbossX2 donde X es su numero de alumno:
