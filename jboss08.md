@@ -44,6 +44,107 @@ $ rmdir jboss-eap-7.4/
 $ ll
 ```
 
+En este punto los 3 servidores tienen lo necesario para iniciar instancias de jboss, sin embargo, solo el jbossX1 tendra la función de master y los servidores jbossX2 y jbossX3 tendrán la función de slave, primero configuramos el servidor master
+
+Creamos el usuario admin para la gestión del cluste
+```
+[jboss-eap@jboss81 ~]$ bin/add-user.sh
+
+What type of user do you wish to add?
+ a) Management User (mgmt-users.properties)
+ b) Application User (application-users.properties)
+(a): a
+
+Enter the details of the new user to add.
+Using realm 'ManagementRealm' as discovered from the existing property files.
+Username : admin
+User 'admin' already exists and is disabled, would you like to...
+ a) Update the existing user password and roles
+ b) Enable the existing user
+ c) Type a new username
+(a): a
+Password recommendations are listed below. To modify these restrictions edit the add-user.properties configuration file.
+ - The password should be different from the username
+ - The password should not be one of the following restricted values {root, admin, administrator}
+ - The password should contain at least 8 characters, 1 alphabetic character(s), 1 digit(s), 1 non-alphanumeric symbol(s)
+Password : Passw0rd$
+Re-enter Password : Passw0rd$
+What groups do you want this user to belong to? (Please enter a comma separated list, or leave blank for none)[  ]:
+Updated user 'admin' to file '/opt/jboss-eap/standalone/configuration/mgmt-users.properties'
+Updated user 'admin' to file '/opt/jboss-eap/domain/configuration/mgmt-users.properties'
+Updated user 'admin' with groups  to file '/opt/jboss-eap/standalone/configuration/mgmt-groups.properties'
+Updated user 'admin' with groups  to file '/opt/jboss-eap/domain/configuration/mgmt-groups.properties'
+Is this new user going to be used for one AS process to connect to another AS process?
+e.g. for a slave host controller connecting to the master or for a Remoting connection for server to server Jakarta Enterprise Beans calls.
+yes/no? yes
+To represent the user add the following to the server-identities definition <secret value="UGFzc3cwcmQk" />
+```
+
+Copiamos la ultima linea, ya que la necesitamos para la configuración de los slave
+<secret value="UGFzc3cwcmQk" />
+
+Vamos a editar algunas lineas especificas del archivo host.xml, es recomendable hacer un respaldo de ese archivo.
+```
+[jboss-eap@jboss81 ~]$ vi domain/configuration/host.xml
+```
+
+Cambiamos
+```
+<host xmlns="urn:jboss:domain:16.0" name="master">
+```
+Por
+```
+<host xmlns="urn:jboss:domain:16.0" name="jboss81">
+```
+
+Cambiamos
+```
+    <interfaces>
+        <interface name="management">
+            <inet-address value="${jboss.bind.address.management:127.0.0.1}"/>
+        </interface>
+        <interface name="public">
+            <inet-address value="${jboss.bind.address:127.0.0.1}"/>
+        </interface>
+    </interfaces>
+```
+
+Por
+```
+    <interfaces>
+        <interface name="management">
+            <inet-address value="${jboss.bind.address.management:192.168.100.181}"/>
+        </interface>
+        <interface name="public">
+            <inet-address value="${jboss.bind.address:192.168.100.181}"/>
+        </interface>
+    </interfaces>
+```
+
+Cambiamos
+```
+    <servers>
+        <server name="server-one" group="main-server-group"/>
+        <server name="server-two" group="main-server-group" auto-start="true">
+            <jvm name="default"/>
+            <socket-bindings port-offset="150"/>
+        </server>
+        <server name="server-three" group="other-server-group" auto-start="false">
+            <jvm name="default"/>
+            <socket-bindings port-offset="250"/>
+        </server>
+    </servers>
+```
+
+Por
+```
+    <servers>
+    </servers>
+```
+
+Regresamos al terminal root y configuramos jboss como servicio del sistema operativo
+
+
 
 
 
