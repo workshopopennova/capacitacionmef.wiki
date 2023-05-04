@@ -271,6 +271,51 @@ Por la clave generada en el jbossX1
                 </server-identities>
 ```
 
+Cambiamos el terminal a root y creamos el servicio de jboss
+```
+[root@jboss82 ~]# cp /opt/jboss-eap/bin/init.d/jboss-eap.conf /etc/default/
+[root@jboss82 ~]# cp /opt/jboss-eap/bin/init.d/jboss-eap-rhel.sh /etc/init.d/
+[root@jboss82 ~]# vi /etc/default/jboss-eap.conf
+JBOSS_HOME="/opt/jboss-eap"
+JBOSS_USER=jboss-eap
+JBOSS_MODE=domain
+JBOSS_DOMAIN_CONFIG=domain.xml
+STARTUP_WAIT=60
+SHUTDOWN_WAIT=60
+JBOSS_CONSOLE_LOG="/var/log/jboss-eap/console.log"
+
+[root@jboss82 ~]# chmod +x /etc/init.d/jboss-eap-rhel.sh
+[root@jboss82 ~]# chkconfig --add jboss-eap-rhel.sh
+[root@jboss82 ~]# systemctl daemon-reload
+[root@jboss82 ~]# systemctl enable jboss-eap-rhel.sh
+jboss-eap-rhel.sh.service is not a native service, redirecting to /sbin/chkconfig.
+Executing /sbin/chkconfig jboss-eap-rhel.sh on
+[root@jboss82 ~]# chkconfig jboss-eap-rhel.sh on
+[root@jboss82 ~]# systemctl start jboss-eap-rhel
+[root@jboss82 ~]# systemctl status jboss-eap-rhel
+```
+
+Como la administrabilidad del nodo slave se hace a traves del master, no es necesario abrir los puertos de gestion, solo abrir la conexion entre los demas nodos
+```
+[root@jboss82 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.181" accept'
+success
+[root@jboss82 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.182" accept'
+success
+[root@jboss82 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.183" accept'
+success
+[root@jboss82 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.184" accept'
+success
+[root@jboss82 ~]# firewall-cmd --reload
+success
+```
+
+Podemos reiniciar el sistema y verificar el inicio automatico de servicios, verificamos en la consola del master la disponibilidad del nuevo servidor en la seccion RUNTIME > HOSTS
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss09.png?raw=true"></p>
+
+
+
+
+
 
 
 
