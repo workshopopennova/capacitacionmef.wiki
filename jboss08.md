@@ -310,7 +310,7 @@ success
 ```
 
 Podemos reiniciar el sistema y verificar el inicio automatico de servicios, verificamos en la consola del master la disponibilidad del nuevo servidor en la seccion RUNTIME > HOSTS
-<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss09.png?raw=true"></p>
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss115.png?raw=true"></p>
 
 
 
