@@ -500,21 +500,26 @@ En la seccion de deployments desplegamos un nuevo proyecto WAR, asignamos el sam
 <p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss139.png?raw=true"></p>
 
 Si desea validar el acceso al proyecto web directamente desde su navegador, debera agregar la regla de firewall especifica, recuerde que desa +100 y prod +200
-
+```
 firewall-cmd --add-port=8180/tcp
 firewall-cmd --add-port=8280/tcp
+```
 
 Tambien puede usar el navegador elinks desde el jbossX1 sin modificar sus reglas de firewall
+```
 yum install -y elinks
 elinks http://NODO:PUERTO/PROYECTO
+```
 
 En este punto cuenta con 2 cluster de jboss funcionales, sin embargo, solo se clusteriza a nivel de jboss, faltaria agregar un balanceador inteligente a nivel de navegador, para ello usamos el servidor jbossX4 para esta funcion.
 
 Respaldemos la plataforma de jboss en cada nodo(obligatorio en este punto)
+```
 systemctl stop jboss-eap-rhel
 cd /opt
 tar -czvf jboss-eap-domain.tar.gz jboss-eap/
 systemctl start jboss-eap-rhel
+```
 
 
 
