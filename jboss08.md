@@ -661,46 +661,46 @@ Iniciamos el servicio
 
 Abrimos el puerto de firewall
 ```
+[root@jboss84 ~]# firewall-cmd --permanent --add-service=http
+success
+[root@jboss84 ~]# firewall-cmd --permanent --add-service=https
+success
+[root@jboss84 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.181" accept'
+success
+[root@jboss84 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.182" accept'
+success
+[root@jboss84 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.183" accept'
+success
+[root@jboss84 ~]# firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.100.184" accept'
+success
+[root@jboss84 ~]# firewall-cmd --reload
+success
+```
 
+Por default tenemos un app que valida la disponibilidad del cluster, accedemos a el a traves del elinks
+```
+[root@jboss84 ~]# yum install -y elinks
+[root@jboss84~]# elinks http://127.0.0.1:6666/mod_cluster_manager
 
+Podemos abrir un navegador y ver directamente las aplicaciones sample y calendar sin especificar puertos de nodos
 
+Para un mejor testeo del cluster de jboss, use el app cluster-test.war disponible en el ftp del salon
 
+Abra el aplicativo cluster-test y valide en cual nodo esta funcionando, reinicie ese nodo y verifique el comportamiento
 
+Con el cluster verificado con mod_cluster, respaldamos la plataforma completa y restauramos al modo anterior con el usuario root
+```
+# cd /opt/
+# systemctl stop jboss-eap-rhel
+# tar -czvf jboss-eap-mod-cluster.tar.gz jboss-eap/
+```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Borramos la carpeta activa y descomprimimos el respaldo del modo domain sin configuraciones adicionales
+```
+# rm -rf jboss-eap
+# tar -xzvf jboss-eap-domain.tar.gz
+# systemctl start jboss-eap-rhel
+```
 
 
 
