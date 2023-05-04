@@ -20,6 +20,8 @@
 Antes de realizar cualquier operación, hacemos un respaldo temporal de nuestra instancia de jboss
 ```
 [jboss-eap@server02 ~]$ tar -czvf standalone_bk01.tar.gz standalone/
+[jboss-eap@server02 ~]$ cd standalone/configuration
+[jboss-eap@server02 ~]$ cat standalone.xml standalone.xml.bk101
 ```
 
 De forma predeterminada, JBoss trabajo con el método de acceso SIMPLE y no RBAC, incluso podemos ingresar con el usuario admin y vemos que por default el usuario admin o cualquier otro usuario tiene el rol de super user, validamos el rol del usuario admin
@@ -344,7 +346,7 @@ Antes de realizar la integracion con ldap, nos aseguramos de desactivar la funci
 Descartamos la integracion con IDM para empezar de nuevo con una nueva integracion con AD
 ```
 [jboss-eap@jboss82 ~]$ cd standalone/configuration/
-[jboss-eap@jboss82 configuration]$ cat standalone.xml.bk001 > standalone.xml
+[jboss-eap@jboss82 configuration]$ cat standalone.xml.bk101 > standalone.xml
 [jboss-eap@jboss82 configuration]$ systemctl stop jboss-eap-rhel
 ==== AUTHENTICATING FOR org.freedesktop.systemd1.manage-units ===
 Authentication is required to manage system services or units.
