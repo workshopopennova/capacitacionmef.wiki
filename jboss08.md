@@ -703,6 +703,204 @@ Borramos la carpeta activa y descomprimimos el respaldo del modo domain sin conf
 # systemctl start jboss-eap-rhel
 ```
 
+En el balanceador, movemos el archivo mod_cluster a otra ruta para excluirlo del servicio jbcs
+```
+[root@jboss84 ~]# mv /opt/rh/jbcs-httpd24/root/etc/httpd/conf.d/mod_cluster.conf /opt/
+[root@jboss84~]# systemctl restart jbcs-httpd24-httpd.service
+```
+
+Con el servidor depurado, configuramos el modulo mod_jk en lugar del mod_cluster
+
+En las instancias de jboss llamadas desa01 desa02 prod01 prod02 realizamos customizaciones, seleccionamos una instancia
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss140.png?raw=true"></p>
+
+En ystem Properties agregamos una nueva variable
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss141.png?raw=true"></p>
+
+Esta variable llamada jvmRoute debe coincidir con el nombre de la instancia
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss142.png?raw=true"></p>
+
+Repetimos el proceso en todas las instancias
+
+De la misma manera usamos el jboss-cli en el master para actualizar el nombre de instancias
+```
+[jboss-eap@jboss81 ~]$ bin/jboss-cli.sh
+You are disconnected at the moment. Type 'connect' to connect to the server or 'help' for the list of supported commands.
+[disconnected /] connect 192.168.100.181
+[domain@192.168.100.181:9990 /] /profile=ha/subsystem=undertow:write-attribute(name=instance-id,value="${jboss.server.name}")
+{
+    "outcome" => "success",
+    "result" => undefined,
+    "server-groups" => {
+        "DESA" => {"host" => {
+            "server02" => {"desa01" => {"response" => {
+                "outcome" => "success",
+                "result" => undefined,
+                "response-headers" => {
+                    "operation-requires-reload" => true,
+                    "process-state" => "reload-required"
+                }
+            }}},
+            "server03" => {"desa02" => {"response" => {
+                "outcome" => "success",
+                "result" => undefined,
+                "response-headers" => {
+                    "operation-requires-reload" => true,
+                    "process-state" => "reload-required"
+                }
+            }}}
+        }},
+        "PROD" => {"host" => {
+            "server02" => {"prod01" => {"response" => {
+                "outcome" => "success",
+                "result" => undefined,
+                "response-headers" => {
+                    "operation-requires-reload" => true,
+                    "process-state" => "reload-required"
+                }
+            }}},
+            "server03" => {"prod02" => {"response" => {
+                "outcome" => "success",
+                "result" => undefined,
+                "response-headers" => {
+                    "operation-requires-reload" => true,
+                    "process-state" => "reload-required"
+                }
+            }}}
+        }}
+    }
+}
+
+[domain@192.168.100.181:9990 /] reload --host=jboss81
+[domain@192.168.100.181:9990 /] reload --host=jboss82
+[domain@192.168.100.181:9990 /] reload --host=jboss83
+```
+
+
+
+En el balanceador jbossX4 configuramos
+[root@server04 ~]# cd /opt/rh/jbcs-httpd24/root/etc/httpd/conf.d
+[root@server04 conf.d]# mv workers.properties.sample workers.properties
+[root@server04 conf.d]# vi workers.properties
+worker.list=sample,calendar,status
+
+# desa01
+worker.desa01.port=8109
+worker.desa01.host=192.168.10.142
+worker.desa01.type=ajp13
+worker.desa01.ping_mode=A
+worker.desa01.lbfactor=1
+
+# desa02
+worker.desa02.port=8109
+worker.desa02.host=192.168.10.143
+worker.desa02.type=ajp13
+worker.desa02.ping_mode=A
+worker.desa02.lbfactor=1
+
+# prod01
+worker.prod01.port=8209
+worker.prod01.host=192.168.10.142
+worker.prod01.type=ajp13
+worker.prod01.ping_mode=A
+worker.prod01.lbfactor=1
+
+# prod02
+worker.prod02.port=8209
+worker.prod02.host=192.168.10.143
+worker.prod02.type=ajp13
+worker.prod02.ping_mode=A
+worker.prod02.lbfactor=1
+
+# sample
+worker.sample.type=lb
+worker.sample.balance_workers=desa01,desa02
+worker.sample.sticky_session=1
+
+# calendar
+worker.calendar.type=lb
+worker.calendar.balance_workers=prod01,prod02
+worker.calendar.sticky_session=1
+
+# Status worker for managing load balancer
+worker.status.type=status
+
+
+Agregar las aplicaciones
+[root@server04 conf.d]# mv mod_jk.conf.sample mod_jk.conf
+[root@server04 conf.d]# vi mod_jk.conf
+JkMount /sample* sample
+JkMount /calendar* calendar
+
+Comentar la linea #JkMountFile conf.d/uriworkermap.properties
+
+Reiniciar el servicio
+[root@server04 conf.d]# systemctl restart jbcs-httpd24-httpd.service
+
+Verificar la disponibilidad de las aplicaciones en alta disponibilidad
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
