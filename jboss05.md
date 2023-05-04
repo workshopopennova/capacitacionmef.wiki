@@ -216,7 +216,7 @@ Ahora procedemos a integrar su servidor jbossX2 en la plataforma IDM del curso, 
 | jboss52 | 6KarqmV4AGudQNyWYU95q74 | 
 | jboss62 | 6LvUdXGbkA5tHeqIJC1DqJP | 
 | jboss72 | 7Os3VODKXhIpa554BAN0x5n | 
-| jboss82 | 9KsWT24AnC9Sni87EbW0w1s | 
+| jboss82 | 1NewKDbxzAXoQT6cqEEqBnh | 
 
 
 Instalamos y registramos el cliente idm en el servidor idm
