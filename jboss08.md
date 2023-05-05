@@ -18,6 +18,21 @@
 
 <strong><h3>## Implementar el cluster de JBoss EAP<h3></strong>
 
+JBoss EAP viene con cuatro perfiles predefinidos que deberían satisfacer la mayoría de los casos de uso:
+
+<br>default
+<br>Incluye subsistemas de uso común, como logging, security, datasources, infinispan, webservices, ee, ejb3, transactions, etc.
+<br>
+<br>ha
+<br>Incluye los subsistemas proporcionados en el perfil predeterminado con la adición de los subsistemas jgroupsy modclusterpara alta disponibilidad
+<br>
+<br>full
+<br>Incluye los subsistemas proporcionados en el perfil predeterminado con la adición de los subsistemas messaging-activemqyiiop-openjdk
+<br>
+<br>full-ha
+<br>Incluye los subsistemas proporcionados en el perfil full con la adición de los subsistemas jgroupsy modclusterpara alta disponibilidad
+
+
 Con el usuario root onfigure el usuario jboss-eap en los servidores jbossX1, jbossX2 y jbossX3
 ```
 # useradd -u 2048 -d /opt/jboss-eap jboss-eap
