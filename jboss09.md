@@ -21,6 +21,7 @@ Respecto a statements
 Share Prepared Statements: true
 Prepared Statements Cache Size: 45
 ```
+
 <br>- Implemente el subsistema mail para el envio de correos desde la aplicacion jboss-as-mail.war
 <br>- Configure su aplicacion default del subisistma web de ROOT.war al app hola.war
 <br>- Configure el subsistema web para que tenga los 3 listeners(http, https y ajp) con el parametro de max-connections a 45
