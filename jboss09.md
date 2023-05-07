@@ -3,7 +3,7 @@
 <p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss147.png?raw=true"></p>
 
 <h3><strong>## JBoss EAP Standalone</strong></h3>
-<br>- Instalar el servidor jboss-eap en modo standalone con el perfil FULL
+<br>- Instalar el servidor jboss-eap en el servidor jbossX1 en modo standalone con el perfil FULL
 y con el java jdk 1.8
 <br>- Customise el tamaña de la pila de memoria de java de su instancia standalone para direccionar entre 2048m y 3072m (Xms y Xmx)
 <br>- Implementar el logging-profile con el nombre test-profile en nivel DEBUG que su propio log test-profile.log, despliegue el app test.war para validar el funcionamiento del test-profile
