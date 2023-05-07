@@ -1,5 +1,7 @@
 <h3><strong>## Ejercicio de final de taller</strong></h3>
 
+<p align="center"><img src="https://github.com/workshopopennova/tecnologiasredhat/blob/master/jboss_images/jboss147.png?raw=true"></p>
+
 <h3><strong>## JBoss EAP Standalone</strong></h3>
 <br>- Instalar el servidor jboss-eap en modo standalone con el perfil FULL
 y con el java jdk 1.8
