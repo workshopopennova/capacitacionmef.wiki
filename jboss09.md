@@ -49,7 +49,7 @@ Implemente el cluster de jboss-eap en modo domain, bajo los siguientes requerimi
 - Instancias prod01 y prod02 en los servers jbossX3 y jbossX4 respectivamente
 - Implementar el balanceador del cluster en el servidor jbossX2
 - El balanceador podra ser configurado con mod_cluster o mod_jk segun su preferencia, sin embargo, debera contar con la session persistente en el nodo que inicio la sesion (sticky session activo)
-- Despliegue la aplicacion cluster-test para sus pruebas de alta disponibilidad
+- Despliegue la aplicacion cluster-test en el grupo PROD para sus pruebas de alta disponibilidad
 
 
 
