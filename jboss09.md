@@ -1,4 +1,6 @@
 <h3><strong>## Ejercicio de final de taller</strong></h3>
+
+<h3><strong>## JBoss EAP Standalone</strong></h3>
 <br>- Instalar el servidor jboss-eap en modo standalone con el perfil FULL
 y con el java jdk 1.8
 <br>- Customise el tamaña de la pila de memoria de java de su instancia standalone para direccionar entre 2048m y 3072m (Xms y Xmx)
@@ -30,6 +32,23 @@ Prepared Statements Cache Size: 45
 <br>- Utilizando el servidor de base de datos jbossX2, cree una nueva base de datos InnoDB y la tabla usuario para que sea el factor de autenticacion de un dominio de seguridad llamado  ejemplo-autenticacion-security-domain que use el datasource ejemplo_autenticacion y el jndi  java:jboss/datasources/ejemplo_autenticacion, use el app web-1.0-SNAPSHOT.war para validar el dominio de seguridad con autenticacion de base de datos.
 <br>- Finalmente, implemente una cola de mensahes llamada jms/queue/test con ConnectionFactory jms/RemoteConnectionFactory para el uso de la aplicacion helloworld-jms que debera construir con los comandos maven.
 <br>- Finalmente, implemente una cola de mensahes llamada jms/queue/test que se conectara a traves del jms/RemoteConnectionFactory para el uso de la aplicacion helloworld-jms que debera construir con los comandos maven(valide los requerimientos de la apliacion, como nombres de colas, factories, usuario de aplicacion, url del servidor de colas, etc, antes de compilar el app)
+
+
+<h3><strong>## JBoss EAP Domain</strong></h3>
+
+Implemente el cluster de jboss-eap en modo domain, bajo los siguientes requerimientos
+- Modo domain
+- 1 master con jbossX3
+- 1 slave con jbossX4
+- Toda la infrestructura debera contar con la version 7.4.6
+- Un grupo llamado DESA con port-offset +100 y perfil ha
+- Instancias desa01 y desa02 en los servers jbossX3 y jbossX4 respectivamente
+- Un grupo llamado PROD con port-offset 2100 y perfil ha
+- Instancias pord01 y prod02 en los servers jbossX3 y jbossX4 respectivamente
+- Implementar el balanceador del cluster en el servidor jbossX2
+- El balanceador podra ser configurado con mod_cluster o mod_jk segun su preferencia, sin embargo, debera contar con la session persistente en el nodo que inicio la sesion (sticky session activo)
+- Despliegue la aplicacion cluster-test para sus pruebas de alta disponibilidad
+
 
 
 
