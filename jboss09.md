@@ -32,7 +32,7 @@ Prepared Statements Cache Size: 45
 <br>- Configure el subsistema web para que tenga los 3 listeners(http, https y ajp) con el parametro de max-connections a 45
 <br>- Ademas del usuario local admin(superuser), cree 2 usuarios adicionales, uno con el rol de superuser y otro con el rol de auditor
 <br>- Utilizando el servidor de base de datos jbossX2, cree una nueva base de datos InnoDB y la tabla usuario para que sea el factor de autenticacion de un dominio de seguridad llamado  ejemplo-autenticacion-security-domain que use el datasource ejemplo_autenticacion y el jndi  java:jboss/datasources/ejemplo_autenticacion, use el app web-1.0-SNAPSHOT.war para validar el dominio de seguridad con autenticacion de base de datos.
-<br>- Finalmente, implemente una cola de mensahes llamada jms/queue/test que se conectara a traves del jms/RemoteConnectionFactory para el uso de la aplicacion helloworld-jms que debera construir con los comandos maven(valide los requerimientos de la apliacion, como nombres de colas, factories, usuario de aplicacion, url del servidor de colas, etc, antes de compilar el app)
+<br>- Finalmente, implemente una cola de mensajes llamada jms/queue/test que se conectara a traves del jms/RemoteConnectionFactory para el uso de la aplicacion helloworld-jms que debera construir con los comandos maven(valide los requerimientos de la apliacion, como nombres de colas, factories, usuario de aplicacion, url del servidor de colas, etc, antes de compilar el app)
 
 
 <h3><strong>## JBoss EAP Domain</strong></h3>
