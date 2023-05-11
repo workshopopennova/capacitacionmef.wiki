@@ -209,14 +209,14 @@ Como accion de respaldo, copiamos el archivo standalone.xml en un carchivo de re
 Ahora procedemos a integrar su servidor jbossX2 en la plataforma IDM del curso, para ello apoyese en la siguiente tabla de contraseñas de un solo uso
 | server | clave | 
 | --- | --- |
-| jboss12 | 5Xiji0NMjpFaSjc8iSoUGAK | 
-| jboss22 | 4SlDJkAVhulB7DPUDbf7VOg | 
-| jboss32 | 7ObBqVAMYht2zOaYF6hE2dZ | 
-| jboss42 | 7Cda3fexU4s7foOYpqiNRcl | 
-| jboss52 | 6KarqmV4AGudQNyWYU95q74 | 
-| jboss62 | 6LvUdXGbkA5tHeqIJC1DqJP | 
-| jboss72 | 7Os3VODKXhIpa554BAN0x5n | 
-| jboss82 | 1NewKDbxzAXoQT6cqEEqBnh | 
+| jboss12 | 4JwIytWfwvTBTC9JvpUL3gt | 
+| jboss22 | 7Lb2Xqho8PZydWeZNTe0IgD | 
+| jboss32 | 2AkSyZVs9I5tfZPsjiWSGzi | 
+| jboss42 | 9Kja3EtAr8wefZ7HLdxxjfV | 
+| jboss52 | 2XbW3JbQnb2B8t86uyAHRMK | 
+| jboss62 | 0Hb3Pq6aXBE3nQkNSerZno0 | 
+| jboss72 | 0Xe9WL1MKkoNzudF0hUjh8M | 
+| jboss82 | 9WdY09dwMkfUrYR5znhzMo5 | 
 
 
 Instalamos y registramos el cliente idm en el servidor idm
